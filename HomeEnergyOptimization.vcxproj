@@ -160,6 +160,7 @@
     <ClCompile Include="Engine\Source\Engine\Renderer\RendererAPI.cpp" />
     <ClCompile Include="Engine\Source\Engine\Renderer\Mesh.cpp" />
     <ClCompile Include="Runtime\Source\Runtime\RuntimeLayer.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Renderer\Shader.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Editor\Source\Editor\EditorLayer.h" />
@@ -174,6 +175,7 @@
     <ClInclude Include="Engine\Source\Engine\Renderer\RendererAPI.h" />
     <ClInclude Include="Engine\Source\Engine\Renderer\Mesh.h" />
     <ClInclude Include="Runtime\Source\Runtime\RuntimeLayer.h" />
+    <ClInclude Include="Engine\Source\Engine\Renderer\Shader.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

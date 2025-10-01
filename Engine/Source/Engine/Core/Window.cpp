@@ -187,17 +187,23 @@ namespace HomeEnergy
 			{
 				case GLFW_PRESS:
 				{
+#ifdef ENERGY_DEBUG
 					io.AddKeyEvent(ImGui_ImplGlfw_KeyToImGuiKey(key), true);
+#endif
 					break;
 				}
 				case GLFW_RELEASE:
 				{
+#ifdef ENERGY_DEBUG
 					io.AddKeyEvent(ImGui_ImplGlfw_KeyToImGuiKey(key), false);
+#endif
 					break;
 				}
 				case GLFW_REPEAT:
 				{
+#ifdef ENERGY_DEBUG
 					io.AddKeyEvent(ImGui_ImplGlfw_KeyToImGuiKey(key), true);
+#endif
 					break;
 				}
 			}
@@ -219,12 +225,16 @@ namespace HomeEnergy
 			{
 				case GLFW_PRESS:
 				{
+#ifdef ENERGY_DEBUG
 					io.AddMouseButtonEvent(button, true);
+#endif
 					break;
 				}
 				case GLFW_RELEASE:
 				{
+#ifdef ENERGY_DEBUG
 					io.AddMouseButtonEvent(button, false);
+#endif
 					break;
 				}
 			}
@@ -235,7 +245,10 @@ namespace HomeEnergy
 			WindowProps& data = *(WindowProps*)glfwGetWindowUserPointer(window);
 
 			ImGuiIO& io = ImGui::GetIO();
+
+#ifdef ENERGY_DEBUG
 			io.AddMouseWheelEvent((float)xOffset, (float)yOffset);
+#endif
 		});
 
 		glfwSetCursorPosCallback(m_Window, [](GLFWwindow* window, double xPos, double yPos)
