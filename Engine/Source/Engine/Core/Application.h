@@ -1,0 +1,49 @@
+#pragma once
+#include "Core.h"
+#include "HomeEnergy.h"
+
+namespace HomeEnergy
+{
+	class Layer;
+	class Window;
+	class EditorLayer;
+	class RendererAPI;
+	class Application
+	{
+	public:
+		/// <summary>
+		/// Application constructor
+		/// </summary>
+		Application();
+
+		/// <summary>
+		/// Run function, this is the main program run.
+		/// </summary>
+		void Run();
+
+		/// <summary>
+		/// This function will run when the application is closed. Used to correctly clean up memory
+		/// </summary>
+		void Close();
+
+		inline static Application& Get() { return *s_AppInstance; }
+		Ref<Window> GetWindow() { return m_Window; }
+
+	private:
+		Ref<Window> m_Window = nullptr;
+		bool m_Running = true;
+
+		EditorLayer* m_EditorLayer = nullptr;
+		std::vector<Layer*> m_Layers;
+
+		RendererAPI* m_RendererAPI = nullptr;
+		static Application* s_AppInstance;
+	};
+
+	/// <summary>
+	/// To be defined. Creates the singleton application pointer
+	/// </summary>
+	/// <returns>An application pointer</returns>
+	Application* CreateApplication();
+}
+
