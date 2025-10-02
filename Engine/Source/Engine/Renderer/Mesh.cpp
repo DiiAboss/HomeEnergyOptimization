@@ -52,10 +52,10 @@ namespace HomeEnergy
 	{
 		m_Vertices = {
 			// Back face
-			{{ 1.0f * size.x, -1.0f * size.y, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f}}, // Bottom-left
-			{{-1.0f * size.x, -1.0f * size.y, 0.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 0.0f}}, // Bottom-right
-			{{-1.0f * size.x,  1.0f * size.y, 0.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f}}, // Top-right
-			{{ 1.0f * size.x,  1.0f * size.y, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f}}, // Top-left
+			{{ 1.0f * size.x, -1.0f * size.y, 0.0f}, {0.0f, 0.0f}}, // Bottom-left
+			{{-1.0f * size.x, -1.0f * size.y, 0.0f}, {1.0f, 0.0f}}, // Bottom-right
+			{{-1.0f * size.x,  1.0f * size.y, 0.0f}, {1.0f, 1.0f}}, // Top-right
+			{{ 1.0f * size.x,  1.0f * size.y, 0.0f}, {0.0f, 1.0f}}, // Top-left
 		};
 
 		m_Indices = {
@@ -106,11 +106,8 @@ namespace HomeEnergy
 		glEnableVertexAttribArray(0);
 		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
 
-		glEnableVertexAttribArray(1);
-		glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Color));
-
 		glEnableVertexAttribArray(2);
-		glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, TexCoord));
+		glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, TexCoord));
 
 		glBindVertexArray(0);
 	}

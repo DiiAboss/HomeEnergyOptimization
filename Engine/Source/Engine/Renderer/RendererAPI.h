@@ -19,11 +19,7 @@ namespace HomeEnergy
 		void OnImGuiRender();
 
 	private:
-		// Test Variables
-		Ref<Mesh> m_TestMesh;
-		Ref<Shader> m_TestShader;
 
-		glm::vec3 m_Color = glm::vec3(1.0f);
 	};
 }
 

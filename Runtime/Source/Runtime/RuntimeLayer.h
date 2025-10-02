@@ -1,5 +1,6 @@
 #pragma once
 #include "Engine/Core/Layer.h"
+#include <Engine/UI/UIManager.h>
 
 namespace HomeEnergy
 {
@@ -11,7 +12,10 @@ namespace HomeEnergy
 		virtual void OnAttach() override;
 		virtual void OnDetach() override;
 		virtual void OnImGuiRender() override;
+		virtual void OnRender() override;
+
 	protected:
+		Ref<UIManager> m_UIManager;
 	};
 }
 

@@ -90,6 +90,11 @@ namespace HomeEnergy
 
 	}
 
+	void EditorLayer::OnRender()
+	{
+
+	}
+
 	void EditorLayer::ImGuiStart()
 	{
 		// Start the Dear ImGui frame
