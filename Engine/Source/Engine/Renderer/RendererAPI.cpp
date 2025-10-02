@@ -38,12 +38,6 @@ namespace HomeEnergy
 
 		glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, NULL, GL_TRUE);
 #endif
-
-		// Test Stuff
-		m_TestShader = CreateRef<Shader>("Editor/Resources/Shaders/basic.vert", "Editor/Resources/Shaders/basic.frag");
-		
-		m_TestMesh = CreateRef<Mesh>();
-		m_TestMesh->CreateQuad(glm::vec2(0.25f, 0.25f));
 	}
 
 	RendererAPI::~RendererAPI()
@@ -56,9 +50,6 @@ namespace HomeEnergy
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 
-		m_TestShader->Use();
-		m_TestShader->SetUniformVector3("uColor", m_Color);
-		m_TestMesh->Render();
 	}
 
 	void RendererAPI::EndRendering()
@@ -70,7 +61,6 @@ namespace HomeEnergy
 	{
 		ImGui::Begin("Test Window");
 
-		ImGui::ColorPicker3("Color", &m_Color[0]);
 
 		ImGui::End();
 	}

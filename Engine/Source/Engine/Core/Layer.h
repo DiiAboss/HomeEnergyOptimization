@@ -12,6 +12,7 @@ namespace HomeEnergy
 		virtual void OnAttach() {}
 		virtual void OnDetach() {}
 		virtual void OnImGuiRender() {}
+		virtual void OnRender() {}
 
 		inline const std::string& GetName() const { return m_DebugName; }
 

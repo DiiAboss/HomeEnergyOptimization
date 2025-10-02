@@ -62,6 +62,12 @@ namespace HomeEnergy
 			m_Window->Render();
 			// Start ImGui Frame
 			m_RendererAPI->BeginRendering();
+
+			for (auto layer : m_Layers)
+			{
+				layer->OnRender();
+			}
+
 #ifdef ENERGY_DEBUG
 			m_EditorLayer->ImGuiStart();
 			// Draw all ImGui windows under here

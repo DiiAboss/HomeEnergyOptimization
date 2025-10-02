@@ -14,6 +14,7 @@ namespace HomeEnergy
 
 		// Uniforms
 		void SetUniformVector3(std::string name, glm::vec3 value);
+		void SetUniformMat4x4(std::string name, glm::mat4 value);
 
 	private:
 		unsigned int m_RendererID;
