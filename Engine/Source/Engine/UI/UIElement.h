@@ -4,6 +4,13 @@
 
 namespace HomeEnergy
 {
+	enum class ElementType
+	{
+		Button = 0,
+		Image,
+		Text
+	};
+
 	class Mesh;
 	class Texture;
 	class Shader;
@@ -16,10 +23,17 @@ namespace HomeEnergy
 		virtual void Update();
 		virtual void Render(Ref<Shader> shader);
 
+		virtual ElementType GetType() { return m_Type; }
+
+		virtual glm::vec2 GetPosition() { return m_Position; }
+		virtual glm::vec2 GetSize() { return m_Size; }
+
+		virtual void SetPosition(glm::vec2 position) { m_Position = position; }
+		virtual void SetSize(glm::vec2 size) { m_Size = size; }
+
+	protected:
 		glm::vec2 m_Position;
 		glm::vec2 m_Size;
-	private:
-		Ref<Mesh> m_UIMesh;
-		Ref<Texture> m_Texture;
+		ElementType m_Type;
 	};
 }

@@ -10,7 +10,8 @@
 #include "../../../../Editor/Source/Editor/EditorLayer.h"
 #include "../../../../Runtime/Source/Runtime/RuntimeLayer.h"
 
-#include "../Renderer/RendererAPI.h"
+#include "Engine/Renderer/Framebuffer.h"
+#include "Engine/Renderer/RendererAPI.h"
 
 namespace HomeEnergy
 {
@@ -47,6 +48,12 @@ namespace HomeEnergy
 		}
 
 		m_RendererAPI = new RendererAPI();
+
+		FramebufferSpecification fbSpec;
+		fbSpec.Attachments = { FramebufferTextureFormat::RGBA8, FramebufferTextureFormat::RED_INTEGER, FramebufferTextureFormat::Depth };
+		fbSpec.Width = Application::Get().GetWindow()->GetWidth();
+		fbSpec.Height = Application::Get().GetWindow()->GetHeight();
+		m_Framebuffer = CreateRef<Framebuffer>(fbSpec);
 	}
 
 	void Application::Run()
@@ -59,7 +66,12 @@ namespace HomeEnergy
 				return;
 			}
 
+			m_Window->Update();
+
+			//m_Framebuffer->Bind();
+
 			m_Window->Render();
+			//m_Framebuffer->ClearAttachment(1, -1);
 			// Start ImGui Frame
 			m_RendererAPI->BeginRendering();
 
@@ -76,13 +88,23 @@ namespace HomeEnergy
 			{
 				layer->OnImGuiRender();
 			}
+
+			//ImGui::Begin("Viewport");
+
+			//ImVec2 viewportPanelSize = ImGui::GetContentRegionAvail();
+			//glm::vec2 viewportSize = { viewportPanelSize.x, viewportPanelSize.y };
+
+			//uint32_t textureID = Application::Get().GetFramebuffer()->GetColorAttachmentRendererID(0);
+			//ImGui::Image((void*)textureID, ImVec2{ viewportSize.x, viewportSize.y }, ImVec2{ 0, 1 }, ImVec2{ 1, 0 });
+
+			//ImGui::End();
 			
 			m_RendererAPI->OnImGuiRender();
 
 			// Render all ImGui windows
 			m_EditorLayer->ImGuiEnd();
 #endif
-			m_Window->Update();
+			//m_Framebuffer->Unbind();
 
 			glfwSwapBuffers(Application::Get().GetWindow()->GetWindow());
 			glfwPollEvents();
