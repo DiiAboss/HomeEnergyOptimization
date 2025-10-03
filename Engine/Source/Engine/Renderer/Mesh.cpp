@@ -50,17 +50,18 @@ namespace HomeEnergy
 
 	void Mesh::CreateQuad(glm::vec2 size)
 	{
+		float halfW = size.x * 0.5f;
+		float halfH = size.y * 0.5f;
+
 		m_Vertices = {
-			// Back face
-			{{ 1.0f * size.x, -1.0f * size.y, 0.0f}, {0.0f, 0.0f}}, // Bottom-left
-			{{-1.0f * size.x, -1.0f * size.y, 0.0f}, {1.0f, 0.0f}}, // Bottom-right
-			{{-1.0f * size.x,  1.0f * size.y, 0.0f}, {1.0f, 1.0f}}, // Top-right
-			{{ 1.0f * size.x,  1.0f * size.y, 0.0f}, {0.0f, 1.0f}}, // Top-left
+			// pos                           // uv
+			{{-halfW, -halfH, 0.0f}, {0.0f, 0.0f}}, // bottom-left
+			{{ halfW, -halfH, 0.0f}, {1.0f, 0.0f}}, // bottom-right
+			{{ halfW,  halfH, 0.0f}, {1.0f, 1.0f}}, // top-right
+			{{-halfW,  halfH, 0.0f}, {0.0f, 1.0f}}, // top-left
 		};
 
-		m_Indices = {
-			2, 1, 0, 0, 3, 2,
-		};
+		m_Indices = { 0, 1, 2, 2, 3, 0 };
 
 		SetupMesh();
 	}

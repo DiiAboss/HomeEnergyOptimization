@@ -1,8 +1,10 @@
 #pragma once
 #include "HomeEnergy.h"
+#include <glm/glm.hpp>
 
 namespace HomeEnergy
 {
+	class Font;
 	class Shader;
 	class UIElement;
 	class UIManager
@@ -22,5 +24,7 @@ namespace HomeEnergy
 		std::vector<Ref<UIElement>> m_Elements;
 
 		Ref<Shader> m_UIShader;
+		Ref<Shader> m_TextShader;
+		Ref<Font> m_Font;
 	};
 }

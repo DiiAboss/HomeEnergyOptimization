@@ -5,6 +5,9 @@
 #include "backends/imgui_impl_glfw.h"
 #include "backends/imgui_impl_opengl3.h"
 
+#include <GL/gl.h>
+#include <Engine/Renderer/Framebuffer.h>
+
 namespace HomeEnergy
 {
 	static ImGuiKey ImGui_ImplGlfw_KeyToImGuiKey(int key)
@@ -269,11 +272,18 @@ namespace HomeEnergy
 	void Window::Update()
 	{
 		glfwPollEvents();
+
+		if (FramebufferSpecification spec = Application::Get().GetFramebuffer()->GetSpecification();
+			m_Props.Width > 0.0f && m_Props.Height > 0.0f && // zero sized framebuffer is invalid
+			(spec.Width != m_Props.Width || spec.Height != m_Props.Height))
+		{
+			Application::Get().GetFramebuffer()->Resize((uint32_t)m_Props.Width, (uint32_t)m_Props.Height);
+		}
 	}
 
 	void Window::Render()
 	{
-		glViewport(0, 0, m_Props.Width, m_Props.Height);
+		//glViewport(0, 0, m_Props.Width, m_Props.Height);
 		glClearColor(1.0f, 0.5f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 	}

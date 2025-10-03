@@ -1,6 +1,10 @@
 #include "RuntimeLayer.h"
 #include "Engine/UI/UIElement.h"
+#include "Engine/UI/Elements/UIImage.h"
+#include "Engine/UI/Elements/UILabel.h"
 #include <imgui.h>
+
+#include "Engine/Renderer/Framebuffer.h"
 
 namespace HomeEnergy
 {
@@ -23,28 +27,79 @@ namespace HomeEnergy
 	{
 		// Do nothing
 
-		ImGui::Begin("Test");
-
-		if (ImGui::Button("Add UI Element"))
 		{
-			m_UIManager->PushUIElement(CreateRef<UIElement>(glm::vec2(0.0f), glm::vec2(0.5f)));
-		}
+			ImGui::Begin("Test UI Images");
 
-		int idCount = 0;
-		for (auto element : m_UIManager->GetUIElements())
-		{
-			ImGui::PushID(idCount + 145256);
-			if (ImGui::CollapsingHeader("Element"))
+			if (ImGui::Button("Add UI Image"))
 			{
-				ImGui::DragFloat2("Position", &element->m_Position[0], 0.001f);
-				ImGui::DragFloat2("Size", &element->m_Size[0], 0.001f);
+				m_UIManager->PushUIElement(CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(0.5f)));
 			}
-			ImGui::PopID();
-			idCount++;
+
+			int idCount = 0;
+			for (auto element : m_UIManager->GetUIElements())
+			{
+				if (element->GetType() == ElementType::Image)
+				{
+					ImGui::PushID(idCount + 145256);
+					if (ImGui::CollapsingHeader("Element"))
+					{
+						glm::vec2 pos = element->GetPosition();
+						if (ImGui::DragFloat2("Position", &pos[0], 1.0f))
+						{
+							element->SetPosition(pos);
+						}
+
+						glm::vec2 size = element->GetSize();
+						if (ImGui::DragFloat2("Size", &size[0], 1.0f))
+						{
+							element->SetSize(size);
+						}
+
+					}
+					ImGui::PopID();
+					idCount++;
+				}
+			}
+
+			ImGui::End();
 		}
 
-		ImGui::End();
+		{
+			ImGui::Begin("Test UI Label");
 
+			if (ImGui::Button("Add UI Label"))
+			{
+				m_UIManager->PushUIElement(CreateRef<UILabel>(glm::vec2(0.0f), glm::vec2(0.5f)));
+			}
+
+			int idCount = 0;
+			for (auto element : m_UIManager->GetUIElements())
+			{
+				if (element->GetType() == ElementType::Text)
+				{
+					ImGui::PushID(idCount + 1452355256);
+					if (ImGui::CollapsingHeader("Element"))
+					{
+						glm::vec2 pos = element->GetPosition();
+						if (ImGui::DragFloat2("Position", &pos[0], 1.0f))
+						{
+							element->SetPosition(pos);
+						}
+
+						glm::vec2 size = element->GetSize();
+						if (ImGui::DragFloat2("Size", &size[0], 1.0f))
+						{
+							element->SetSize(size);
+						}
+
+					}
+					ImGui::PopID();
+					idCount++;
+				}
+			}
+
+			ImGui::End();
+		}
 	}
 
 	void RuntimeLayer::OnRender()

@@ -4,6 +4,7 @@
 
 namespace HomeEnergy
 {
+	class Framebuffer;
 	class Layer;
 	class Window;
 	class EditorLayer;
@@ -28,6 +29,7 @@ namespace HomeEnergy
 
 		inline static Application& Get() { return *s_AppInstance; }
 		Ref<Window> GetWindow() { return m_Window; }
+		Ref<Framebuffer> GetFramebuffer() { return m_Framebuffer; }
 
 	private:
 		Ref<Window> m_Window = nullptr;
@@ -37,6 +39,8 @@ namespace HomeEnergy
 		std::vector<Layer*> m_Layers;
 
 		RendererAPI* m_RendererAPI = nullptr;
+		Ref<Framebuffer> m_Framebuffer;
+
 		static Application* s_AppInstance;
 	};
 
