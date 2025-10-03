@@ -7,7 +7,7 @@ namespace HomeEnergy
 {
 	UIManager::UIManager()
 	{
-		m_UIShader = CreateRef<Shader>("Editor/Resources/Shaders/basic.vert", "Editor/Resources/Shaders/basic.frag");
+		m_UIShader = CreateRef<Shader>("Resources/Shaders/basic.vert", "Resources/Shaders/basic.frag");
 	}
 
 	void UIManager::PushUIElement(Ref<UIElement> element)

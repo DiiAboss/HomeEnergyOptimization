@@ -5,6 +5,7 @@
 namespace HomeEnergy
 {
 	class Mesh;
+	class Texture;
 	class Shader;
 	class UIElement
 	{
@@ -19,6 +20,6 @@ namespace HomeEnergy
 		glm::vec2 m_Size;
 	private:
 		Ref<Mesh> m_UIMesh;
-
+		Ref<Texture> m_Texture;
 	};
 }

@@ -33,7 +33,7 @@ namespace HomeEnergy
 
 		// draw mesh
 		glBindVertexArray(m_VAO);
-		glDrawElements(4, m_Indices.size(), GL_UNSIGNED_INT, 0);
+		glDrawElements(GL_TRIANGLES, m_Indices.size(), GL_UNSIGNED_INT, 0);
 		glBindVertexArray(0);
 	}
 
@@ -106,7 +106,7 @@ namespace HomeEnergy
 		glEnableVertexAttribArray(0);
 		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
 
-		glEnableVertexAttribArray(2);
+		glEnableVertexAttribArray(1);
 		glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, TexCoord));
 
 		glBindVertexArray(0);

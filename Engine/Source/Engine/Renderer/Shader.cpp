@@ -62,14 +62,21 @@ namespace HomeEnergy
 		glUseProgram(m_RendererID);
 	}
 
+	void Shader::SetUniformInt(std::string name, int value)
+	{
+		GLint location = glGetUniformLocation(m_RendererID, name.c_str());
+		glUniform1i(location, value);
+	}
+
 	void Shader::SetUniformVector3(std::string name, glm::vec3 value)
 	{
-		glUniform3fv(glGetUniformLocation(m_RendererID, name.c_str()), 1, &value[0]);
+		GLint location = glGetUniformLocation(m_RendererID, name.c_str());
+		glUniform3fv(location, 1, &value[0]);
 	}
 
 	void Shader::SetUniformMat4x4(std::string name, glm::mat4 value)
 	{
-		unsigned int transformLoc = glGetUniformLocation(m_RendererID, name.c_str());
-		glUniformMatrix4fv(transformLoc, 1, GL_FALSE, glm::value_ptr(value));
+		GLint location = glGetUniformLocation(m_RendererID, name.c_str());
+		glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(value));
 	}
 }
