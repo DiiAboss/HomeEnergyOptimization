@@ -4,6 +4,7 @@
 #include <glad/glad.h>
 
 #include "Engine/Renderer/Shader.h"
+#include "Engine/Renderer/Texture.h"
 
 namespace HomeEnergy
 {
@@ -14,6 +15,8 @@ namespace HomeEnergy
 
 		m_UIMesh = CreateRef<Mesh>();
 		m_UIMesh->CreateQuad(glm::vec2(0.1f));
+
+		m_Texture = CreateRef<Texture>("Resources/Textures/container.jpg");
 	}
 
 	void UIElement::Update()
@@ -27,6 +30,8 @@ namespace HomeEnergy
 
 		shader->Use();
 		shader->SetUniformMat4x4("uTransform", trans);
+		m_Texture->Bind(0);
+		shader->SetUniformInt("uTexture", 0);
 		m_UIMesh->Render();
 	}
 }

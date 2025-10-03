@@ -110,7 +110,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;ENERGY_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
@@ -128,7 +128,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;ENERGY_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
@@ -150,6 +150,7 @@
     <ClCompile Include="Engine\Libraries\imgui\imgui_draw.cpp" />
     <ClCompile Include="Engine\Libraries\imgui\imgui_tables.cpp" />
     <ClCompile Include="Engine\Libraries\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="Engine\Libraries\stb_image\stb_image.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Application.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\DataReader.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Debug.cpp" />
@@ -163,9 +164,11 @@
     <ClCompile Include="Engine\Source\Engine\Renderer\Shader.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\UIManager.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\UIElement.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Renderer\Texture.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Editor\Source\Editor\EditorLayer.h" />
+    <ClInclude Include="Engine\Libraries\stb_image\stb_image.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Application.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Core.h" />
     <ClInclude Include="Engine\Source\Engine\Core\DataReader.h" />
@@ -180,6 +183,7 @@
     <ClInclude Include="Engine\Source\Engine\Renderer\Shader.h" />
     <ClInclude Include="Engine\Source\Engine\UI\UIManager.h" />
     <ClInclude Include="Engine\Source\Engine\UI\UIElement.h" />
+    <ClInclude Include="Engine\Source\Engine\Renderer\Texture.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

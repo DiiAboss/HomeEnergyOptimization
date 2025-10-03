@@ -22,7 +22,7 @@ namespace HomeEnergy
 		{
 			case GL_DEBUG_SEVERITY_HIGH:         Debug::Log(LogType::Error, message); return;
 			case GL_DEBUG_SEVERITY_MEDIUM:       Debug::Log(LogType::Error, message); return;
-			//case GL_DEBUG_SEVERITY_LOW:          Debug::Log(LogType::Warning, message); return;
+			case GL_DEBUG_SEVERITY_LOW:          Debug::Log(LogType::Warning, message); return;
 			//case GL_DEBUG_SEVERITY_NOTIFICATION: Debug::Log(LogType::Info, message); return;
 		}
 	}
@@ -59,9 +59,5 @@ namespace HomeEnergy
 
 	void RendererAPI::OnImGuiRender()
 	{
-		ImGui::Begin("Test Window");
-
-
-		ImGui::End();
 	}
 }
