@@ -170,6 +170,7 @@
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UILabel.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIImage.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIGridContainer.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIContainer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Editor\Source\Editor\EditorLayer.h" />
@@ -195,6 +196,7 @@
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIImage.h" />
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIGridContainer.h" />
     <ClInclude Include="Engine\Source\Engine\Core\SaveSystem.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIContainer.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
