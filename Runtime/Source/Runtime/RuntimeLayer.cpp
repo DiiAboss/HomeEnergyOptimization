@@ -270,6 +270,7 @@ namespace HomeEnergy
 
 	void RuntimeLayer::SaveUI()
 	{
+		// TODO(Jeff): Figure out better way to handle containers 
 		YAML::Emitter out;
 		out << YAML::BeginMap; // Root
 		out << YAML::Key << "Elements" << YAML::Value;
