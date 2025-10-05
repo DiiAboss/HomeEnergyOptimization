@@ -8,7 +8,8 @@ namespace HomeEnergy
 	{
 		Button = 0,
 		Image,
-		Text
+		Text,
+		Grid
 	};
 
 	class Mesh;

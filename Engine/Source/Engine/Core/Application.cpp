@@ -68,6 +68,11 @@ namespace HomeEnergy
 
 			m_Window->Update();
 
+			for (auto layer : m_Layers)
+			{
+				layer->OnUpdate();
+			}
+
 			//m_Framebuffer->Bind();
 
 			m_Window->Render();

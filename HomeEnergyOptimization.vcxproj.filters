@@ -105,6 +105,9 @@
     <ClCompile Include="Engine\Source\Engine\Renderer\Framebuffer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIGridContainer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Runtime\Source\Runtime\RuntimeLayer.h">
@@ -168,6 +171,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Engine\Renderer\Framebuffer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIGridContainer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -16,7 +16,6 @@ namespace HomeEnergy
 	{
 		m_UIShader = CreateRef<Shader>("Resources/Shaders/basic.vert", "Resources/Shaders/basic.frag");
 		m_TextShader = CreateRef<Shader>("Resources/Shaders/text.vert", "Resources/Shaders/text.frag");
-
 	}
 
 	void UIManager::PushUIElement(Ref<UIElement> element)
@@ -69,7 +68,6 @@ namespace HomeEnergy
 				default:
 					break;
 			}
-			element->Render(m_UIShader);
 		}
 	}
 }
