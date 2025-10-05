@@ -44,9 +44,4 @@ namespace HomeEnergy
 	{
 		
 	}
-
-	void UIGridContainer::AddElement(Ref<UIElement> element)
-	{
-		m_Children.push_back(element);
-	}
 }
