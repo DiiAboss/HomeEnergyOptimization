@@ -14,3 +14,17 @@ namespace HomeEnergy
 		uint64_t m_UUID;
 	};
 }
+
+namespace std
+{
+	template <typename T> struct hash;
+
+	template<>
+	struct hash<HomeEnergy::UUID>
+	{
+		std::size_t operator()(const HomeEnergy::UUID& uuid) const
+		{
+			return (uint64_t)uuid;
+		}
+	};
+}

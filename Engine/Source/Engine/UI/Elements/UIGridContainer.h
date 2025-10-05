@@ -8,6 +8,7 @@ namespace HomeEnergy
 	{
 	public:
 		UIGridContainer(glm::vec2 position, glm::vec2 size);
+		UIGridContainer(glm::vec2 position, glm::vec2 size, UUID elementID);
 
 		virtual void Update() override;
 		virtual void Render(Ref<Shader> shader) override;
@@ -23,6 +24,8 @@ namespace HomeEnergy
 
 		uint32_t GetMaxSize() { return m_MaxSize; }
 		void SetMaxSize(uint32_t maxSize) { m_MaxSize = maxSize; }
+
+		std::vector<Ref<UIElement>> GetChildren() { return m_Children; }
 
 	private:
 		uint32_t m_Columns = 4;

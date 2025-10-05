@@ -8,6 +8,7 @@ namespace HomeEnergy
 	{
 	public:
 		UIImage(glm::vec2 position, glm::vec2 size);
+		UIImage(glm::vec2 position, glm::vec2 size, UUID elementID);
 		UIImage(glm::vec2 position, glm::vec2 size, std::filesystem::path path);
 
 		virtual void Update() override;

@@ -9,6 +9,7 @@ namespace HomeEnergy
 	{
 	public:
 		UILabel(glm::vec2 position, glm::vec2 size);
+		UILabel(glm::vec2 position, glm::vec2 size, UUID elementID);
 		UILabel(glm::vec2 position, glm::vec2 size, std::string text);
 
 		virtual void Update() override;
