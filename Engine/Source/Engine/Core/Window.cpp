@@ -135,8 +135,8 @@ namespace HomeEnergy
 		glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_TRUE);
 
 		m_Props.Title = "Home Energy Manager";
-		m_Props.Width = 800;
-		m_Props.Height = 600;
+		m_Props.Width = 1920;
+		m_Props.Height = 1080;
 
 		m_Window = glfwCreateWindow((int)m_Props.Width, (int)m_Props.Height, m_Props.Title.c_str(), nullptr, nullptr);
 		if (!m_Window)

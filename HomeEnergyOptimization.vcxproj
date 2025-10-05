@@ -169,6 +169,7 @@
     <ClCompile Include="Engine\Source\Engine\Renderer\Font.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UILabel.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIImage.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIGridContainer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Editor\Source\Editor\EditorLayer.h" />
@@ -192,6 +193,7 @@
     <ClInclude Include="Engine\Source\Engine\Renderer\Font.h" />
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UILabel.h" />
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIImage.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIGridContainer.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
