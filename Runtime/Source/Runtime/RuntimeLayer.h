@@ -15,6 +15,9 @@ namespace HomeEnergy
 		virtual void OnImGuiRender() override;
 		virtual void OnRender() override;
 
+		void LoadUI();
+		void SaveUI();
+
 	protected:
 		Ref<UIManager> m_UIManager;
 	};

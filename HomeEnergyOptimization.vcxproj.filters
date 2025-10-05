@@ -176,5 +176,8 @@
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIGridContainer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Engine\Core\SaveSystem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

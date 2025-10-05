@@ -4,9 +4,20 @@
 
 namespace HomeEnergy
 {
-	UIGridContainer::UIGridContainer(glm::vec2 position, glm::vec2 size) : UIElement(position, size)
+	UIGridContainer::UIGridContainer(glm::vec2 position, glm::vec2 size)
 	{
 		m_Type = ElementType::Grid;
+		m_Position = position;
+		m_Size = size;
+		m_ElementID = UUID();
+	}
+
+	UIGridContainer::UIGridContainer(glm::vec2 position, glm::vec2 size, UUID elementID)
+	{
+		m_Type = ElementType::Grid;
+		m_Position = position;
+		m_Size = size;
+		m_ElementID = elementID;
 	}
 
 	void UIGridContainer::Update()
