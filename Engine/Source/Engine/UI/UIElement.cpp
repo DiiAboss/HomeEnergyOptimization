@@ -10,14 +10,16 @@ namespace HomeEnergy
 {
 	UIElement::UIElement(glm::vec2 position, glm::vec2 size)
 	{
-		m_Position = position;
+		m_LocalPosition = position;
+		m_WorldPosition = position;
 		m_Size = size;
 		m_ElementID = UUID();
 	}
 
 	UIElement::UIElement(glm::vec2 position, glm::vec2 size, UUID elementID)
 	{
-		m_Position = position;
+		m_LocalPosition = position;
+		m_WorldPosition = position;
 		m_Size = size;
 	}
 

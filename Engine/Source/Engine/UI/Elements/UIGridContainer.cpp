@@ -7,7 +7,8 @@ namespace HomeEnergy
 	UIGridContainer::UIGridContainer(glm::vec2 position, glm::vec2 size)
 	{
 		m_Type = ElementType::Grid;
-		m_Position = position;
+		m_LocalPosition = position;
+		m_WorldPosition = position;
 		m_Size = size;
 		m_ElementID = UUID();
 	}
@@ -15,9 +16,20 @@ namespace HomeEnergy
 	UIGridContainer::UIGridContainer(glm::vec2 position, glm::vec2 size, UUID elementID)
 	{
 		m_Type = ElementType::Grid;
-		m_Position = position;
+		m_LocalPosition = position;
+		m_WorldPosition = position;
 		m_Size = size;
 		m_ElementID = elementID;
+	}
+
+	UIGridContainer::~UIGridContainer()
+	{
+		for (auto element : m_Children)
+		{
+			element.reset();
+		}
+
+		m_Children.clear();
 	}
 
 	void UIGridContainer::Update()
@@ -34,7 +46,7 @@ namespace HomeEnergy
 				columnCount++;
 				rowCount = 0;
 			}
-			element->SetPosition(glm::vec2(m_Position.x + (m_MaxStep * rowCount), m_Position.y + (m_MaxStep * columnCount)));
+			element->SetPosition(glm::vec2(m_WorldPosition.x + (m_MaxStep * rowCount), m_WorldPosition.y - (m_MaxStep * columnCount)));
 			element->SetSize(glm::vec2(m_MaxSize, m_MaxSize));
 			rowCount++;
 		}

@@ -5,7 +5,8 @@ namespace HomeEnergy
 	UIContainer::UIContainer(glm::vec2 position, glm::vec2 size)
 	{
 		m_Type = ElementType::Container;
-		m_Position = position;
+		m_LocalPosition = position;
+		m_WorldPosition = position;
 		m_Size = size;
 		m_ElementID = UUID();
 	}
@@ -13,13 +14,32 @@ namespace HomeEnergy
 	UIContainer::UIContainer(glm::vec2 position, glm::vec2 size, UUID elementID)
 	{
 		m_Type = ElementType::Container;
-		m_Position = position;
+		m_LocalPosition = position;
+		m_WorldPosition = position;
 		m_Size = size;
 		m_ElementID = elementID;
 	}
 
+	UIContainer::~UIContainer()
+	{
+		for (auto element : m_Children)
+		{
+			element.reset();
+		}
+
+		m_Children.clear();
+	}
+
 	void UIContainer::Update()
 	{
+		// Position elements
+		for (auto element : m_Children)
+		{
+			glm::vec2 elementPos = element->GetLocalPosition();
+			elementPos.x = elementPos.x + m_WorldPosition.x;
+			elementPos.y = elementPos.y + m_WorldPosition.y;
+			element->SetPosition(elementPos);
+		}
 	}
 
 	void UIContainer::Render(Ref<Shader> shader)
@@ -29,5 +49,27 @@ namespace HomeEnergy
 	void UIContainer::AddElement(Ref<UIElement> element)
 	{
 		m_Children.push_back(element);
+	}
+
+	void UIContainer::RemoveElement(Ref<UIElement> element)
+	{
+		for (size_t i = 0; i < m_Children.size(); i++)
+		{
+			if (element->GetElementID() == m_Children[i]->GetElementID())
+			{
+				m_Children.erase(m_Children.begin() + i);
+				return;
+			}
+		}
+	}
+
+	void UIContainer::ClearElements()
+	{
+		for (auto element : m_Children)
+		{
+			element.reset();
+		}
+
+		m_Children.clear();
 	}
 }

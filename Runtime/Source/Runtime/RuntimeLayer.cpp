@@ -2,12 +2,14 @@
 #include "Engine/UI/UIElement.h"
 #include "Engine/UI/Elements/UIImage.h"
 #include "Engine/UI/Elements/UILabel.h"
+#include "Engine/UI/Elements/UIContainer.h"
 #include "Engine/UI/Elements/UIGridContainer.h"
 #include <imgui.h>
 
 #include "Engine/Renderer/Framebuffer.h"
 
 #include "Engine/Core/SaveSystem.h"
+#include "Engine/Core/Window.h"
 
 namespace HomeEnergy
 {
@@ -19,7 +21,14 @@ namespace HomeEnergy
 
 	void RuntimeLayer::OnAttach()
 	{
+		Application::Get().GetWindow()->GetWidth();
+		m_Grid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(0.5f));
+		m_Grid->SetMaxStep(150);
 
+		Ref<UILabel> title = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.1f), glm::vec2(1000.0f));
+		title->SetText("Smart Home Energy Optimizer");
+		m_UIManager->PushUIElement(title);
+		m_UIManager->PushUIElement(m_Grid);
 	}
 
 	void RuntimeLayer::OnDetach()
@@ -37,126 +46,275 @@ namespace HomeEnergy
 		// Do nothing
 
 		{
-			ImGui::Begin("Test UI");
+			ImGui::Begin("Device Manager");
 
-			if (ImGui::Button("Add UI Grid"))
+			char buffer[256];
+			strncpy_s(buffer, m_DeviceName.c_str(), sizeof(buffer));
+			buffer[sizeof(buffer) - 1] = '\0';
+
+			if (ImGui::InputText("Label", buffer, sizeof(buffer)))
 			{
-				m_UIManager->PushUIElement(CreateRef<UIGridContainer>(glm::vec2(0.0f), glm::vec2(0.5f)));
+				m_DeviceName = buffer;
 			}
 
-			if (ImGui::Button("Add UI Image"))
+			const char* deviceTypes[] = { "Light", "Camera", "Door" };
+
+			int current = static_cast<int>(m_DeviceType);
+			if (ImGui::Combo("Fruit", &current, deviceTypes, IM_ARRAYSIZE(deviceTypes)))
 			{
-				m_UIManager->PushUIElement(CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(0.5f)));
+				m_DeviceType = static_cast<DeviceType>(current);
 			}
 
-			if (ImGui::CollapsingHeader("Images"))
+			if (ImGui::Button("Add Device"))
 			{
-				int idCount = 0;
-				for (auto element : m_UIManager->GetUIElements())
+				Ref<UIContainer> container = CreateRef<UIContainer>(glm::vec2(0.0f), glm::vec2(0.5f));
+				Ref<UIImage> image = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(950.0f));
+				Ref<UILabel> label = CreateRef<UILabel>(glm::vec2(0.0f, -75.0f), glm::vec2(950.0f));
+				label->SetText(m_DeviceName);
+
+				switch (m_DeviceType)
 				{
-					if (element->GetType() == ElementType::Image)
+					case HomeEnergy::DeviceType::Light:
 					{
-						ImGui::PushID(idCount + 145256);
-						if (ImGui::CollapsingHeader("Element"))
+						image->SetImage("Resources/Textures/LightOnIcon.png");
+						break;
+					}
+					case HomeEnergy::DeviceType::Camera:
+					{
+						image->SetImage("Resources/Textures/CameraIcon.png");
+						break;
+					}
+					case HomeEnergy::DeviceType::Door:
+					{
+						image->SetImage("Resources/Textures/DoorIcon.png");
+						break;
+					}
+					default:
+						break;
+				}
+
+				container->AddElement(image);
+				container->AddElement(label);
+				m_UIManager->PushUIElement(image);
+				m_UIManager->PushUIElement(label);
+				m_UIManager->PushUIElement(container);
+
+				for (auto element2 : m_UIManager->GetUIElements())
+				{
+					if (element2->GetType() == ElementType::Grid)
+					{
+						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+						grid->AddElement(container);
+					}
+				}
+
+				m_DeviceType = DeviceType::Light;
+				m_DeviceName = "";
+			}
+
+			ImGui::Separator();
+
+			if (ImGui::CollapsingHeader("Devices"))
+			{
+				for (size_t i = 0; i < m_UIManager->GetUIElements().size(); ++i)
+				{
+					ImGui::PushID(i + 93428757249308);
+					auto& element = m_UIManager->GetUIElements()[i];
+
+					if (element)
+					{
+						if (element->GetType() == ElementType::Container)
 						{
-							glm::vec2 pos = element->GetPosition();
-							if (ImGui::DragFloat2("Position", &pos[0], 1.0f))
-							{
-								element->SetPosition(pos);
-							}
+							UIContainer* container = dynamic_cast<UIContainer*>(element.get());
 
-							glm::vec2 size = element->GetSize();
-							if (ImGui::DragFloat2("Size", &size[0], 1.0f))
+							for (auto& childElement : container->GetChildren())
 							{
-								element->SetSize(size);
-							}
-
-							UIImage* image = dynamic_cast<UIImage*>(element.get());
-
-							char buffer[256];
-							strncpy_s(buffer, image->GetImagePath().string().c_str(), sizeof(buffer));
-							buffer[sizeof(buffer) - 1] = '\0';
-							if (ImGui::InputText("Path", buffer, sizeof(buffer), ImGuiInputTextFlags_EnterReturnsTrue))
-							{
-								image->SetImage(buffer);
-							}
-
-							if (ImGui::Button("Add to Grid"))
-							{
-								for (auto element2 : m_UIManager->GetUIElements())
+								if (childElement->GetType() == ElementType::Text)
 								{
-									if (element2->GetType() == ElementType::Grid)
-									{
-										UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-										grid->AddElement(element);
-									}
+									UILabel* label = dynamic_cast<UILabel*>(childElement.get());
+									ImGui::Text(label->GetText().c_str());
 								}
 							}
+
+							ImGui::SameLine();
+							if (ImGui::Button(("Remove Device")))
+							{
+								m_UIManager->RemoveElement(element);
+								--i;
+							}
 						}
-						ImGui::PopID();
-						idCount++;
 					}
+
+					ImGui::PopID();
 				}
 			}
 
-			if (ImGui::Button("Add UI Label"))
-			{
-				m_UIManager->PushUIElement(CreateRef<UILabel>(glm::vec2(0.0f), glm::vec2(0.5f)));
-			}
+			//if (ImGui::Button("Add UI Container"))
+			//{
+			//	Ref<UIContainer> container = CreateRef<UIContainer>(glm::vec2(0.0f), glm::vec2(0.5f));
+			//	Ref<UIImage> image = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(0.5f));
+			//	Ref<UILabel> label = CreateRef<UILabel>(glm::vec2(0.0f), glm::vec2(0.5f));
 
-			if (ImGui::CollapsingHeader("Labels"))
-			{
-				int idCount2 = 0;
-				for (auto element : m_UIManager->GetUIElements())
-				{
-					if (element->GetType() == ElementType::Text)
-					{
-						ImGui::PushID(idCount2 + 1452355256);
-						if (ImGui::CollapsingHeader("Element"))
-						{
-							glm::vec2 pos = element->GetPosition();
-							if (ImGui::DragFloat2("Position", &pos[0], 1.0f))
-							{
-								element->SetPosition(pos);
-							}
+			//	container->AddElement(image);
+			//	container->AddElement(label);
+			//	m_UIManager->PushUIElement(image);
+			//	m_UIManager->PushUIElement(label);
+			//	m_UIManager->PushUIElement(container);
 
-							glm::vec2 size = element->GetSize();
-							if (ImGui::DragFloat2("Size", &size[0], 1.0f))
-							{
-								element->SetSize(size);
-							}
+			//}
 
-							UILabel* label = dynamic_cast<UILabel*>(element.get());
+			//if (ImGui::CollapsingHeader("Containers"))
+			//{
+			//	int idCount2 = 0;
+			//	for (auto element : m_UIManager->GetUIElements())
+			//	{
+			//		if (element->GetType() == ElementType::Container)
+			//		{
+			//			ImGui::PushID(idCount2 + 145232432256);
+			//			if (ImGui::CollapsingHeader("Element"))
+			//			{
+			//				glm::vec2 pos = element->GetPosition();
+			//				if (ImGui::DragFloat2("Position", &pos[0], 1.0f))
+			//				{
+			//					element->SetPosition(pos);
+			//				}
 
-							std::string text = label->GetText();
+			//				if (ImGui::Button("Add to Grid"))
+			//				{
+			//					for (auto element2 : m_UIManager->GetUIElements())
+			//					{
+			//						if (element2->GetType() == ElementType::Grid)
+			//						{
+			//							UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+			//							grid->AddElement(element);
+			//						}
+			//					}
+			//				}
+			//			}
+			//			ImGui::PopID();
+			//			idCount2++;
+			//		}
+			//	}
+			//}
 
-							// Make a writable buffer
-							char buffer[256];
-							strncpy_s(buffer, text.c_str(), sizeof(buffer));
-							buffer[sizeof(buffer) - 1] = '\0';
+			//if (ImGui::Button("Add UI Grid"))
+			//{
+			//	m_UIManager->PushUIElement(CreateRef<UIGridContainer>(glm::vec2(0.0f), glm::vec2(0.5f)));
+			//}
 
-							if (ImGui::InputText("Label", buffer, sizeof(buffer)))
-							{
-								label->SetText(buffer);
-							}
+			///*if (ImGui::Button("Add UI Image"))
+			//{
+			//	m_UIManager->PushUIElement(CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(0.5f)));
+			//}*/
 
-							if (ImGui::Button("Add to Grid"))
-							{
-								for (auto element2 : m_UIManager->GetUIElements())
-								{
-									if (element2->GetType() == ElementType::Grid)
-									{
-										UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-										grid->AddElement(element);
-									}
-								}
-							}
-						}
-						ImGui::PopID();
-						idCount2++;
-					}
-				}
-			}
+			//if (ImGui::CollapsingHeader("Images"))
+			//{
+			//	int idCount = 0;
+			//	for (auto element : m_UIManager->GetUIElements())
+			//	{
+			//		if (element->GetType() == ElementType::Image)
+			//		{
+			//			ImGui::PushID(idCount + 145256);
+			//			if (ImGui::CollapsingHeader("Element"))
+			//			{
+			//				glm::vec2 pos = element->GetLocalPosition();
+			//				if (ImGui::DragFloat2("Position", &pos[0], 1.0f))
+			//				{
+			//					element->SetLocalPosition(pos);
+			//				}
+
+			//				glm::vec2 size = element->GetSize();
+			//				if (ImGui::DragFloat2("Size", &size[0], 1.0f))
+			//				{
+			//					element->SetSize(size);
+			//				}
+
+			//				UIImage* image = dynamic_cast<UIImage*>(element.get());
+
+			//				char buffer[256];
+			//				strncpy_s(buffer, image->GetImagePath().string().c_str(), sizeof(buffer));
+			//				buffer[sizeof(buffer) - 1] = '\0';
+			//				if (ImGui::InputText("Path", buffer, sizeof(buffer), ImGuiInputTextFlags_EnterReturnsTrue))
+			//				{
+			//					image->SetImage(buffer);
+			//				}
+
+			//				if (ImGui::Button("Add to Grid"))
+			//				{
+			//					for (auto element2 : m_UIManager->GetUIElements())
+			//					{
+			//						if (element2->GetType() == ElementType::Grid)
+			//						{
+			//							UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+			//							grid->AddElement(element);
+			//						}
+			//					}
+			//				}
+			//			}
+			//			ImGui::PopID();
+			//			idCount++;
+			//		}
+			//	}
+			//}
+
+			////if (ImGui::Button("Add UI Label"))
+			////{
+			////	m_UIManager->PushUIElement(CreateRef<UILabel>(glm::vec2(0.0f), glm::vec2(0.5f)));
+			////}
+
+			//if (ImGui::CollapsingHeader("Labels"))
+			//{
+			//	int idCount2 = 0;
+			//	for (auto element : m_UIManager->GetUIElements())
+			//	{
+			//		if (element->GetType() == ElementType::Text)
+			//		{
+			//			ImGui::PushID(idCount2 + 1452355256);
+			//			if (ImGui::CollapsingHeader("Element"))
+			//			{
+			//				glm::vec2 pos = element->GetLocalPosition();
+			//				if (ImGui::DragFloat2("Position", &pos[0], 1.0f))
+			//				{
+			//					element->SetLocalPosition(pos);
+			//				}
+
+			//				glm::vec2 size = element->GetSize();
+			//				if (ImGui::DragFloat2("Size", &size[0], 1.0f))
+			//				{
+			//					element->SetSize(size);
+			//				}
+
+			//				UILabel* label = dynamic_cast<UILabel*>(element.get());
+
+			//				std::string text = label->GetText();
+
+			//				// Make a writable buffer
+			//				char buffer[256];
+			//				strncpy_s(buffer, text.c_str(), sizeof(buffer));
+			//				buffer[sizeof(buffer) - 1] = '\0';
+
+			//				if (ImGui::InputText("Label", buffer, sizeof(buffer)))
+			//				{
+			//					label->SetText(buffer);
+			//				}
+
+			//				if (ImGui::Button("Add to Grid"))
+			//				{
+			//					for (auto element2 : m_UIManager->GetUIElements())
+			//					{
+			//						if (element2->GetType() == ElementType::Grid)
+			//						{
+			//							UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+			//							grid->AddElement(element);
+			//						}
+			//					}
+			//				}
+			//			}
+			//			ImGui::PopID();
+			//			idCount2++;
+			//		}
+			//	}
+			//}
 			ImGui::End();
 		}
 
@@ -165,36 +323,39 @@ namespace HomeEnergy
 		int idCount = 0;
 		for (auto element : m_UIManager->GetUIElements())
 		{
-			if (element->GetType() == ElementType::Grid)
+			if (element)
 			{
-				UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element.get());
-				ImGui::PushID(idCount + 1463643755256);
-				glm::vec2 pos = element->GetPosition();
-				if (ImGui::DragFloat2("Position", &pos[0], 1.0f))
+				if (element->GetType() == ElementType::Grid)
 				{
-					element->SetPosition(pos);
-				}
+					UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element.get());
+					ImGui::PushID(idCount + 1463643755256);
+					glm::vec2 pos = element->GetPosition();
+					if (ImGui::DragFloat2("Position", &pos[0], 1.0f))
+					{
+						element->SetPosition(pos);
+					}
 
-				int columns = (int)grid->GetColumns();
-				if (ImGui::DragInt("Columns", &columns, 1.0f))
-				{
-					grid->SetColumns((uint32_t)columns);
-				}
+					int columns = (int)grid->GetColumns();
+					if (ImGui::DragInt("Columns", &columns, 1.0f))
+					{
+						grid->SetColumns((uint32_t)columns);
+					}
 
-				int step = (int)grid->GetMaxStep();
-				if (ImGui::DragInt("Max Step", &step, 1.0f))
-				{
-					grid->SetMaxStep((uint32_t)step);
-				}
+					int step = (int)grid->GetMaxStep();
+					if (ImGui::DragInt("Max Step", &step, 1.0f))
+					{
+						grid->SetMaxStep((uint32_t)step);
+					}
 
-				int maxSize = (int)grid->GetMaxSize();
-				if (ImGui::DragInt("Max Size", &maxSize, 1.0f))
-				{
-					grid->SetMaxSize((uint32_t)maxSize);
-				}
+					int maxSize = (int)grid->GetMaxSize();
+					if (ImGui::DragInt("Max Size", &maxSize, 1.0f))
+					{
+						grid->SetMaxSize((uint32_t)maxSize);
+					}
 
-				ImGui::PopID();
-				idCount++;
+					ImGui::PopID();
+					idCount++;
+				}
 			}
 		}
 
@@ -276,7 +437,7 @@ namespace HomeEnergy
 			grid->SetColumns(columns);
 			grid->SetMaxStep(maxStep);
 			grid->SetMaxSize(maxSize);
-			
+
 			// TODO(Jeff): Optimize this
 			for (int i = 0; i < numberOfChildren; i++)
 			{

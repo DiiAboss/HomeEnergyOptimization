@@ -31,14 +31,17 @@ namespace HomeEnergy
 
 		virtual UUID GetElementID() { return m_ElementID; }
 
-		virtual glm::vec2 GetPosition() { return m_Position; }
+		virtual glm::vec2 GetPosition() { return m_WorldPosition; }
+		virtual glm::vec2 GetLocalPosition() { return m_LocalPosition; }
 		virtual glm::vec2 GetSize() { return m_Size; }
 
-		virtual void SetPosition(glm::vec2 position) { m_Position = position; }
+		virtual void SetPosition(glm::vec2 position) { m_WorldPosition = position; }
+		virtual void SetLocalPosition(glm::vec2 position) { m_LocalPosition = position; }
 		virtual void SetSize(glm::vec2 size) { m_Size = size; }
 
 	protected:
-		glm::vec2 m_Position;
+		glm::vec2 m_WorldPosition;
+		glm::vec2 m_LocalPosition;
 		glm::vec2 m_Size;
 		ElementType m_Type;
 		UUID m_ElementID;

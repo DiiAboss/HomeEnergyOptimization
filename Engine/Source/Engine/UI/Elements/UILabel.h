@@ -11,6 +11,7 @@ namespace HomeEnergy
 		UILabel(glm::vec2 position, glm::vec2 size);
 		UILabel(glm::vec2 position, glm::vec2 size, UUID elementID);
 		UILabel(glm::vec2 position, glm::vec2 size, std::string text);
+		~UILabel();
 
 		virtual void Update() override;
 		virtual void Render(Ref<Shader> shader) override;
