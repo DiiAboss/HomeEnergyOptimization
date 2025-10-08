@@ -61,6 +61,8 @@ namespace HomeEnergy
 
 		uint32_t GetColorAttachmentRendererID(uint32_t index) const { return m_ColorAttachments[index]; }
 
+		int ReadPixel(uint32_t attachmentIndex, int x, int y);
+
 		const FramebufferSpecification& GetSpecification() const { return m_Specification; }
 
 		uint32_t GetRendererID() { return m_RendererID; }

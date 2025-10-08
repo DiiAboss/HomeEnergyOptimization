@@ -202,4 +202,13 @@ namespace HomeEnergy
 
         glClearTexImage(m_ColorAttachments[attachmentIndex], 0, Utils::ButterFBTextureFormatToGL(spec.TextureFormat), GL_INT, &value);
     }
+
+	int Framebuffer::ReadPixel(uint32_t attachmentIndex, int x, int y)
+	{
+		glBindFramebuffer(GL_FRAMEBUFFER, m_RendererID);
+		glReadBuffer(GL_COLOR_ATTACHMENT0 + attachmentIndex);
+		int pixelData;
+		glReadPixels(x, y, 1, 1, GL_RED_INTEGER, GL_INT, &pixelData);
+		return pixelData;
+	}
 }
