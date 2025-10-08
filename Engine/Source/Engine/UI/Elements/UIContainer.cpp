@@ -4,10 +4,18 @@ namespace HomeEnergy
 {
 	UIContainer::UIContainer(glm::vec2 position, glm::vec2 size)
 	{
+		m_Type = ElementType::Container;
+		m_Position = position;
+		m_Size = size;
+		m_ElementID = UUID();
 	}
 
 	UIContainer::UIContainer(glm::vec2 position, glm::vec2 size, UUID elementID)
 	{
+		m_Type = ElementType::Container;
+		m_Position = position;
+		m_Size = size;
+		m_ElementID = elementID;
 	}
 
 	void UIContainer::Update()

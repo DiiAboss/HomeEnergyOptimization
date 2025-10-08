@@ -10,7 +10,8 @@ namespace HomeEnergy
 		Button = 0,
 		Image,
 		Text,
-		Grid
+		Grid,
+		Container
 	};
 
 	class Mesh;
