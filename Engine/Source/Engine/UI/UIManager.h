@@ -20,6 +20,8 @@ namespace HomeEnergy
 		void UpdateElements();
 		void RenderElements();
 
+		void RemoveElement(Ref<UIElement> element);
+
 	private:
 		std::vector<Ref<UIElement>> m_Elements;
 

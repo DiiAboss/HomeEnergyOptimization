@@ -14,7 +14,8 @@ namespace HomeEnergy
 		m_Font = CreateRef<Font>("Resources/Fonts/Arial/arial.ttf");
         m_Type = ElementType::Text;
         m_Text = "Test";
-        m_Position = position;
+        m_LocalPosition = position;
+        m_WorldPosition = position;
         m_Size = size;
         m_ElementID = UUID();
 	}
@@ -24,7 +25,8 @@ namespace HomeEnergy
         m_Font = CreateRef<Font>("Resources/Fonts/Arial/arial.ttf");
         m_Type = ElementType::Text;
         m_Text = "Test";
-        m_Position = position;
+        m_LocalPosition = position;
+        m_WorldPosition = position;
         m_Size = size;
         m_ElementID = elementID;
     }
@@ -34,10 +36,17 @@ namespace HomeEnergy
 		m_Text = text;
 		m_Font = CreateRef<Font>("Resources/Fonts/Arial/arial.ttf");
         m_Type = ElementType::Text;
-        m_Position = position;
+        m_LocalPosition = position;
+        m_WorldPosition = position;
         m_Size = size;
         m_ElementID = UUID();
 	}
+
+    UILabel::~UILabel()
+    {
+        m_Font.reset();
+        m_Text = "";
+    }
 
 	void UILabel::Update()
 	{
@@ -67,8 +76,8 @@ namespace HomeEnergy
             textHeight = std::max(textHeight, ch.Size.y * scale.y);
         }
 
-        float startX = m_Position.x - textWidth / 2.0f;
-        float startY = m_Position.y - textHeight / 2.0f;
+        float startX = m_WorldPosition.x - textWidth / 2.0f;
+        float startY = m_WorldPosition.y - textHeight / 2.0f;
 
         float x = startX;
         float y = 0.0f;

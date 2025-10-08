@@ -10,6 +10,7 @@ namespace HomeEnergy
 		UIImage(glm::vec2 position, glm::vec2 size);
 		UIImage(glm::vec2 position, glm::vec2 size, UUID elementID);
 		UIImage(glm::vec2 position, glm::vec2 size, std::filesystem::path path);
+		~UIImage();
 
 		virtual void Update() override;
 		virtual void Render(Ref<Shader> shader) override;

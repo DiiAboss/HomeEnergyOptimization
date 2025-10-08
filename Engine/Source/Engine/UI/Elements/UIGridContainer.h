@@ -9,6 +9,7 @@ namespace HomeEnergy
 	public:
 		UIGridContainer(glm::vec2 position, glm::vec2 size);
 		UIGridContainer(glm::vec2 position, glm::vec2 size, UUID elementID);
+		~UIGridContainer();
 
 		virtual void Update() override;
 		virtual void Render(Ref<Shader> shader) override;

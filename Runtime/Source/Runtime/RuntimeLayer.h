@@ -4,6 +4,14 @@
 
 namespace HomeEnergy
 {
+	enum class DeviceType
+	{
+		Light = 0,
+		Camera,
+		Door,
+	};
+
+	class UIGridContainer;
 	class RuntimeLayer : public Layer
 	{
 	public:
@@ -20,6 +28,11 @@ namespace HomeEnergy
 
 	protected:
 		Ref<UIManager> m_UIManager;
+		Ref<UIGridContainer> m_Grid;
+
+		// Device Settings
+		std::string m_DeviceName = "";
+		DeviceType m_DeviceType = DeviceType::Light;
 	};
 }
 

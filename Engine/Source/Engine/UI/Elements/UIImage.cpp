@@ -15,7 +15,8 @@ namespace HomeEnergy
 		m_UIMesh = CreateRef<Mesh>();
 		m_UIMesh->CreateQuad(glm::vec2(0.1f));
 		m_Type = ElementType::Image;
-		m_Position = position;
+		m_LocalPosition = position;
+		m_WorldPosition = position;
 		m_Size = size;
 		m_ElementID = UUID();
 	}
@@ -27,7 +28,8 @@ namespace HomeEnergy
 		m_UIMesh = CreateRef<Mesh>();
 		m_UIMesh->CreateQuad(glm::vec2(0.1f));
 		m_Type = ElementType::Image;
-		m_Position = position;
+		m_LocalPosition = position;
+		m_WorldPosition = position;
 		m_Size = size;
 		m_ElementID = elementID;
 	}
@@ -39,9 +41,16 @@ namespace HomeEnergy
 		m_UIMesh = CreateRef<Mesh>();
 		m_UIMesh->CreateQuad(glm::vec2(0.1f));
 		m_Type = ElementType::Image;
-		m_Position = position;
+		m_LocalPosition = position;
+		m_WorldPosition = position;
 		m_Size = size;
 		m_ElementID = UUID();
+	}
+
+	UIImage::~UIImage()
+	{
+		m_UIMesh.reset();
+		m_Texture.reset();
 	}
 
 	void UIImage::Update()
@@ -52,7 +61,7 @@ namespace HomeEnergy
 	void UIImage::Render(Ref<Shader> shader)
 	{
 		glm::mat4 trans = glm::mat4(1.0f);
-		trans = glm::translate(glm::mat4(1.0f), glm::vec3(m_Position.x, m_Position.y, 0.0f)) * glm::scale(glm::mat4(1.0f), glm::vec3(m_Size.x, m_Size.y, 1.0f));
+		trans = glm::translate(glm::mat4(1.0f), glm::vec3(m_WorldPosition.x, m_WorldPosition.y, 0.0f)) * glm::scale(glm::mat4(1.0f), glm::vec3(m_Size.x, m_Size.y, 1.0f));
 
 		shader->SetUniformMat4x4("uTransform", trans);
 		m_Texture->Bind(0);
