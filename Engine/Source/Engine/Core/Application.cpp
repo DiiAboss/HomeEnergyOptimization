@@ -27,12 +27,6 @@ namespace HomeEnergy
 		// Wipe old debug data
 		std::ofstream ofs("HomeEnergy.log", std::ios::trunc);
 
-		Debug::Log(LogType::Info, "Test Info");
-		Debug::Log(LogType::Warning, "Test Warning");
-		Debug::Log(LogType::Error, "Test Error new words");
-
-		DataReader reader("Resources/Data/data.csv");
-
 		// Attach Layers
 #ifdef ENERGY_DEBUG
 		// Create Editor Layer
@@ -73,10 +67,9 @@ namespace HomeEnergy
 				layer->OnUpdate();
 			}
 
-			//m_Framebuffer->Bind();
+			m_EditorLayer->ImGuiStart();
 
 			m_Window->Render();
-			//m_Framebuffer->ClearAttachment(1, -1);
 			// Start ImGui Frame
 			m_RendererAPI->BeginRendering();
 
@@ -85,31 +78,19 @@ namespace HomeEnergy
 				layer->OnRender();
 			}
 
-#ifdef ENERGY_DEBUG
-			m_EditorLayer->ImGuiStart();
-			// Draw all ImGui windows under here
-
 			for (auto layer : m_Layers)
 			{
 				layer->OnImGuiRender();
 			}
 
-			//ImGui::Begin("Viewport");
-
-			//ImVec2 viewportPanelSize = ImGui::GetContentRegionAvail();
-			//glm::vec2 viewportSize = { viewportPanelSize.x, viewportPanelSize.y };
-
-			//uint32_t textureID = Application::Get().GetFramebuffer()->GetColorAttachmentRendererID(0);
-			//ImGui::Image((void*)textureID, ImVec2{ viewportSize.x, viewportSize.y }, ImVec2{ 0, 1 }, ImVec2{ 1, 0 });
-
-			//ImGui::End();
-			
 			m_RendererAPI->OnImGuiRender();
+
+			ImGui::PopStyleVar();
+
+			ImGui::End();
 
 			// Render all ImGui windows
 			m_EditorLayer->ImGuiEnd();
-#endif
-			//m_Framebuffer->Unbind();
 
 			glfwSwapBuffers(Application::Get().GetWindow()->GetWindow());
 			glfwPollEvents();
