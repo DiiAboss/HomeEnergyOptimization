@@ -154,6 +154,17 @@ namespace HomeEnergy
 			return;
 		}
 
+		int flags;
+		glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
+		if (flags & GL_CONTEXT_FLAG_DEBUG_BIT)
+		{
+			Debug::Log(LogType::Info, "Debug context successfully created!");
+		}
+		else
+		{
+			Debug::Log(LogType::Error, "Failed to create a debug context.");
+		}
+
 		glfwSetWindowUserPointer(m_Window, &m_Props);
 
 		// Set GLFW Callbacks
@@ -283,9 +294,6 @@ namespace HomeEnergy
 
 	void Window::Render()
 	{
-		//glViewport(0, 0, m_Props.Width, m_Props.Height);
-		glClearColor(1.0f, 0.5f, 0.3f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT);
 	}
 
 	void Window::Close()

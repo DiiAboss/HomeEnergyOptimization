@@ -33,6 +33,12 @@ namespace HomeEnergy
 		// Device Settings
 		std::string m_DeviceName = "";
 		DeviceType m_DeviceType = DeviceType::Light;
+
+		glm::vec2 m_ViewportSize = {};
+		glm::vec2 m_ViewportPosition;
+		glm::vec2 m_ViewportBounds[2];
+
+		int m_ElementCount = 0;
 	};
 }
 

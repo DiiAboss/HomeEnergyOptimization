@@ -7,6 +7,8 @@
 #include "Shader.h"
 #include <imgui.h>
 
+#include "Framebuffer.h"
+
 namespace HomeEnergy
 {
 	void APIENTRY OpenGLMessageCallback(
@@ -22,7 +24,7 @@ namespace HomeEnergy
 		{
 			case GL_DEBUG_SEVERITY_HIGH:         Debug::Log(LogType::Error, message); return;
 			case GL_DEBUG_SEVERITY_MEDIUM:       Debug::Log(LogType::Error, message); return;
-			case GL_DEBUG_SEVERITY_LOW:          Debug::Log(LogType::Warning, message); return;
+			//case GL_DEBUG_SEVERITY_LOW:          Debug::Log(LogType::Warning, message); return;
 			//case GL_DEBUG_SEVERITY_NOTIFICATION: Debug::Log(LogType::Info, message); return;
 		}
 	}
@@ -53,8 +55,6 @@ namespace HomeEnergy
 
 	void RendererAPI::BeginRendering()
 	{
-		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT);
 
 	}
 
@@ -65,5 +65,6 @@ namespace HomeEnergy
 
 	void RendererAPI::OnImGuiRender()
 	{
+
 	}
 }

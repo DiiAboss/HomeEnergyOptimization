@@ -24,9 +24,13 @@ namespace HomeEnergy
 		Application::Get().GetWindow()->GetWidth();
 		m_Grid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(0.5f));
 		m_Grid->SetMaxStep(150);
+		m_Grid->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
 
 		Ref<UILabel> title = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.1f), glm::vec2(1000.0f));
 		title->SetText("Smart Home Energy Optimizer");
+		title->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
 		m_UIManager->PushUIElement(title);
 		m_UIManager->PushUIElement(m_Grid);
 	}
@@ -43,7 +47,77 @@ namespace HomeEnergy
 
 	void RuntimeLayer::OnImGuiRender()
 	{
-		// Do nothing
+		static bool dockspaceOpen = true;
+		static bool opt_fullscreen_persistant = true;
+		bool opt_fullscreen = opt_fullscreen_persistant;
+		static ImGuiDockNodeFlags dockspace_flags = ImGuiDockNodeFlags_None;
+
+		// We are using the ImGuiWindowFlags_NoDocking flag to make the parent window not dockable into,
+		// because it would be confusing to have two docking targets within each others.
+		ImGuiWindowFlags window_flags = ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoDocking;
+		if (opt_fullscreen)
+		{
+			ImGuiViewport* viewport = ImGui::GetMainViewport();
+			ImGui::SetNextWindowPos(viewport->Pos);
+			ImGui::SetNextWindowSize(viewport->Size);
+			ImGui::SetNextWindowViewport(viewport->ID);
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+			window_flags |= ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove;
+			window_flags |= ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus;
+		}
+
+		// When using ImGuiDockNodeFlags_PassthruCentralNode, DockSpace() will render our background and handle the pass-thru hole, so we ask Begin() to not render a background.
+		if (dockspace_flags & ImGuiDockNodeFlags_PassthruCentralNode)
+			window_flags |= ImGuiWindowFlags_NoBackground;
+
+		// Important: note that we proceed even if Begin() returns false (aka window is collapsed).
+		// This is because we want to keep our DockSpace() active. If a DockSpace() is inactive, 
+		// all active windows docked into it will lose their parent and become undocked.
+		// We cannot preserve the docking relationship between an active window and an inactive docking, otherwise 
+		// any change of dockspace/settings would lead to windows being stuck in limbo and never being visible.
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+		ImGui::Begin("DockSpace Demo", &dockspaceOpen, window_flags);
+		ImGui::PopStyleVar();
+
+		if (opt_fullscreen)
+			ImGui::PopStyleVar(2);
+
+		// DockSpace
+		ImGuiIO& io = ImGui::GetIO();
+		ImGuiStyle& style = ImGui::GetStyle();
+		float minWinSizeX = style.WindowMinSize.x;
+		style.WindowMinSize.x = 370.0f;
+
+		if (io.ConfigFlags & ImGuiConfigFlags_DockingEnable)
+		{
+			ImGuiID dockspace_id = ImGui::GetID("MyDockSpace");
+			ImGui::DockSpace(dockspace_id, ImVec2(0.0f, 0.0f), dockspace_flags);
+		}
+
+		style.WindowMinSize.x = minWinSizeX;
+
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2{ 0, 0 });
+		{
+
+			ImGui::Begin("Viewport");
+			auto viewportMinRegion = ImGui::GetWindowContentRegionMin();
+			auto viewportMaxRegion = ImGui::GetWindowContentRegionMax();
+			auto viewportOffset = ImGui::GetWindowPos();
+			m_ViewportBounds[0] = { viewportMinRegion.x + viewportOffset.x, viewportMinRegion.y + viewportOffset.y };
+			m_ViewportBounds[1] = { viewportMaxRegion.x + viewportOffset.x, viewportMaxRegion.y + viewportOffset.y };
+
+			ImVec2 viewportPanelSize = ImGui::GetContentRegionAvail();
+			m_ViewportSize = { viewportPanelSize.x, viewportPanelSize.y };
+
+			ImVec2 viewportPanelPosition = ImGui::GetWindowPos();
+			m_ViewportPosition = { viewportPanelPosition.x, viewportPanelPosition.y };
+
+			uint32_t textureID = Application::Get().GetFramebuffer()->GetColorAttachmentRendererID(0);
+			ImGui::Image((void*)textureID, ImVec2{ m_ViewportSize.x, m_ViewportSize.y }, ImVec2{ 0, 1 }, ImVec2{ 1, 0 });
+
+			ImGui::End();
+		}
 
 		{
 			ImGui::Begin("Device Manager");
@@ -60,7 +134,7 @@ namespace HomeEnergy
 			const char* deviceTypes[] = { "Light", "Camera", "Door" };
 
 			int current = static_cast<int>(m_DeviceType);
-			if (ImGui::Combo("Fruit", &current, deviceTypes, IM_ARRAYSIZE(deviceTypes)))
+			if (ImGui::Combo("Type", &current, deviceTypes, IM_ARRAYSIZE(deviceTypes)))
 			{
 				m_DeviceType = static_cast<DeviceType>(current);
 			}
@@ -68,8 +142,14 @@ namespace HomeEnergy
 			if (ImGui::Button("Add Device"))
 			{
 				Ref<UIContainer> container = CreateRef<UIContainer>(glm::vec2(0.0f), glm::vec2(0.5f));
+				container->SetElementIndex(m_ElementCount);
+				m_ElementCount++;
 				Ref<UIImage> image = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(950.0f));
+				image->SetElementIndex(m_ElementCount);
+				m_ElementCount++;
 				Ref<UILabel> label = CreateRef<UILabel>(glm::vec2(0.0f, -75.0f), glm::vec2(950.0f));
+				label->SetElementIndex(m_ElementCount);
+				m_ElementCount++;
 				label->SetText(m_DeviceName);
 
 				switch (m_DeviceType)
@@ -149,172 +229,6 @@ namespace HomeEnergy
 				}
 			}
 
-			//if (ImGui::Button("Add UI Container"))
-			//{
-			//	Ref<UIContainer> container = CreateRef<UIContainer>(glm::vec2(0.0f), glm::vec2(0.5f));
-			//	Ref<UIImage> image = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(0.5f));
-			//	Ref<UILabel> label = CreateRef<UILabel>(glm::vec2(0.0f), glm::vec2(0.5f));
-
-			//	container->AddElement(image);
-			//	container->AddElement(label);
-			//	m_UIManager->PushUIElement(image);
-			//	m_UIManager->PushUIElement(label);
-			//	m_UIManager->PushUIElement(container);
-
-			//}
-
-			//if (ImGui::CollapsingHeader("Containers"))
-			//{
-			//	int idCount2 = 0;
-			//	for (auto element : m_UIManager->GetUIElements())
-			//	{
-			//		if (element->GetType() == ElementType::Container)
-			//		{
-			//			ImGui::PushID(idCount2 + 145232432256);
-			//			if (ImGui::CollapsingHeader("Element"))
-			//			{
-			//				glm::vec2 pos = element->GetPosition();
-			//				if (ImGui::DragFloat2("Position", &pos[0], 1.0f))
-			//				{
-			//					element->SetPosition(pos);
-			//				}
-
-			//				if (ImGui::Button("Add to Grid"))
-			//				{
-			//					for (auto element2 : m_UIManager->GetUIElements())
-			//					{
-			//						if (element2->GetType() == ElementType::Grid)
-			//						{
-			//							UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-			//							grid->AddElement(element);
-			//						}
-			//					}
-			//				}
-			//			}
-			//			ImGui::PopID();
-			//			idCount2++;
-			//		}
-			//	}
-			//}
-
-			//if (ImGui::Button("Add UI Grid"))
-			//{
-			//	m_UIManager->PushUIElement(CreateRef<UIGridContainer>(glm::vec2(0.0f), glm::vec2(0.5f)));
-			//}
-
-			///*if (ImGui::Button("Add UI Image"))
-			//{
-			//	m_UIManager->PushUIElement(CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(0.5f)));
-			//}*/
-
-			//if (ImGui::CollapsingHeader("Images"))
-			//{
-			//	int idCount = 0;
-			//	for (auto element : m_UIManager->GetUIElements())
-			//	{
-			//		if (element->GetType() == ElementType::Image)
-			//		{
-			//			ImGui::PushID(idCount + 145256);
-			//			if (ImGui::CollapsingHeader("Element"))
-			//			{
-			//				glm::vec2 pos = element->GetLocalPosition();
-			//				if (ImGui::DragFloat2("Position", &pos[0], 1.0f))
-			//				{
-			//					element->SetLocalPosition(pos);
-			//				}
-
-			//				glm::vec2 size = element->GetSize();
-			//				if (ImGui::DragFloat2("Size", &size[0], 1.0f))
-			//				{
-			//					element->SetSize(size);
-			//				}
-
-			//				UIImage* image = dynamic_cast<UIImage*>(element.get());
-
-			//				char buffer[256];
-			//				strncpy_s(buffer, image->GetImagePath().string().c_str(), sizeof(buffer));
-			//				buffer[sizeof(buffer) - 1] = '\0';
-			//				if (ImGui::InputText("Path", buffer, sizeof(buffer), ImGuiInputTextFlags_EnterReturnsTrue))
-			//				{
-			//					image->SetImage(buffer);
-			//				}
-
-			//				if (ImGui::Button("Add to Grid"))
-			//				{
-			//					for (auto element2 : m_UIManager->GetUIElements())
-			//					{
-			//						if (element2->GetType() == ElementType::Grid)
-			//						{
-			//							UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-			//							grid->AddElement(element);
-			//						}
-			//					}
-			//				}
-			//			}
-			//			ImGui::PopID();
-			//			idCount++;
-			//		}
-			//	}
-			//}
-
-			////if (ImGui::Button("Add UI Label"))
-			////{
-			////	m_UIManager->PushUIElement(CreateRef<UILabel>(glm::vec2(0.0f), glm::vec2(0.5f)));
-			////}
-
-			//if (ImGui::CollapsingHeader("Labels"))
-			//{
-			//	int idCount2 = 0;
-			//	for (auto element : m_UIManager->GetUIElements())
-			//	{
-			//		if (element->GetType() == ElementType::Text)
-			//		{
-			//			ImGui::PushID(idCount2 + 1452355256);
-			//			if (ImGui::CollapsingHeader("Element"))
-			//			{
-			//				glm::vec2 pos = element->GetLocalPosition();
-			//				if (ImGui::DragFloat2("Position", &pos[0], 1.0f))
-			//				{
-			//					element->SetLocalPosition(pos);
-			//				}
-
-			//				glm::vec2 size = element->GetSize();
-			//				if (ImGui::DragFloat2("Size", &size[0], 1.0f))
-			//				{
-			//					element->SetSize(size);
-			//				}
-
-			//				UILabel* label = dynamic_cast<UILabel*>(element.get());
-
-			//				std::string text = label->GetText();
-
-			//				// Make a writable buffer
-			//				char buffer[256];
-			//				strncpy_s(buffer, text.c_str(), sizeof(buffer));
-			//				buffer[sizeof(buffer) - 1] = '\0';
-
-			//				if (ImGui::InputText("Label", buffer, sizeof(buffer)))
-			//				{
-			//					label->SetText(buffer);
-			//				}
-
-			//				if (ImGui::Button("Add to Grid"))
-			//				{
-			//					for (auto element2 : m_UIManager->GetUIElements())
-			//					{
-			//						if (element2->GetType() == ElementType::Grid)
-			//						{
-			//							UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-			//							grid->AddElement(element);
-			//						}
-			//					}
-			//				}
-			//			}
-			//			ImGui::PopID();
-			//			idCount2++;
-			//		}
-			//	}
-			//}
 			ImGui::End();
 		}
 
@@ -369,7 +283,43 @@ namespace HomeEnergy
 
 	void RuntimeLayer::OnRender()
 	{
+		if (FramebufferSpecification spec = Application::Get().GetFramebuffer()->GetSpecification();
+			m_ViewportSize.x > 0.0f && m_ViewportSize.y > 0.0f && // zero sized framebuffer is invalid
+			(spec.Width != m_ViewportSize.x || spec.Height != m_ViewportSize.y))
+		{
+			Application::Get().GetFramebuffer()->Resize((uint32_t)m_ViewportSize.x, (uint32_t)m_ViewportSize.y);
+		}
+
+		Application::Get().GetFramebuffer()->Bind();
+		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+		glClear(GL_COLOR_BUFFER_BIT);
+		Application::Get().GetFramebuffer()->ClearAttachment(1, -1);
 		m_UIManager->RenderElements();
+
+		// Mouse Picking
+		auto [mx, my] = ImGui::GetMousePos();
+		mx -= m_ViewportBounds[0].x;
+		my -= m_ViewportBounds[0].y;
+		glm::vec2 viewportSize = m_ViewportBounds[1] - m_ViewportBounds[0];
+		my = viewportSize.y - my;
+		int mouseX = (int)mx;
+		int mouseY = (int)my;
+
+		if (mouseX >= 0 && mouseY >= 0 && mouseX < (int)viewportSize.x && mouseY < (int)viewportSize.y)
+		{
+			int pixelData = -1;
+			pixelData = Application::Get().GetFramebuffer()->ReadPixel(1, mouseX, mouseY);
+
+			if (pixelData > -1)
+			{
+				Debug::Log(LogType::Info, "Mouse on Object: " + std::to_string(pixelData));
+			}
+			else
+			{
+			}
+		}
+
+		Application::Get().GetFramebuffer()->Unbind();
 	}
 
 	void RuntimeLayer::LoadUI()
@@ -454,6 +404,8 @@ namespace HomeEnergy
 				}
 			}
 
+			grid->SetElementIndex(m_ElementCount);
+			m_ElementCount++;
 			m_UIManager->PushUIElement(grid);
 		}
 	}

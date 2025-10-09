@@ -66,7 +66,7 @@ namespace HomeEnergy
 		shader->SetUniformMat4x4("uTransform", trans);
 		m_Texture->Bind(0);
 		shader->SetUniformInt("uTexture", 0);
-		m_UIMesh->Render();
+		m_UIMesh->Render(m_ElementIndex);
 	}
 
 	void UIImage::SetImage(std::filesystem::path path)

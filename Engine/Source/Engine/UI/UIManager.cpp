@@ -6,6 +6,7 @@
 
 #include <glad/glad.h>
 #include <Engine/Renderer/Font.h>
+#include <Engine/Renderer/Framebuffer.h>
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -43,7 +44,7 @@ namespace HomeEnergy
 
 	void UIManager::RenderElements()
 	{
-		glm::mat4 projection = glm::ortho(0.0f, (float)Application::Get().GetWindow()->GetWidth(), 0.0f, (float)Application::Get().GetWindow()->GetHeight());
+		glm::mat4 projection = glm::ortho(0.0f, (float)Application::Get().GetFramebuffer()->GetSpecification().Width, 0.0f, (float)Application::Get().GetFramebuffer()->GetSpecification().Height);
 
 		for (auto element : m_Elements)
 		{

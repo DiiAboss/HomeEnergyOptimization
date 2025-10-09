@@ -41,10 +41,18 @@ namespace HomeEnergy
 		const char* fShaderCode = fragmentCode.c_str();
 
 		vertexShader = glCreateShader(GL_VERTEX_SHADER);
+		if (vertexShader == 0)
+		{
+			Debug::Log(LogType::Error, "Failed to create vertex shader.");
+		}
 		glShaderSource(vertexShader, 1, &vShaderCode, NULL);
 		glCompileShader(vertexShader);
 
 		fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+		if (fragmentShader == 0)
+		{
+			Debug::Log(LogType::Error, "Failed to create fragment shader.");
+		}
 		glShaderSource(fragmentShader, 1, &fShaderCode, NULL);
 		glCompileShader(fragmentShader);
 
@@ -52,6 +60,16 @@ namespace HomeEnergy
 		glAttachShader(m_RendererID, vertexShader);
 		glAttachShader(m_RendererID, fragmentShader);
 		glLinkProgram(m_RendererID);
+		GLint success = 0;
+		glGetProgramiv(m_RendererID, GL_LINK_STATUS, &success);
+		if (!success)
+		{
+			GLint logLength = 0;
+			glGetProgramiv(m_RendererID, GL_INFO_LOG_LENGTH, &logLength);
+			std::vector<char> log(logLength);
+			glGetProgramInfoLog(m_RendererID, logLength, nullptr, log.data());
+			std::cerr << "Shader link error:\n" << log.data() << std::endl;
+		}
 		glUseProgram(m_RendererID);
 		glDeleteShader(vertexShader);
 		glDeleteShader(fragmentShader);
