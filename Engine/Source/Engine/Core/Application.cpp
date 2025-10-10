@@ -15,6 +15,8 @@
 
 namespace HomeEnergy
 {
+#define BIND_EVENT_FN(x) std::bind(&Application::x, this, std::placeholders::_1)
+
 	Application* Application::s_AppInstance = nullptr;
 
 	Application::Application()
@@ -23,6 +25,7 @@ namespace HomeEnergy
 
 		m_Window = CreateRef<Window>();
 		m_Window->Init();
+		BindEvents();
 
 		// Wipe old debug data
 		std::ofstream ofs("HomeEnergy.log", std::ios::trunc);
@@ -104,6 +107,27 @@ namespace HomeEnergy
 			layer->OnDetach();
 			delete layer;
 		}
+	}
+
+	void Application::BindEvents()
+	{
+		m_Window->SetEventCallback(BIND_EVENT_FN(OnEvent));
+	}
+
+	void Application::OnEvent(Event& e)
+	{
+		EventDispatcher dispatcher(e);
+		dispatcher.Dispatch<WindowResizeEvent>(BIND_EVENT_FN(OnWindowResize));
+
+		for (auto layer : m_Layers)
+		{
+			layer->OnEvent(e);
+		}
+	}
+
+	bool Application::OnWindowResize(WindowResizeEvent& e)
+	{
+		return true;
 	}
 
 	Application* CreateApplication()

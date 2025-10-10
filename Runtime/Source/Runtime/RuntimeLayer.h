@@ -1,6 +1,8 @@
 #pragma once
 #include "Engine/Core/Layer.h"
 #include <Engine/UI/UIManager.h>
+#include <Engine/Events/KeyEvent.h>
+#include <Engine/Events/MouseEvent.h>
 
 namespace HomeEnergy
 {
@@ -22,11 +24,16 @@ namespace HomeEnergy
 		virtual void OnUpdate() override;
 		virtual void OnImGuiRender() override;
 		virtual void OnRender() override;
+		virtual void OnEvent(Event& e) override;
 
 		void LoadUI();
 		void SaveUI();
 
 	protected:
+		bool OnWindowResize(WindowResizeEvent& e);
+		bool OnKeyPressed(KeyPressedEvent& e);
+		bool OnMouseButtonPressed(MouseButtonPressedEvent& e);
+
 		Ref<UIManager> m_UIManager;
 		Ref<UIElement> m_HoveredElement;
 		Ref<UIElement> m_SelectedElement;

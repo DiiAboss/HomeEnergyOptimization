@@ -5,6 +5,9 @@
 #include "backends/imgui_impl_glfw.h"
 #include "backends/imgui_impl_opengl3.h"
 
+#include "Engine/Events/KeyEvent.h"
+#include "Engine/Events/MouseEvent.h"
+
 #include <GL/gl.h>
 #include <Engine/Renderer/Framebuffer.h>
 
@@ -175,6 +178,9 @@ namespace HomeEnergy
 			data.Height = height;
 
 			glViewport(0, 0, width, height);
+
+			WindowResizeEvent event(width, height);
+			data.EventCallback(event);
 		});
 
 		glfwSetWindowSizeCallback(m_Window, [](GLFWwindow* window, int width, int height)
@@ -182,6 +188,9 @@ namespace HomeEnergy
 			WindowProps& data = *(WindowProps*)glfwGetWindowUserPointer(window);
 			data.Width = width;
 			data.Height = height;
+
+			WindowResizeEvent event(width, height);
+			data.EventCallback(event);
 		});
 
 		glfwSetWindowPosCallback(m_Window, [](GLFWwindow* window, int posx, int posy)
@@ -201,6 +210,8 @@ namespace HomeEnergy
 			{
 				case GLFW_PRESS:
 				{
+					KeyPressedEvent event((KeyCode)(key), 0);
+					data.EventCallback(event);
 #ifdef ENERGY_DEBUG
 					io.AddKeyEvent(ImGui_ImplGlfw_KeyToImGuiKey(key), true);
 #endif
@@ -208,6 +219,8 @@ namespace HomeEnergy
 				}
 				case GLFW_RELEASE:
 				{
+					KeyReleasedEvent event((KeyCode)key);
+					data.EventCallback(event);
 #ifdef ENERGY_DEBUG
 					io.AddKeyEvent(ImGui_ImplGlfw_KeyToImGuiKey(key), false);
 #endif
@@ -215,6 +228,8 @@ namespace HomeEnergy
 				}
 				case GLFW_REPEAT:
 				{
+					KeyPressedEvent event((KeyCode)key, 1);
+					data.EventCallback(event);
 #ifdef ENERGY_DEBUG
 					io.AddKeyEvent(ImGui_ImplGlfw_KeyToImGuiKey(key), true);
 #endif
@@ -227,6 +242,8 @@ namespace HomeEnergy
 		{
 			ImGuiIO& io = ImGui::GetIO();
 			WindowProps& data = *(WindowProps*)glfwGetWindowUserPointer(window);
+			KeyTypedEvent event((KeyCode)keyCode);
+			data.EventCallback(event);
 		});
 
 		glfwSetMouseButtonCallback(m_Window, [](GLFWwindow* window, int button, int action, int mods)
@@ -239,6 +256,8 @@ namespace HomeEnergy
 			{
 				case GLFW_PRESS:
 				{
+					MouseButtonPressedEvent event((MouseCode)button);
+					data.EventCallback(event);
 #ifdef ENERGY_DEBUG
 					io.AddMouseButtonEvent(button, true);
 #endif
@@ -246,6 +265,8 @@ namespace HomeEnergy
 				}
 				case GLFW_RELEASE:
 				{
+					MouseButtonReleasedEvent event((MouseCode)button);
+					data.EventCallback(event);
 #ifdef ENERGY_DEBUG
 					io.AddMouseButtonEvent(button, false);
 #endif
@@ -258,9 +279,11 @@ namespace HomeEnergy
 		{
 			WindowProps& data = *(WindowProps*)glfwGetWindowUserPointer(window);
 
-			ImGuiIO& io = ImGui::GetIO();
+			MouseScrolledEvent event((float)xOffset, (float)yOffset);
+			data.EventCallback(event);
 
 #ifdef ENERGY_DEBUG
+			ImGuiIO& io = ImGui::GetIO();
 			io.AddMouseWheelEvent((float)xOffset, (float)yOffset);
 #endif
 		});
@@ -268,6 +291,9 @@ namespace HomeEnergy
 		glfwSetCursorPosCallback(m_Window, [](GLFWwindow* window, double xPos, double yPos)
 		{
 			WindowProps& data = *(WindowProps*)glfwGetWindowUserPointer(window);
+
+			MouseMovedEvent event((float)xPos, (float)yPos);
+			data.EventCallback(event);
 		});
 
 		glfwSetDropCallback(m_Window, [](GLFWwindow* window, int count, const char** paths)

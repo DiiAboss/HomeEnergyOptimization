@@ -279,6 +279,27 @@ namespace HomeEnergy
 		//}
 
 		ImGui::End();
+
+		ImGui::Begin("Selected Test");
+
+		if (m_SelectedElement)
+		{
+			if (m_SelectedElement->GetType() == ElementType::Container)
+			{
+				UIContainer* container = dynamic_cast<UIContainer*>(m_SelectedElement.get());
+
+				for (auto& childElement : container->GetChildren())
+				{
+					if (childElement->GetType() == ElementType::Text)
+					{
+						UILabel* label = dynamic_cast<UILabel*>(childElement.get());
+						ImGui::Text(label->GetText().c_str());
+					}
+				}
+			}
+		}
+
+		ImGui::End();
 	}
 
 	void RuntimeLayer::OnRender()
@@ -333,6 +354,41 @@ namespace HomeEnergy
 		}
 
 		Application::Get().GetFramebuffer()->Unbind();
+	}
+
+	void RuntimeLayer::OnEvent(Event& e)
+	{
+		EventDispatcher dispatcher(e);
+		dispatcher.Dispatch<WindowResizeEvent>(HENG_BIND_EVENT_FN(RuntimeLayer::OnWindowResize));
+		dispatcher.Dispatch<KeyPressedEvent>(HENG_BIND_EVENT_FN(RuntimeLayer::OnKeyPressed));
+		dispatcher.Dispatch<MouseButtonPressedEvent>(HENG_BIND_EVENT_FN(RuntimeLayer::OnMouseButtonPressed));
+	}
+
+	bool RuntimeLayer::OnWindowResize(WindowResizeEvent& e)
+	{
+		return true;
+	}
+
+	bool RuntimeLayer::OnKeyPressed(KeyPressedEvent& e)
+	{
+		if (e.GetRepeatCount() > 0)
+			return false;
+
+		bool control = Input::IsKeyDown(HENG_KEY_LEFT_CONTROL) || Input::IsKeyDown(HENG_KEY_RIGHT_CONTROL);
+		bool shift = Input::IsKeyDown(HENG_KEY_LEFT_SHIFT) || Input::IsKeyDown(HENG_KEY_RIGHT_SHIFT);
+	}
+
+	bool RuntimeLayer::OnMouseButtonPressed(MouseButtonPressedEvent& e)
+	{
+		if (e.GetMouseButton() == MouseCode::Button0)
+		{
+			if (m_HoveredElement)
+				m_SelectedElement = m_HoveredElement;
+			else
+				m_SelectedElement = nullptr;
+		}
+
+		return false;
 	}
 
 	void RuntimeLayer::LoadUI()
