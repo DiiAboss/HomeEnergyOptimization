@@ -28,6 +28,8 @@ namespace HomeEnergy
 
 	protected:
 		Ref<UIManager> m_UIManager;
+		Ref<UIElement> m_HoveredElement;
+		Ref<UIElement> m_SelectedElement;
 		Ref<UIGridContainer> m_Grid;
 
 		// Device Settings

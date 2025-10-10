@@ -18,9 +18,11 @@ namespace HomeEnergy
 		std::vector<Ref<UIElement>>& GetUIElements() { return m_Elements; }
 
 		void UpdateElements();
-		void RenderElements();
+		void RenderElements(Ref<UIElement> hoveredElement);
 
 		void RemoveElement(Ref<UIElement> element);
+
+		Ref<UIElement> GetElementByIndex(int elementIndex);
 
 	private:
 		std::vector<Ref<UIElement>> m_Elements;

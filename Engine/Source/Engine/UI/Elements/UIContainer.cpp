@@ -48,6 +48,7 @@ namespace HomeEnergy
 
 	void UIContainer::AddElement(Ref<UIElement> element)
 	{
+		element->SetParentIndex(this->m_ElementIndex);
 		m_Children.push_back(element);
 	}
 
@@ -57,6 +58,7 @@ namespace HomeEnergy
 		{
 			if (element->GetElementID() == m_Children[i]->GetElementID())
 			{
+				element->SetParentIndex(-1);
 				m_Children.erase(m_Children.begin() + i);
 				return;
 			}

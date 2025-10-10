@@ -42,7 +42,7 @@ namespace HomeEnergy
 		}
 	}
 
-	void UIManager::RenderElements()
+	void UIManager::RenderElements(Ref<UIElement> hoveredElement)
 	{
 		glm::mat4 projection = glm::ortho(0.0f, (float)Application::Get().GetFramebuffer()->GetSpecification().Width, 0.0f, (float)Application::Get().GetFramebuffer()->GetSpecification().Height);
 
@@ -54,6 +54,11 @@ namespace HomeEnergy
 				{
 					m_UIShader->Use();
 					m_UIShader->SetUniformMat4x4("uProjection", projection);
+					if(hoveredElement && element->GetParentIndex() == hoveredElement->GetElementIndex())
+						m_UIShader->SetUniformVector4("uColor", glm::vec4(1.0f, 0.0f, 0.0f, 1.0f));
+					else
+						m_UIShader->SetUniformVector4("uColor", glm::vec4(1.0f));
+
 					element->Render(m_UIShader);
 					break;
 				}
@@ -61,6 +66,10 @@ namespace HomeEnergy
 				{
 					m_UIShader->Use();
 					m_UIShader->SetUniformMat4x4("uProjection", projection);
+					if (hoveredElement && element->GetParentIndex() == hoveredElement->GetElementIndex())
+						m_UIShader->SetUniformVector4("uColor", glm::vec4(1.0f, 0.0f, 0.0f, 1.0f));
+					else
+						m_UIShader->SetUniformVector4("uColor", glm::vec4(1.0f));
 					element->Render(m_UIShader);
 					break;
 				}
@@ -160,5 +169,16 @@ namespace HomeEnergy
 
 		// Delete element ptr
 		element.reset();
+	}
+
+	Ref<UIElement> UIManager::GetElementByIndex(int elementIndex)
+	{
+		for (auto element : m_Elements)
+		{
+			if (element->GetElementIndex() == elementIndex)
+				return element;
+		}
+
+		return nullptr;
 	}
 }

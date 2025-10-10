@@ -15,6 +15,7 @@ namespace HomeEnergy
 		// Uniforms
 		void SetUniformInt(std::string name, int value);
 		void SetUniformVector3(std::string name, glm::vec3 value);
+		void SetUniformVector4(std::string name, glm::vec4 value);
 		void SetUniformMat4x4(std::string name, glm::mat4 value);
 
 	private:
