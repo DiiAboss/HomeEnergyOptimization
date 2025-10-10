@@ -1,6 +1,8 @@
 #pragma once
 #include "Core.h"
 #include "HomeEnergy.h"
+#include "Engine/Events/Event.h"
+#include "Engine/Events/ApplicationEvent.h"
 
 namespace HomeEnergy
 {
@@ -27,11 +29,17 @@ namespace HomeEnergy
 		/// </summary>
 		void Close();
 
+		void BindEvents();
+		virtual void OnEvent(Event& e);
+
 		inline static Application& Get() { return *s_AppInstance; }
 		Ref<Window> GetWindow() { return m_Window; }
 		Ref<Framebuffer> GetFramebuffer() { return m_Framebuffer; }
 
 	private:
+
+		bool OnWindowResize(WindowResizeEvent& e);
+
 		Ref<Window> m_Window = nullptr;
 		bool m_Running = true;
 

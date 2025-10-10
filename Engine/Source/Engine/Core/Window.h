@@ -9,6 +9,8 @@ namespace HomeEnergy
 	class Window
 	{
 	public:
+		using EventCallbackFn = std::function<void(Event&)>;
+
 		Window();
 
 		void Init();
@@ -18,6 +20,8 @@ namespace HomeEnergy
 		void Close();
 
 		void OnImGuiRender();
+
+		inline void SetEventCallback(const EventCallbackFn& callback) { m_Props.EventCallback = callback; }
 
 		GLFWwindow* GetWindow() { return m_Window; }
 
@@ -32,6 +36,8 @@ namespace HomeEnergy
 			uint32_t Width, Height;
 			uint32_t PositionX, PositionY;
 			bool VSync;
+
+			EventCallbackFn EventCallback;
 		};
 		WindowProps m_Props;
 	};

@@ -13,6 +13,7 @@ namespace HomeEnergy
 		virtual void OnUpdate() override;
 		virtual void OnImGuiRender() override;
 		virtual void OnRender() override;
+		virtual void OnEvent(Event& e) override;
 
 		void ImGuiStart();
 		void ImGuiEnd();

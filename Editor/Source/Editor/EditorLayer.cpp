@@ -99,6 +99,11 @@ namespace HomeEnergy
 
 	}
 
+	void EditorLayer::OnEvent(Event& e)
+	{
+		EventDispatcher dispatcher(e);
+	}
+
 	void EditorLayer::ImGuiStart()
 	{
 		// Start the Dear ImGui frame
