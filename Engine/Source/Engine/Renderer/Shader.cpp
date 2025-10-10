@@ -92,6 +92,12 @@ namespace HomeEnergy
 		glUniform3fv(location, 1, &value[0]);
 	}
 
+	void Shader::SetUniformVector4(std::string name, glm::vec4 value)
+	{
+		GLint location = glGetUniformLocation(m_RendererID, name.c_str());
+		glUniform4fv(location, 1, &value[0]);
+	}
+
 	void Shader::SetUniformMat4x4(std::string name, glm::mat4 value)
 	{
 		GLint location = glGetUniformLocation(m_RendererID, name.c_str());

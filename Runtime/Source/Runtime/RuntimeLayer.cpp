@@ -16,7 +16,7 @@ namespace HomeEnergy
 	RuntimeLayer::RuntimeLayer(std::string name) : Layer(name)
 	{
 		m_UIManager = CreateRef<UIManager>();
-		LoadUI();
+		//LoadUI();
 	}
 
 	void RuntimeLayer::OnAttach()
@@ -294,7 +294,7 @@ namespace HomeEnergy
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 		Application::Get().GetFramebuffer()->ClearAttachment(1, -1);
-		m_UIManager->RenderElements();
+		m_UIManager->RenderElements(m_HoveredElement);
 
 		// Mouse Picking
 		auto [mx, my] = ImGui::GetMousePos();
@@ -312,10 +312,23 @@ namespace HomeEnergy
 
 			if (pixelData > -1)
 			{
-				Debug::Log(LogType::Info, "Mouse on Object: " + std::to_string(pixelData));
+				Ref<UIElement> element = m_UIManager->GetElementByIndex(pixelData);
+
+				if (element)
+				{
+					if (element->GetParentIndex() != -1)
+					{
+						m_HoveredElement = m_UIManager->GetElementByIndex(element->GetParentIndex());
+					}
+					else
+					{
+						m_HoveredElement = element;
+					}
+				}
 			}
 			else
 			{
+				m_HoveredElement = nullptr;
 			}
 		}
 

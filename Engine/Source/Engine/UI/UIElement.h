@@ -34,6 +34,9 @@ namespace HomeEnergy
 		virtual int GetElementIndex() { return m_ElementIndex; }
 		virtual void SetElementIndex(int elementIndex) { m_ElementIndex = elementIndex; }
 
+		virtual int GetParentIndex() { return m_ParentIndex; }
+		virtual void SetParentIndex(int parentIndex) { m_ParentIndex = parentIndex; }
+
 		virtual glm::vec2 GetPosition() { return m_WorldPosition; }
 		virtual glm::vec2 GetLocalPosition() { return m_LocalPosition; }
 		virtual glm::vec2 GetSize() { return m_Size; }
@@ -49,5 +52,6 @@ namespace HomeEnergy
 		ElementType m_Type;
 		UUID m_ElementID;
 		int m_ElementIndex;
+		int m_ParentIndex = -1;
 	};
 }
