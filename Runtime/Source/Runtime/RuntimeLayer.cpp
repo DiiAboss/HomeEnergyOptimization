@@ -11,12 +11,64 @@
 #include "Engine/Core/SaveSystem.h"
 #include "Engine/Core/Window.h"
 
+#include <stdio.h>
+#include <curl/curl.h>
+
+#include <string>
+#include <iostream>
+#include <thread>
+
 namespace HomeEnergy
 {
+	struct MemoryStruct
+	{
+		char* memory;
+		size_t size;
+	};
+
+	class JsonDataStruct
+	{
+	public:
+		JsonDataStruct() = default;
+		std::string JSONData;
+		std::string Response;
+	};
+
+	static size_t WriteCallback(void* contents, size_t size, size_t nmemb, void* userp);
+
+	void sendToN8N(JsonDataStruct* jsonData)
+	{
+		CURL* curl = curl_easy_init();
+
+		if (curl)
+		{
+			curl_easy_setopt(curl, CURLOPT_URL, "https://diiaboss.app.n8n.cloud/webhook-test/energy-data");
+
+			struct curl_slist* headers = NULL;
+			headers = curl_slist_append(headers, "Content-Type: application/json");
+			curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+
+			curl_easy_setopt(curl, CURLOPT_POSTFIELDS, jsonData->JSONData.c_str());
+			curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
+			curl_easy_setopt(curl, CURLOPT_WRITEDATA, &jsonData->Response);
+
+			curl_easy_perform(curl);
+			curl_slist_free_all(headers);
+			curl_easy_cleanup(curl);
+		}
+	}
+
 	RuntimeLayer::RuntimeLayer(std::string name) : Layer(name)
 	{
 		m_UIManager = CreateRef<UIManager>();
 		//LoadUI();
+
+		// Libcurl Test
+
+
+
+
+
 	}
 
 	void RuntimeLayer::OnAttach()
@@ -67,15 +119,9 @@ namespace HomeEnergy
 			window_flags |= ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus;
 		}
 
-		// When using ImGuiDockNodeFlags_PassthruCentralNode, DockSpace() will render our background and handle the pass-thru hole, so we ask Begin() to not render a background.
 		if (dockspace_flags & ImGuiDockNodeFlags_PassthruCentralNode)
 			window_flags |= ImGuiWindowFlags_NoBackground;
 
-		// Important: note that we proceed even if Begin() returns false (aka window is collapsed).
-		// This is because we want to keep our DockSpace() active. If a DockSpace() is inactive, 
-		// all active windows docked into it will lose their parent and become undocked.
-		// We cannot preserve the docking relationship between an active window and an inactive docking, otherwise 
-		// any change of dockspace/settings would lead to windows being stuck in limbo and never being visible.
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
 		ImGui::Begin("DockSpace Demo", &dockspaceOpen, window_flags);
 		ImGui::PopStyleVar();
@@ -300,6 +346,33 @@ namespace HomeEnergy
 		}
 
 		ImGui::End();
+
+		ImGui::Begin("N8N Controller");
+
+		if (ImGui::Button("Test N8N"))
+		{
+			std::string jsonData = R"({
+        "timestamp": "2025-10-11T20:00:00",
+        "hour": 20,
+        "occupancy": 8,
+        "total_power_w": 6750,
+        "building_id": "fraser",
+        "devices": [
+            {"id": "light_101", "type": "light", "status": "on", "power_w": 60}
+		 ]
+		})";
+
+			JsonDataStruct* data = new JsonDataStruct();
+			data->JSONData = jsonData;
+			std::thread my_thread(sendToN8N, data);
+
+			my_thread.join();
+
+			m_ResponseCount++;
+			std::cout << "#" + std::to_string(m_ResponseCount) + " response from n8n : \n" << data->Response << std::endl;
+		}
+
+		ImGui::End();
 	}
 
 	void RuntimeLayer::OnRender()
@@ -363,6 +436,7 @@ namespace HomeEnergy
 		dispatcher.Dispatch<KeyPressedEvent>(HENG_BIND_EVENT_FN(RuntimeLayer::OnKeyPressed));
 		dispatcher.Dispatch<MouseButtonPressedEvent>(HENG_BIND_EVENT_FN(RuntimeLayer::OnMouseButtonPressed));
 	}
+
 
 	bool RuntimeLayer::OnWindowResize(WindowResizeEvent& e)
 	{
@@ -561,5 +635,11 @@ namespace HomeEnergy
 
 		std::ofstream fout("Resources/Saves/Test.ui");
 		fout << out.c_str();
+	}
+
+	size_t WriteCallback(void* contents, size_t size, size_t nmemb, void* userp)
+	{
+		((std::string*)userp)->append((char*)contents, size * nmemb);
+		return size * nmemb;
 	}
 }
