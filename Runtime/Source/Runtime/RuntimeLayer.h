@@ -30,6 +30,8 @@ namespace HomeEnergy
 		void SaveUI();
 
 	protected:
+
+
 		bool OnWindowResize(WindowResizeEvent& e);
 		bool OnKeyPressed(KeyPressedEvent& e);
 		bool OnMouseButtonPressed(MouseButtonPressedEvent& e);
@@ -48,6 +50,9 @@ namespace HomeEnergy
 		glm::vec2 m_ViewportBounds[2];
 
 		int m_ElementCount = 0;
+
+		// Webhook testing
+		int m_ResponseCount = 0;
 	};
 }
 
