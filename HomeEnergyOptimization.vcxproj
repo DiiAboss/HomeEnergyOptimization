@@ -140,17 +140,17 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Editor\Source\Editor\EditorLayer.cpp" />
-    <ClCompile Include="Engine\Libraries\GLAD\src\glad.c" />
-    <ClCompile Include="Engine\Libraries\imgui\backends\imgui_impl_glfw.cpp" />
-    <ClCompile Include="Engine\Libraries\imgui\backends\imgui_impl_opengl2.cpp" />
-    <ClCompile Include="Engine\Libraries\imgui\backends\imgui_impl_opengl3.cpp" />
-    <ClCompile Include="Engine\Libraries\imgui\backends\imgui_impl_win32.cpp" />
-    <ClCompile Include="Engine\Libraries\imgui\imgui.cpp" />
-    <ClCompile Include="Engine\Libraries\imgui\imgui_demo.cpp" />
-    <ClCompile Include="Engine\Libraries\imgui\imgui_draw.cpp" />
-    <ClCompile Include="Engine\Libraries\imgui\imgui_tables.cpp" />
-    <ClCompile Include="Engine\Libraries\imgui\imgui_widgets.cpp" />
-    <ClCompile Include="Engine\Libraries\stb_image\stb_image.cpp" />
+    <ClCompile Include="Engine\Source\Libraries\GLAD\src\glad.c" />
+    <ClCompile Include="Engine\Source\Libraries\imgui\backends\imgui_impl_glfw.cpp" />
+    <ClCompile Include="Engine\Source\Libraries\imgui\backends\imgui_impl_opengl2.cpp" />
+    <ClCompile Include="Engine\Source\Libraries\imgui\backends\imgui_impl_opengl3.cpp" />
+    <ClCompile Include="Engine\Source\Libraries\imgui\backends\imgui_impl_win32.cpp" />
+    <ClCompile Include="Engine\Source\Libraries\imgui\imgui.cpp" />
+    <ClCompile Include="Engine\Source\Libraries\imgui\imgui_demo.cpp" />
+    <ClCompile Include="Engine\Source\Libraries\imgui\imgui_draw.cpp" />
+    <ClCompile Include="Engine\Source\Libraries\imgui\imgui_tables.cpp" />
+    <ClCompile Include="Engine\Source\Libraries\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="Engine\Source\Libraries\stb_image\stb_image.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Application.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\DataReader.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Debug.cpp" />
@@ -172,10 +172,12 @@
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIImage.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIGridContainer.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIContainer.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIDevicePreview.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIDevice.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Editor\Source\Editor\EditorLayer.h" />
-    <ClInclude Include="Engine\Libraries\stb_image\stb_image.h" />
+    <ClInclude Include="Engine\Source\Libraries\stb_image\stb_image.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Application.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Core.h" />
     <ClInclude Include="Engine\Source\Engine\Core\DataReader.h" />
@@ -205,6 +207,8 @@
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIGridContainer.h" />
     <ClInclude Include="Engine\Source\Engine\Core\SaveSystem.h" />
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIContainer.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIDevicePreview.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIDevice.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

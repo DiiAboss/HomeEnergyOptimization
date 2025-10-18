@@ -6,14 +6,8 @@
 
 namespace HomeEnergy
 {
-	enum class DeviceType
-	{
-		Light = 0,
-		Camera,
-		Door,
-	};
-
 	class UIGridContainer;
+	class UIDevicePreview;
 	class RuntimeLayer : public Layer
 	{
 	public:
@@ -31,6 +25,7 @@ namespace HomeEnergy
 
 	protected:
 
+		void InitializeElementPreview();
 
 		bool OnWindowResize(WindowResizeEvent& e);
 		bool OnKeyPressed(KeyPressedEvent& e);
@@ -40,6 +35,9 @@ namespace HomeEnergy
 		Ref<UIElement> m_HoveredElement;
 		Ref<UIElement> m_SelectedElement;
 		Ref<UIGridContainer> m_Grid;
+
+		bool m_ElementPreviewOpened = false;
+		Ref<UIDevicePreview> m_ElementPreview;
 
 		// Device Settings
 		std::string m_DeviceName = "";
