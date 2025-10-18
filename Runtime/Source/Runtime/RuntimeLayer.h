@@ -39,15 +39,12 @@ namespace HomeEnergy
 		bool m_ElementPreviewOpened = false;
 		Ref<UIDevicePreview> m_ElementPreview;
 
-		// Device Settings
-		std::string m_DeviceName = "";
-		DeviceType m_DeviceType = DeviceType::Light;
-
 		glm::vec2 m_ViewportSize = {};
 		glm::vec2 m_ViewportPosition;
 		glm::vec2 m_ViewportBounds[2];
 
 		int m_ElementCount = 0;
+		int m_DeviceCount = 0;
 
 		// Webhook testing
 		int m_ResponseCount = 0;

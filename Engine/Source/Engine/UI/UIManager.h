@@ -4,13 +4,6 @@
 
 namespace HomeEnergy
 {
-	enum class DeviceType
-	{
-		Light = 0,
-		Camera,
-		Door,
-	};
-
 	class Shader;
 	class UIElement;
 	class UIManager

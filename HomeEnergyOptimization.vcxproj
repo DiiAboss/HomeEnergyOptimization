@@ -140,17 +140,17 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Editor\Source\Editor\EditorLayer.cpp" />
-    <ClCompile Include="Engine\Source\Libraries\GLAD\src\glad.c" />
-    <ClCompile Include="Engine\Source\Libraries\imgui\backends\imgui_impl_glfw.cpp" />
-    <ClCompile Include="Engine\Source\Libraries\imgui\backends\imgui_impl_opengl2.cpp" />
-    <ClCompile Include="Engine\Source\Libraries\imgui\backends\imgui_impl_opengl3.cpp" />
-    <ClCompile Include="Engine\Source\Libraries\imgui\backends\imgui_impl_win32.cpp" />
-    <ClCompile Include="Engine\Source\Libraries\imgui\imgui.cpp" />
-    <ClCompile Include="Engine\Source\Libraries\imgui\imgui_demo.cpp" />
-    <ClCompile Include="Engine\Source\Libraries\imgui\imgui_draw.cpp" />
-    <ClCompile Include="Engine\Source\Libraries\imgui\imgui_tables.cpp" />
-    <ClCompile Include="Engine\Source\Libraries\imgui\imgui_widgets.cpp" />
-    <ClCompile Include="Engine\Source\Libraries\stb_image\stb_image.cpp" />
+    <ClCompile Include="Engine\Libraries\GLAD\src\glad.c" />
+    <ClCompile Include="Engine\Libraries\imgui\backends\imgui_impl_glfw.cpp" />
+    <ClCompile Include="Engine\Libraries\imgui\backends\imgui_impl_opengl2.cpp" />
+    <ClCompile Include="Engine\Libraries\imgui\backends\imgui_impl_opengl3.cpp" />
+    <ClCompile Include="Engine\Libraries\imgui\backends\imgui_impl_win32.cpp" />
+    <ClCompile Include="Engine\Libraries\imgui\imgui.cpp" />
+    <ClCompile Include="Engine\Libraries\imgui\imgui_demo.cpp" />
+    <ClCompile Include="Engine\Libraries\imgui\imgui_draw.cpp" />
+    <ClCompile Include="Engine\Libraries\imgui\imgui_tables.cpp" />
+    <ClCompile Include="Engine\Libraries\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="Engine\Libraries\stb_image\stb_image.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Application.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\DataReader.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Debug.cpp" />
