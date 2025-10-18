@@ -11,7 +11,9 @@ namespace HomeEnergy
 		Image,
 		Text,
 		Grid,
-		Container
+		Container,
+		Preview,
+		Device
 	};
 
 	class Mesh;

@@ -39,34 +39,34 @@
     <ClCompile Include="Engine\Source\HomeEnergyOptimization.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Libraries\GLAD\src\glad.c">
+    <ClCompile Include="Engine\Source\Libraries\GLAD\src\glad.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Libraries\imgui\imgui.cpp">
+    <ClCompile Include="Engine\Source\Libraries\imgui\imgui.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Libraries\imgui\imgui_demo.cpp">
+    <ClCompile Include="Engine\Source\Libraries\imgui\imgui_demo.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Libraries\imgui\imgui_draw.cpp">
+    <ClCompile Include="Engine\Source\Libraries\imgui\imgui_draw.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Libraries\imgui\imgui_tables.cpp">
+    <ClCompile Include="Engine\Source\Libraries\imgui\imgui_tables.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Libraries\imgui\imgui_widgets.cpp">
+    <ClCompile Include="Engine\Source\Libraries\imgui\imgui_widgets.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Libraries\imgui\backends\imgui_impl_glfw.cpp">
+    <ClCompile Include="Engine\Source\Libraries\imgui\backends\imgui_impl_glfw.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Libraries\imgui\backends\imgui_impl_opengl2.cpp">
+    <ClCompile Include="Engine\Source\Libraries\imgui\backends\imgui_impl_opengl2.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Libraries\imgui\backends\imgui_impl_opengl3.cpp">
+    <ClCompile Include="Engine\Source\Libraries\imgui\backends\imgui_impl_opengl3.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Libraries\imgui\backends\imgui_impl_win32.cpp">
+    <ClCompile Include="Engine\Source\Libraries\imgui\backends\imgui_impl_win32.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\Editor\EditorLayer.cpp">
@@ -87,7 +87,7 @@
     <ClCompile Include="Engine\Source\Engine\UI\UIElement.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Libraries\stb_image\stb_image.cpp">
+    <ClCompile Include="Engine\Source\Libraries\stb_image\stb_image.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Engine\Renderer\Texture.cpp">
@@ -112,6 +112,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Engine\Core\Input.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIDevicePreview.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIDevice.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -164,7 +170,7 @@
     <ClInclude Include="Engine\Source\Engine\Renderer\Texture.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Libraries\stb_image\stb_image.h">
+    <ClInclude Include="Engine\Source\Libraries\stb_image\stb_image.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Engine\Renderer\Font.h">
@@ -207,6 +213,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Engine\Core\MouseCodes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIDevicePreview.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIDevice.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

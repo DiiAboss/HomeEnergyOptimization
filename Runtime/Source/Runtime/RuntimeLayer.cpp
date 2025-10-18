@@ -3,6 +3,8 @@
 #include "Engine/UI/Elements/UIImage.h"
 #include "Engine/UI/Elements/UILabel.h"
 #include "Engine/UI/Elements/UIContainer.h"
+#include "Engine/UI/Elements/UIDevicePreview.h"
+#include "Engine/UI/Elements/UIDevice.h"
 #include "Engine/UI/Elements/UIGridContainer.h"
 #include <imgui.h>
 
@@ -17,6 +19,7 @@
 #include <string>
 #include <iostream>
 #include <thread>
+#include <Engine/UI/Elements/UIDevice.h>
 
 namespace HomeEnergy
 {
@@ -65,10 +68,6 @@ namespace HomeEnergy
 
 		// Libcurl Test
 
-
-
-
-
 	}
 
 	void RuntimeLayer::OnAttach()
@@ -85,6 +84,8 @@ namespace HomeEnergy
 		m_ElementCount++;
 		m_UIManager->PushUIElement(title);
 		m_UIManager->PushUIElement(m_Grid);
+
+		InitializeElementPreview();
 	}
 
 	void RuntimeLayer::OnDetach()
@@ -95,6 +96,7 @@ namespace HomeEnergy
 	void RuntimeLayer::OnUpdate()
 	{
 		m_UIManager->UpdateElements();
+		m_ElementPreview->Update();
 	}
 
 	void RuntimeLayer::OnImGuiRender()
@@ -187,7 +189,7 @@ namespace HomeEnergy
 
 			if (ImGui::Button("Add Device"))
 			{
-				Ref<UIContainer> container = CreateRef<UIContainer>(glm::vec2(0.0f), glm::vec2(0.5f));
+				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
 				container->SetElementIndex(m_ElementCount);
 				m_ElementCount++;
 				Ref<UIImage> image = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(950.0f));
@@ -426,6 +428,11 @@ namespace HomeEnergy
 			}
 		}
 
+		if (m_ElementPreviewOpened)
+		{
+			m_ElementPreview->Render(m_UIManager->GetUIShader());
+		}
+
 		Application::Get().GetFramebuffer()->Unbind();
 	}
 
@@ -437,6 +444,11 @@ namespace HomeEnergy
 		dispatcher.Dispatch<MouseButtonPressedEvent>(HENG_BIND_EVENT_FN(RuntimeLayer::OnMouseButtonPressed));
 	}
 
+
+	void RuntimeLayer::InitializeElementPreview()
+	{
+		m_ElementPreview = CreateRef<UIDevicePreview>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(5000,7500));
+	}
 
 	bool RuntimeLayer::OnWindowResize(WindowResizeEvent& e)
 	{
@@ -457,9 +469,29 @@ namespace HomeEnergy
 		if (e.GetMouseButton() == MouseCode::Button0)
 		{
 			if (m_HoveredElement)
+			{
+				m_ElementPreviewOpened = true;
 				m_SelectedElement = m_HoveredElement;
+
+				if (m_SelectedElement->GetType() == ElementType::Container)
+				{
+					UIContainer* container = dynamic_cast<UIContainer*>(m_SelectedElement.get());
+
+					for (auto& childElement : container->GetChildren())
+					{
+						if (childElement->GetType() == ElementType::Text)
+						{
+							UILabel* label = dynamic_cast<UILabel*>(childElement.get());
+							m_ElementPreview->SetTitle(label->GetText());
+						}
+					}
+				}
+			}
 			else
+			{
+				m_ElementPreviewOpened = false;
 				m_SelectedElement = nullptr;
+			}
 		}
 
 		return false;

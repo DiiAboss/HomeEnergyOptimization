@@ -4,7 +4,13 @@
 
 namespace HomeEnergy
 {
-	class Font;
+	enum class DeviceType
+	{
+		Light = 0,
+		Camera,
+		Door,
+	};
+
 	class Shader;
 	class UIElement;
 	class UIManager
@@ -24,11 +30,12 @@ namespace HomeEnergy
 
 		Ref<UIElement> GetElementByIndex(int elementIndex);
 
+		Ref<Shader> GetUIShader() { return m_UIShader; }
+
 	private:
 		std::vector<Ref<UIElement>> m_Elements;
 
 		Ref<Shader> m_UIShader;
 		Ref<Shader> m_TextShader;
-		Ref<Font> m_Font;
 	};
 }
