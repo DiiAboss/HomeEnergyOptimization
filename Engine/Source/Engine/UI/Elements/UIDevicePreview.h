@@ -20,6 +20,9 @@ namespace HomeEnergy
 		void SetTitle(std::string title);
 
 	protected:
+
+		void CreateChildElements();
+
 		Ref<Shader> m_TextShader;
 
 		// Elements

@@ -162,6 +162,7 @@
     <ClCompile Include="Engine\Source\Engine\Renderer\Mesh.cpp" />
     <ClCompile Include="Engine\Source\Engine\Renderer\Framebuffer.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Input.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Math\Random.cpp" />
     <ClCompile Include="Runtime\Source\Runtime\RuntimeLayer.cpp" />
     <ClCompile Include="Engine\Source\Engine\Renderer\Shader.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\UIManager.cpp" />
@@ -196,6 +197,7 @@
     <ClInclude Include="Engine\Source\Engine\Renderer\Mesh.h" />
     <ClInclude Include="Engine\Source\Engine\Renderer\Framebuffer.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Input.h" />
+    <ClInclude Include="Engine\Source\Engine\Math\Random.h" />
     <ClInclude Include="Runtime\Source\Runtime\RuntimeLayer.h" />
     <ClInclude Include="Engine\Source\Engine\Renderer\Shader.h" />
     <ClInclude Include="Engine\Source\Engine\UI\UIManager.h" />
