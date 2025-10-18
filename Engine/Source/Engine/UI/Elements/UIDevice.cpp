@@ -1,49 +1,20 @@
 #include "UIDevice.h"
 #include "Engine/UI/UIManager.h"
 #include "Engine/UI/Elements/UILabel.h"
+#include "Engine/UI/Elements/UIImage.h"
 
 namespace HomeEnergy
 {
-	UIDevice::UIDevice(glm::vec2 position, glm::vec2 size, DeviceProerties properties, Ref<UIManager> manager, int elementCount)
+	UIDevice::UIDevice(glm::vec2 position, glm::vec2 size)
 	{
 		m_Type = ElementType::Device;
 		m_LocalPosition = position;
 		m_WorldPosition = position;
 		m_Size = size;
 		m_ElementID = UUID();
-
-		SetElementIndex(elementCount);
-
-		m_DeviceImage = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(950.0f));
-		m_DeviceTitle = CreateRef<UILabel>(glm::vec2(0.0f, -75.0f), glm::vec2(950.0f));
-		m_DeviceTitle->SetText(m_DeviceName);
-
-		switch (m_DeviceType)
-		{
-			case HomeEnergy::DeviceType::Light:
-			{
-				image->SetImage("Resources/Textures/LightOnIcon.png");
-				break;
-			}
-			case HomeEnergy::DeviceType::Camera:
-			{
-				image->SetImage("Resources/Textures/CameraIcon.png");
-				break;
-			}
-			case HomeEnergy::DeviceType::Door:
-			{
-				image->SetImage("Resources/Textures/DoorIcon.png");
-				break;
-			}
-			default:
-				break;
-		}
-
-		container->AddElement(image);
-		container->AddElement(label);
 	}
 
-	UIDevice::UIDevice(glm::vec2 position, glm::vec2 size, UUID elementID, DeviceProerties properties, Ref<UIManager> manager, int elementCount)
+	UIDevice::UIDevice(glm::vec2 position, glm::vec2 size, UUID elementID)
 	{
 		m_Type = ElementType::Device;
 		m_LocalPosition = position;
@@ -78,8 +49,45 @@ namespace HomeEnergy
 	{
 	}
 
-	void UIDevice::InitialzeElements()
+	void UIDevice::InitialzeDevice(DeviceProperties properties, Ref<UIManager> manager, int& elementCount)
 	{
-		
+		m_DeviceProperties = properties;
+
+		SetElementIndex(elementCount);
+		elementCount++;
+		m_DeviceImage = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(950.0f));
+		m_DeviceImage->SetElementIndex(elementCount);
+		elementCount++;
+		m_DeviceTitle = CreateRef<UILabel>(glm::vec2(0.0f, -75.0f), glm::vec2(950.0f));
+		m_DeviceTitle->SetText(m_DeviceProperties.Name);
+		m_DeviceTitle->SetElementIndex(elementCount);
+		elementCount++;
+
+		switch (m_DeviceProperties.Type)
+		{
+			case HomeEnergy::DeviceType::Light:
+			{
+				m_DeviceImage->SetImage("Resources/Textures/LightOnIcon.png");
+				break;
+			}
+			case HomeEnergy::DeviceType::Camera:
+			{
+				m_DeviceImage->SetImage("Resources/Textures/CameraIcon.png");
+				break;
+			}
+			case HomeEnergy::DeviceType::Door:
+			{
+				m_DeviceImage->SetImage("Resources/Textures/DoorIcon.png");
+				break;
+			}
+			default:
+				break;
+		}
+
+		AddElement(m_DeviceImage);
+		AddElement(m_DeviceTitle);
+
+		manager->PushUIElement(m_DeviceImage);
+		manager->PushUIElement(m_DeviceTitle);
 	}
 }

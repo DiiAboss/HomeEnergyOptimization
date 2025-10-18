@@ -170,61 +170,14 @@ namespace HomeEnergy
 		{
 			ImGui::Begin("Device Manager");
 
-			char buffer[256];
-			strncpy_s(buffer, m_DeviceName.c_str(), sizeof(buffer));
-			buffer[sizeof(buffer) - 1] = '\0';
-
-			if (ImGui::InputText("Label", buffer, sizeof(buffer)))
-			{
-				m_DeviceName = buffer;
-			}
-
-			const char* deviceTypes[] = { "Light", "Camera", "Door" };
-
-			int current = static_cast<int>(m_DeviceType);
-			if (ImGui::Combo("Type", &current, deviceTypes, IM_ARRAYSIZE(deviceTypes)))
-			{
-				m_DeviceType = static_cast<DeviceType>(current);
-			}
-
 			if (ImGui::Button("Add Device"))
 			{
+				m_DeviceCount++;
+				DeviceProperties properties;
+				properties.Name = "Test0" + std::to_string(m_DeviceCount);
+				properties.Type = DeviceType::Light;
 				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
-				container->SetElementIndex(m_ElementCount);
-				m_ElementCount++;
-				Ref<UIImage> image = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(950.0f));
-				image->SetElementIndex(m_ElementCount);
-				m_ElementCount++;
-				Ref<UILabel> label = CreateRef<UILabel>(glm::vec2(0.0f, -75.0f), glm::vec2(950.0f));
-				label->SetElementIndex(m_ElementCount);
-				m_ElementCount++;
-				label->SetText(m_DeviceName);
-
-				switch (m_DeviceType)
-				{
-					case HomeEnergy::DeviceType::Light:
-					{
-						image->SetImage("Resources/Textures/LightOnIcon.png");
-						break;
-					}
-					case HomeEnergy::DeviceType::Camera:
-					{
-						image->SetImage("Resources/Textures/CameraIcon.png");
-						break;
-					}
-					case HomeEnergy::DeviceType::Door:
-					{
-						image->SetImage("Resources/Textures/DoorIcon.png");
-						break;
-					}
-					default:
-						break;
-				}
-
-				container->AddElement(image);
-				container->AddElement(label);
-				m_UIManager->PushUIElement(image);
-				m_UIManager->PushUIElement(label);
+				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
 				m_UIManager->PushUIElement(container);
 
 				for (auto element2 : m_UIManager->GetUIElements())
@@ -235,9 +188,6 @@ namespace HomeEnergy
 						grid->AddElement(container);
 					}
 				}
-
-				m_DeviceType = DeviceType::Light;
-				m_DeviceName = "";
 			}
 
 			ImGui::Separator();
@@ -317,32 +267,6 @@ namespace HomeEnergy
 
 					ImGui::PopID();
 					idCount++;
-				}
-			}
-		}
-
-		//if (ImGui::Button("Save UI"))
-		//{
-		//	SaveUI();
-		//}
-
-		ImGui::End();
-
-		ImGui::Begin("Selected Test");
-
-		if (m_SelectedElement)
-		{
-			if (m_SelectedElement->GetType() == ElementType::Container)
-			{
-				UIContainer* container = dynamic_cast<UIContainer*>(m_SelectedElement.get());
-
-				for (auto& childElement : container->GetChildren())
-				{
-					if (childElement->GetType() == ElementType::Text)
-					{
-						UILabel* label = dynamic_cast<UILabel*>(childElement.get());
-						ImGui::Text(label->GetText().c_str());
-					}
 				}
 			}
 		}
@@ -473,7 +397,7 @@ namespace HomeEnergy
 				m_ElementPreviewOpened = true;
 				m_SelectedElement = m_HoveredElement;
 
-				if (m_SelectedElement->GetType() == ElementType::Container)
+				if (m_SelectedElement->GetType() == ElementType::Device)
 				{
 					UIContainer* container = dynamic_cast<UIContainer*>(m_SelectedElement.get());
 

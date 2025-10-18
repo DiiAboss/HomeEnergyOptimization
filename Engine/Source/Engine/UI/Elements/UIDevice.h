@@ -4,6 +4,13 @@
 
 namespace HomeEnergy
 {
+	enum class DeviceType
+	{
+		Light = 0,
+		Camera,
+		Door,
+	};
+
 	struct DeviceProperties
 	{
 		std::string Name;
@@ -12,17 +19,18 @@ namespace HomeEnergy
 
 	class UIImage;
 	class UILabel;
+	class UIManager;
 	class UIDevice : public UIContainer
 	{
 	public:
-		UIDevice(glm::vec2 position, glm::vec2 size, DeviceProerties properties, Ref<UIManager> manager, int elementCount);
-		UIDevice(glm::vec2 position, glm::vec2 size, UUID elementID, DeviceProerties properties, Ref<UIManager> manager, int elementCount);
+		UIDevice(glm::vec2 position, glm::vec2 size);
+		UIDevice(glm::vec2 position, glm::vec2 size, UUID elementID);
 		~UIDevice();
 
 		virtual void Update() override;
 		virtual void Render(Ref<Shader> shader) override;
 
-		void InitialzeElements();
+		void InitialzeDevice(DeviceProperties properties, Ref<UIManager> manager, int& elementCount);
 
 	private:
 		Ref<UIImage> m_DeviceImage;
