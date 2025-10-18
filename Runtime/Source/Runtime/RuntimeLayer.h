@@ -27,6 +27,8 @@ namespace HomeEnergy
 
 		void InitializeElementPreview();
 
+		void AddRandomDevice();
+
 		bool OnWindowResize(WindowResizeEvent& e);
 		bool OnKeyPressed(KeyPressedEvent& e);
 		bool OnMouseButtonPressed(MouseButtonPressedEvent& e);
@@ -44,7 +46,11 @@ namespace HomeEnergy
 		glm::vec2 m_ViewportBounds[2];
 
 		int m_ElementCount = 0;
-		int m_DeviceCount = 0;
+
+		// Devices
+		int m_LightCount = 0;
+		int m_CameraCount = 0;
+		int m_DoorCount = 0;
 
 		// Webhook testing
 		int m_ResponseCount = 0;

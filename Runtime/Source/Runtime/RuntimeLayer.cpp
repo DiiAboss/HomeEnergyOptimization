@@ -21,6 +21,8 @@
 #include <thread>
 #include <Engine/UI/Elements/UIDevice.h>
 
+#include "Engine/Math/Random.h"
+
 namespace HomeEnergy
 {
 	struct MemoryStruct
@@ -74,7 +76,7 @@ namespace HomeEnergy
 	{
 		Application::Get().GetWindow()->GetWidth();
 		m_Grid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(0.5f));
-		m_Grid->SetMaxStep(150);
+		m_Grid->SetMaxStep(168);
 		m_Grid->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
 
@@ -172,22 +174,7 @@ namespace HomeEnergy
 
 			if (ImGui::Button("Add Device"))
 			{
-				m_DeviceCount++;
-				DeviceProperties properties;
-				properties.Name = "Test0" + std::to_string(m_DeviceCount);
-				properties.Type = DeviceType::Light;
-				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
-				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
-				m_UIManager->PushUIElement(container);
-
-				for (auto element2 : m_UIManager->GetUIElements())
-				{
-					if (element2->GetType() == ElementType::Grid)
-					{
-						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-						grid->AddElement(container);
-					}
-				}
+				AddRandomDevice();
 			}
 
 			ImGui::Separator();
@@ -372,6 +359,53 @@ namespace HomeEnergy
 	void RuntimeLayer::InitializeElementPreview()
 	{
 		m_ElementPreview = CreateRef<UIDevicePreview>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(5000,7500));
+	}
+
+	void RuntimeLayer::AddRandomDevice()
+	{
+		DeviceType deviceType = (DeviceType)Random::GetRandomInt(0, 2);
+
+		DeviceProperties properties;
+
+		switch (deviceType)
+		{
+			case DeviceType::Light:
+			{
+				m_LightCount++;
+				properties.Name = "Light" + std::to_string(m_LightCount);
+				properties.Type = DeviceType::Light;
+				break;
+			}
+			case DeviceType::Camera:
+			{
+				m_CameraCount++;
+				properties.Name = "Cam" + std::to_string(m_CameraCount);
+				properties.Type = DeviceType::Camera;
+				break;
+			}
+			case DeviceType::Door:
+			{
+				m_DoorCount++;
+				properties.Name = "Door" + std::to_string(m_DoorCount);
+				properties.Type = DeviceType::Door;
+				break;
+			}
+			default:
+				break;
+		}
+
+		Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
+		container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
+		m_UIManager->PushUIElement(container);
+
+		for (auto element2 : m_UIManager->GetUIElements())
+		{
+			if (element2->GetType() == ElementType::Grid)
+			{
+				UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+				grid->AddElement(container);
+			}
+		}
 	}
 
 	bool RuntimeLayer::OnWindowResize(WindowResizeEvent& e)
