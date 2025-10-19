@@ -49,6 +49,9 @@ namespace HomeEnergy
 		RendererAPI* m_RendererAPI = nullptr;
 		Ref<Framebuffer> m_Framebuffer;
 
+		float m_LastFrameTime = 0.0f;
+		float m_DeltaTime = 0.0f;
+
 		static Application* s_AppInstance;
 	};
 

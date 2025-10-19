@@ -110,14 +110,14 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;ENERGY_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;Engine\Libraries\pytorch\include;Engine\Libraries\pytorch\include\torch\csrc\api\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\freetype\libs;Engine\Libraries\yaml\libs;Engine\Libraries\libcurl\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;freetype.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\freetype\libs;Engine\Libraries\yaml\libs\Debug;Engine\Libraries\libcurl\libs;Engine\Libraries\pytorch\libs\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;freetype.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;c10.lib;c10_cuda.lib;torch.lib;torch_cpu.lib;torch_cuda.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -128,14 +128,14 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;ENERGY_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;Engine\Libraries\pytorch\include;Engine\Libraries\pytorch\include\torch\csrc\api\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\freetype\libs;Engine\Libraries\yaml\libs;Engine\Libraries\libcurl\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;freetype.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;opengl32.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\freetype\libs;Engine\Libraries\yaml\libs\Release;Engine\Libraries\libcurl\libs;Engine\Libraries\pytorch\libs\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;freetype.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;c10.lib;c10_cuda.lib;torch.lib;torch_cpu.lib;torch_cuda.lib;opengl32.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -175,6 +175,7 @@
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIContainer.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIDevicePreview.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIDevice.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIButton.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Editor\Source\Editor\EditorLayer.h" />
@@ -211,6 +212,7 @@
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIContainer.h" />
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIDevicePreview.h" />
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIDevice.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIButton.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

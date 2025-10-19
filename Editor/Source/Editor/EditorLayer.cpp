@@ -85,7 +85,7 @@ namespace HomeEnergy
 		ImGui::DestroyContext();
 	}
 
-	void EditorLayer::OnUpdate()
+	void EditorLayer::OnUpdate(float deltaTime)
 	{
 	}
 

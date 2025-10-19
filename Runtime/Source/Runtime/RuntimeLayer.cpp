@@ -1,5 +1,6 @@
-#include "RuntimeLayer.h"
+﻿#include "RuntimeLayer.h"
 #include "Engine/UI/UIElement.h"
+#include "Engine/UI/Elements/UIButton.h"
 #include "Engine/UI/Elements/UIImage.h"
 #include "Engine/UI/Elements/UILabel.h"
 #include "Engine/UI/Elements/UIContainer.h"
@@ -15,6 +16,9 @@
 
 #include <stdio.h>
 #include <curl/curl.h>
+
+#include <torch/torch.h>
+#include <torch/script.h>
 
 #include <string>
 #include <iostream>
@@ -68,8 +72,46 @@ namespace HomeEnergy
 		m_UIManager = CreateRef<UIManager>();
 		//LoadUI();
 
-		// Libcurl Test
+		// Pytorch Test
 
+		torch::Tensor tensor = torch::eye(3);
+		std::cout << tensor << std::endl;
+
+		try
+		{
+			// Load the TorchScript model
+			torch::jit::script::Module module = torch::jit::load("Resources/Models/test_model.pt");
+			std::cout << "Model loaded successfully!\n";
+
+			// Check if CUDA is available
+			torch::Device device(torch::kCUDA);
+			if (!torch::cuda::is_available())
+			{
+				std::cout << "CUDA not available, falling back to CPU.\n";
+				device = torch::Device(torch::kCPU);
+			}
+
+			module.to(device);
+
+			// Prepare input (batch of 1, 10 features)
+			std::vector<torch::jit::IValue> inputs;
+			inputs.push_back(torch::randn({ 1, 10 }));
+
+			// Forward pass
+			at::IValue output = module.forward(inputs);
+
+			// Convert IValue -> Tensor
+			torch::Tensor tensor_output = output.toTensor();
+
+			//std::cout << tensor_output << std::endl;
+
+			std::cout << "Input: " << inputs[0] << "\n";
+			std::cout << "Output: " << output << "\n";
+		}
+		catch (const c10::Error& e)
+		{
+			std::cerr << "Error loading or running the model:\n" << e.what() << "\n";
+		}
 	}
 
 	void RuntimeLayer::OnAttach()
@@ -80,14 +122,24 @@ namespace HomeEnergy
 		m_Grid->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
 
-		Ref<UILabel> title = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.1f), glm::vec2(1000.0f));
-		title->SetText("Smart Home Energy Optimizer");
-		title->SetElementIndex(m_ElementCount);
+		m_ProgramTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.1f), glm::vec2(1000.0f));
+		m_ProgramTitle->SetText("Smart Home Energy Optimizer");
+		m_ProgramTitle->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
-		m_UIManager->PushUIElement(title);
+		m_UIManager->PushUIElement(m_ProgramTitle);
 		m_UIManager->PushUIElement(m_Grid);
 
-		InitializeElementPreview();
+		m_ElementPreview = CreateRef<UIDevicePreview>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(5000, 7500));
+		m_ElementPreview->InitializePreview(m_UIManager, m_ElementCount);
+		m_UIManager->PushUIElement(m_ElementPreview);
+
+		m_AddDeviceButton = CreateRef<UIButton>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(1000, 1000));
+		m_AddDeviceButton->InitializeButton(m_UIManager, m_ElementCount, "Add Device");
+		m_AddDeviceButton->AssignFunction([&]()
+		{
+			AddRandomDevice();
+		});
+		m_UIManager->PushUIElement(m_AddDeviceButton);
 	}
 
 	void RuntimeLayer::OnDetach()
@@ -95,10 +147,9 @@ namespace HomeEnergy
 
 	}
 
-	void RuntimeLayer::OnUpdate()
+	void RuntimeLayer::OnUpdate(float deltaTime)
 	{
-		m_UIManager->UpdateElements();
-		m_ElementPreview->Update();
+		m_UIManager->UpdateElements(deltaTime);
 	}
 
 	void RuntimeLayer::OnImGuiRender()
@@ -165,54 +216,6 @@ namespace HomeEnergy
 
 			uint32_t textureID = Application::Get().GetFramebuffer()->GetColorAttachmentRendererID(0);
 			ImGui::Image((void*)textureID, ImVec2{ m_ViewportSize.x, m_ViewportSize.y }, ImVec2{ 0, 1 }, ImVec2{ 1, 0 });
-
-			ImGui::End();
-		}
-
-		{
-			ImGui::Begin("Device Manager");
-
-			if (ImGui::Button("Add Device"))
-			{
-				AddRandomDevice();
-			}
-
-			ImGui::Separator();
-
-			if (ImGui::CollapsingHeader("Devices"))
-			{
-				for (size_t i = 0; i < m_UIManager->GetUIElements().size(); ++i)
-				{
-					ImGui::PushID(i + 93428757249308);
-					auto& element = m_UIManager->GetUIElements()[i];
-
-					if (element)
-					{
-						if (element->GetType() == ElementType::Container)
-						{
-							UIContainer* container = dynamic_cast<UIContainer*>(element.get());
-
-							for (auto& childElement : container->GetChildren())
-							{
-								if (childElement->GetType() == ElementType::Text)
-								{
-									UILabel* label = dynamic_cast<UILabel*>(childElement.get());
-									ImGui::Text(label->GetText().c_str());
-								}
-							}
-
-							ImGui::SameLine();
-							if (ImGui::Button(("Remove Device")))
-							{
-								m_UIManager->RemoveElement(element);
-								--i;
-							}
-						}
-					}
-
-					ImGui::PopID();
-				}
-			}
 
 			ImGui::End();
 		}
@@ -299,9 +302,9 @@ namespace HomeEnergy
 
 		Application::Get().GetFramebuffer()->Bind();
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		Application::Get().GetFramebuffer()->ClearAttachment(1, -1);
-		m_UIManager->RenderElements(m_HoveredElement);
+		m_UIManager->RenderElements();
 
 		// Mouse Picking
 		auto [mx, my] = ImGui::GetMousePos();
@@ -314,6 +317,10 @@ namespace HomeEnergy
 
 		if (mouseX >= 0 && mouseY >= 0 && mouseX < (int)viewportSize.x && mouseY < (int)viewportSize.y)
 		{
+
+			if (m_HoveredElement)
+				m_HoveredElement->SetIsHovered(false);
+
 			int pixelData = -1;
 			pixelData = Application::Get().GetFramebuffer()->ReadPixel(1, mouseX, mouseY);
 
@@ -326,10 +333,12 @@ namespace HomeEnergy
 					if (element->GetParentIndex() != -1)
 					{
 						m_HoveredElement = m_UIManager->GetElementByIndex(element->GetParentIndex());
+						m_HoveredElement->SetIsHovered(true);
 					}
 					else
 					{
 						m_HoveredElement = element;
+						m_HoveredElement->SetIsHovered(true);
 					}
 				}
 			}
@@ -339,10 +348,7 @@ namespace HomeEnergy
 			}
 		}
 
-		if (m_ElementPreviewOpened)
-		{
-			m_ElementPreview->Render(m_UIManager->GetUIShader());
-		}
+		m_ElementPreview->SetIsHidden(!m_ElementPreviewOpened);
 
 		Application::Get().GetFramebuffer()->Unbind();
 	}
@@ -353,12 +359,6 @@ namespace HomeEnergy
 		dispatcher.Dispatch<WindowResizeEvent>(HENG_BIND_EVENT_FN(RuntimeLayer::OnWindowResize));
 		dispatcher.Dispatch<KeyPressedEvent>(HENG_BIND_EVENT_FN(RuntimeLayer::OnKeyPressed));
 		dispatcher.Dispatch<MouseButtonPressedEvent>(HENG_BIND_EVENT_FN(RuntimeLayer::OnMouseButtonPressed));
-	}
-
-
-	void RuntimeLayer::InitializeElementPreview()
-	{
-		m_ElementPreview = CreateRef<UIDevicePreview>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(5000,7500));
 	}
 
 	void RuntimeLayer::AddRandomDevice()
@@ -410,6 +410,33 @@ namespace HomeEnergy
 
 	bool RuntimeLayer::OnWindowResize(WindowResizeEvent& e)
 	{
+		m_Grid->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f));
+		m_ProgramTitle->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.1f));
+		m_ElementPreview->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f));
+		m_AddDeviceButton->SetPosition(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 2.0f));
+
+		GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+		const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+
+		int winWidth, winHeight;
+		glfwGetWindowSize(Application::Get().GetWindow()->GetWindow(), &winWidth, &winHeight);
+
+		// Normalize based on the monitor size
+		float widthRatio = (float)winWidth / (float)mode->width;
+		float heightRatio = (float)winHeight / (float)mode->height;
+
+		// If you want a single 0–1 "scale" value:
+		float windowScale = (widthRatio + heightRatio) * 0.5f;
+
+		m_ProgramTitle->SetSize(glm::vec2(1000.0f) * windowScale);
+		m_ElementPreview->SetSize(glm::vec2(5000, 7500) * windowScale);
+		m_AddDeviceButton->SetSize(glm::vec2(1000.0f) * windowScale);
+
+		for (auto element : m_UIManager->GetUIElements())
+		{
+			element->SetSize(element->GetLocalSize() * windowScale);
+		}
+
 		return true;
 	}
 
@@ -428,11 +455,11 @@ namespace HomeEnergy
 		{
 			if (m_HoveredElement)
 			{
-				m_ElementPreviewOpened = true;
 				m_SelectedElement = m_HoveredElement;
 
 				if (m_SelectedElement->GetType() == ElementType::Device)
 				{
+					m_ElementPreviewOpened = true;
 					UIContainer* container = dynamic_cast<UIContainer*>(m_SelectedElement.get());
 
 					for (auto& childElement : container->GetChildren())
@@ -444,6 +471,13 @@ namespace HomeEnergy
 						}
 					}
 				}
+				else if (m_SelectedElement->GetType() == ElementType::Button)
+				{
+					UIButton* button = dynamic_cast<UIButton*>(m_SelectedElement.get());
+					button->OnPressed();
+				}
+
+				m_SelectedElement->SetIsPressed(true);
 			}
 			else
 			{

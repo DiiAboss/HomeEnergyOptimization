@@ -31,11 +31,9 @@ namespace HomeEnergy
 		std::ofstream ofs("HomeEnergy.log", std::ios::trunc);
 
 		// Attach Layers
-#ifdef ENERGY_DEBUG
 		// Create Editor Layer
 		m_EditorLayer = new EditorLayer("Editor");
 		m_Layers.push_back(m_EditorLayer);
-#endif
 		// Add App Layer
 		m_Layers.push_back(new RuntimeLayer("Runtime"));
 
@@ -63,11 +61,17 @@ namespace HomeEnergy
 				return;
 			}
 
+			// Calculate deltTime
+			float time = (float)glfwGetTime(); // TODO: Platform: GetTime()
+
+			m_DeltaTime = time - m_LastFrameTime;
+			m_LastFrameTime = time;
+
 			m_Window->Update();
 
 			for (auto layer : m_Layers)
 			{
-				layer->OnUpdate();
+				layer->OnUpdate(m_DeltaTime);
 			}
 
 			m_EditorLayer->ImGuiStart();

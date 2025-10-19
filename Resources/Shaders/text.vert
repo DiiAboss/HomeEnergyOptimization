@@ -4,9 +4,10 @@ out vec2 TexCoords;
 
 uniform mat4 uTransform;
 uniform mat4 uProjection;
+uniform float uZIndex;
 
 void main()
 {
-    gl_Position = uProjection * vec4(vertex.xy, 0.0, 1.0);
+    gl_Position = uProjection * vec4(vertex.xy, uZIndex, 1.0);
     TexCoords = vertex.zw;
 }

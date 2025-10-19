@@ -27,7 +27,7 @@ namespace HomeEnergy
 		UIDevice(glm::vec2 position, glm::vec2 size, UUID elementID);
 		~UIDevice();
 
-		virtual void Update() override;
+		virtual void Update(float deltaTime) override;
 		virtual void Render(Ref<Shader> shader) override;
 
 		void InitialzeDevice(DeviceProperties properties, Ref<UIManager> manager, int& elementCount);

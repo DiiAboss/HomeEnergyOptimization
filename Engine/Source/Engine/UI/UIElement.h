@@ -26,7 +26,7 @@ namespace HomeEnergy
 		UIElement(glm::vec2 position, glm::vec2 size);
 		UIElement(glm::vec2 position, glm::vec2 size, UUID elementID);
 
-		virtual void Update();
+		virtual void Update(float deltaTime);
 		virtual void Render(Ref<Shader> shader);
 
 		virtual ElementType GetType() { return m_Type; }
@@ -41,19 +41,52 @@ namespace HomeEnergy
 
 		virtual glm::vec2 GetPosition() { return m_WorldPosition; }
 		virtual glm::vec2 GetLocalPosition() { return m_LocalPosition; }
-		virtual glm::vec2 GetSize() { return m_Size; }
+		virtual glm::vec2 GetSize() { return m_WorldSize; }
+		virtual glm::vec2 GetLocalSize() { return m_LocalSize; }
 
 		virtual void SetPosition(glm::vec2 position) { m_WorldPosition = position; }
 		virtual void SetLocalPosition(glm::vec2 position) { m_LocalPosition = position; }
-		virtual void SetSize(glm::vec2 size) { m_Size = size; }
+		void SetZIndex(float zIndex) { m_ZIndex = zIndex; }
+
+		virtual void SetSize(glm::vec2 size) { m_WorldSize = size; }
+		virtual void SetLocalSize(glm::vec2 size) { m_LocalSize = size; }
+
+		virtual bool IsHovered() { return m_IsHovered; }
+		virtual void SetIsHovered(bool hovered) { m_IsHovered = hovered; }
+
+		virtual bool IsPressed() { return m_IsPressed; }
+		virtual void SetIsPressed(bool pressed) { m_IsPressed = pressed; }
+
+		virtual bool IsHidden() { return m_IsHidden; }
+		virtual void SetIsHidden(bool hidden) { m_IsHidden = hidden; }
+
+		virtual glm::vec4 GetHoveredColor() { return m_HoveredColor; }
+		virtual void SetHoveredColor(glm::vec4 color) { m_HoveredColor = color; }
+
+		virtual glm::vec4 GetPressedColor() { return m_PressedColor; }
+		virtual void SetPressedColor(glm::vec4 color) { m_PressedColor = color; }
 
 	protected:
 		glm::vec2 m_WorldPosition;
 		glm::vec2 m_LocalPosition;
-		glm::vec2 m_Size;
+		float m_ZIndex = 0.0f;
+
+		glm::vec2 m_WorldSize;
+		glm::vec2 m_LocalSize;
 		ElementType m_Type;
 		UUID m_ElementID;
 		int m_ElementIndex;
 		int m_ParentIndex = -1;
+
+		bool m_IsHovered = false;
+		bool m_IsPressed = false;
+
+		float m_SelectAnimTime = 0.15f;
+		float m_SelectAnimTimer = 0.0f;
+
+		bool m_IsHidden = false;
+
+		glm::vec4 m_HoveredColor = glm::vec4(1.0f);
+		glm::vec4 m_PressedColor = glm::vec4(1.0f);
 	};
 }

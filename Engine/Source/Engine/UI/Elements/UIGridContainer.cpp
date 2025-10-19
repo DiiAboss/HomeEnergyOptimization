@@ -9,7 +9,8 @@ namespace HomeEnergy
 		m_Type = ElementType::Grid;
 		m_LocalPosition = position;
 		m_WorldPosition = position;
-		m_Size = size;
+		m_LocalSize = size;
+		m_WorldSize = size;
 		m_ElementID = UUID();
 	}
 
@@ -18,7 +19,8 @@ namespace HomeEnergy
 		m_Type = ElementType::Grid;
 		m_LocalPosition = position;
 		m_WorldPosition = position;
-		m_Size = size;
+		m_LocalSize = size;
+		m_WorldSize = size;
 		m_ElementID = elementID;
 	}
 
@@ -32,8 +34,10 @@ namespace HomeEnergy
 		m_Children.clear();
 	}
 
-	void UIGridContainer::Update()
+	void UIGridContainer::Update(float deltaTime)
 	{
+		UIContainer::Update(deltaTime);
+
 		glm::vec2 currentPos = glm::vec2(0.0f);
 		int columnCount = 0;
 		int rowCount = 0;

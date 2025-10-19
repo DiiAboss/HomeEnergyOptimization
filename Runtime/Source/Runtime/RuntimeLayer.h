@@ -8,6 +8,8 @@ namespace HomeEnergy
 {
 	class UIGridContainer;
 	class UIDevicePreview;
+	class UIButton;
+	class UILabel;
 	class RuntimeLayer : public Layer
 	{
 	public:
@@ -15,7 +17,7 @@ namespace HomeEnergy
 
 		virtual void OnAttach() override;
 		virtual void OnDetach() override;
-		virtual void OnUpdate() override;
+		virtual void OnUpdate(float deltaTime) override;
 		virtual void OnImGuiRender() override;
 		virtual void OnRender() override;
 		virtual void OnEvent(Event& e) override;
@@ -24,8 +26,6 @@ namespace HomeEnergy
 		void SaveUI();
 
 	protected:
-
-		void InitializeElementPreview();
 
 		void AddRandomDevice();
 
@@ -37,6 +37,8 @@ namespace HomeEnergy
 		Ref<UIElement> m_HoveredElement;
 		Ref<UIElement> m_SelectedElement;
 		Ref<UIGridContainer> m_Grid;
+		Ref<UILabel> m_ProgramTitle;
+		Ref<UIButton> m_AddDeviceButton;
 
 		bool m_ElementPreviewOpened = false;
 		Ref<UIDevicePreview> m_ElementPreview;

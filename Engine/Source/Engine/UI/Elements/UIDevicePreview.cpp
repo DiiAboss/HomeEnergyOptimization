@@ -2,6 +2,7 @@
 
 #include <Engine/Renderer/Framebuffer.h>
 #include "Engine/Renderer/Shader.h"
+#include "Engine/UI/UIManager.h"
 #include "UILabel.h"
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -15,13 +16,9 @@ namespace HomeEnergy
 		m_Type = ElementType::Preview;
 		m_LocalPosition = position;
 		m_WorldPosition = position;
-		m_Size = size;
+		m_LocalSize = size;
+		m_WorldSize = size;
 		m_ElementID = UUID();
-
-		m_TextShader = CreateRef<Shader>("Resources/Shaders/text.vert", "Resources/Shaders/text.frag");
-
-		// Create Child Elements
-		CreateChildElements();
 	}
 
 	UIDevicePreview::UIDevicePreview(glm::vec2 position, glm::vec2 size, UUID elementID)
@@ -29,13 +26,9 @@ namespace HomeEnergy
 		m_Type = ElementType::Preview;
 		m_LocalPosition = position;
 		m_WorldPosition = position;
-		m_Size = size;
+		m_LocalSize = size;
+		m_WorldSize = size;
 		m_ElementID = elementID;
-
-		m_TextShader = CreateRef<Shader>("Resources/Shaders/text.vert", "Resources/Shaders/text.frag");
-
-		// Create Child Elements
-		CreateChildElements();
 	}
 
 	UIDevicePreview::~UIDevicePreview()
@@ -48,8 +41,47 @@ namespace HomeEnergy
 		m_Children.clear();
 	}
 
-	void UIDevicePreview::Update()
+	void UIDevicePreview::InitializePreview(Ref<UIManager> manager, int& elementCount)
 	{
+		SetElementIndex(elementCount);
+		elementCount++;
+
+		// Create Background Image
+		m_BGElement = CreateRef<UIImage>(glm::vec2(0.0f), m_WorldSize);
+		m_BGElement->SetElementIndex(-1);
+		m_BGElement->SetImage("Resources/Textures/BG.png");
+		m_BGElement->SetParentIndex(this->m_ElementIndex);
+		m_BGElement->SetElementIndex(elementCount);
+		m_BGElement->SetZIndex(1.0f);
+		elementCount++;
+
+		m_TitleElement = CreateRef<UILabel>(glm::vec2(0.0f, 300.0f), glm::vec2(1000));
+		m_TitleElement->SetParentIndex(this->m_ElementIndex);
+		m_TitleElement->SetElementIndex(elementCount);
+		m_TitleElement->SetZIndex(1.9f);
+		elementCount++;
+
+		m_DividerElement = CreateRef<UIImage>(glm::vec2(0.0f, 275.0f), glm::vec2(2000.0f, 50.0f));
+		m_DividerElement->SetElementIndex(-1);
+		m_DividerElement->SetImage("Resources/Textures/Black.png");
+		m_DividerElement->SetParentIndex(this->m_ElementIndex);
+		m_DividerElement->SetElementIndex(elementCount);
+		m_DividerElement->SetZIndex(1.2f);
+		elementCount++;
+
+		AddElement(m_BGElement);
+		AddElement(m_TitleElement);
+		AddElement(m_DividerElement);
+
+		manager->PushUIElement(m_BGElement);
+		manager->PushUIElement(m_TitleElement);
+		manager->PushUIElement(m_DividerElement);
+	}
+
+	void UIDevicePreview::Update(float deltaTime)
+	{
+		UIContainer::Update(deltaTime);
+
 		// Position elements
 		for (auto element : m_Children)
 		{
@@ -58,66 +90,32 @@ namespace HomeEnergy
 			elementPos.y = elementPos.y + m_WorldPosition.y;
 			element->SetPosition(elementPos);
 		}
+
+		//// Scale elements
+		//for (auto element : m_Children)
+		//{
+		//	glm::vec2 elementScale = element->GetLocalSize();
+		//	elementScale.x = m_WorldSize.x;
+		//	elementScale.y = m_WorldSize.y;
+		//	element->SetSize(elementScale);
+		//}
 	}
 
 	void UIDevicePreview::Render(Ref<Shader> shader)
 	{
-		glm::mat4 projection = glm::ortho(0.0f, (float)Application::Get().GetFramebuffer()->GetSpecification().Width, 0.0f, (float)Application::Get().GetFramebuffer()->GetSpecification().Height);
 
-		for (auto element : m_Children)
-		{
-			switch (element->GetType())
-			{
-				case ElementType::Button:
-				{
-					shader->Use();
-					shader->SetUniformMat4x4("uProjection", projection);
-					element->Render(shader);
-					break;
-				}
-				case ElementType::Image:
-				{
-					shader->Use();
-					shader->SetUniformMat4x4("uProjection", projection);
-					shader->SetUniformVector4("uColor", glm::vec4(1.0f));
-					element->Render(shader);
-					break;
-				}
-				case ElementType::Text:
-				{
-					m_TextShader->Use();
-					m_TextShader->SetUniformMat4x4("uProjection", projection);
-					element->Render(m_TextShader);
-					break;
-				}
-				default:
-					break;
-			}
-		}
+	}
+
+	void UIDevicePreview::SetIsHidden(bool hidden)
+	{
+		m_IsHidden = hidden;
+		m_BGElement->SetIsHidden(hidden);
+		m_TitleElement->SetIsHidden(hidden);
+		m_DividerElement->SetIsHidden(hidden);
 	}
 
 	void UIDevicePreview::SetTitle(std::string title)
 	{
 		m_TitleElement->SetText(title);
-	}
-
-	void UIDevicePreview::CreateChildElements()
-	{
-		// Create Background Image
-		Ref<UIImage> image = CreateRef<UIImage>(glm::vec2(0.0f), m_Size);
-		image->SetElementIndex(-1);
-		image->SetImage("Resources/Textures/BG.png");
-		image->SetParentIndex(this->m_ElementIndex);
-		m_Children.push_back(image);
-
-		m_TitleElement = CreateRef<UILabel>(glm::vec2(0.0f, 300.0f), glm::vec2(1000));
-		m_TitleElement->SetParentIndex(this->m_ElementIndex);
-		m_Children.push_back(m_TitleElement);
-	
-		Ref<UIImage> divider = CreateRef<UIImage>(glm::vec2(0.0f, 275.0f), glm::vec2(2000.0f, 50.0f));
-		divider->SetElementIndex(-1);
-		divider->SetImage("Resources/Textures/Black.png");
-		divider->SetParentIndex(this->m_ElementIndex);
-		m_Children.push_back(divider);
 	}
 }

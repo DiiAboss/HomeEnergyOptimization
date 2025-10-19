@@ -17,7 +17,8 @@ namespace HomeEnergy
 		m_Type = ElementType::Image;
 		m_LocalPosition = position;
 		m_WorldPosition = position;
-		m_Size = size;
+		m_LocalSize = size;
+		m_WorldSize = size;
 		m_ElementID = UUID();
 	}
 
@@ -30,7 +31,8 @@ namespace HomeEnergy
 		m_Type = ElementType::Image;
 		m_LocalPosition = position;
 		m_WorldPosition = position;
-		m_Size = size;
+		m_LocalSize = size;
+		m_WorldSize = size;
 		m_ElementID = elementID;
 	}
 
@@ -43,7 +45,8 @@ namespace HomeEnergy
 		m_Type = ElementType::Image;
 		m_LocalPosition = position;
 		m_WorldPosition = position;
-		m_Size = size;
+		m_LocalSize = size;
+		m_WorldSize = size;
 		m_ElementID = UUID();
 	}
 
@@ -53,15 +56,15 @@ namespace HomeEnergy
 		m_Texture.reset();
 	}
 
-	void UIImage::Update()
+	void UIImage::Update(float deltaTime)
 	{
-
+		UIElement::Update(deltaTime);
 	}
 
 	void UIImage::Render(Ref<Shader> shader)
 	{
 		glm::mat4 trans = glm::mat4(1.0f);
-		trans = glm::translate(glm::mat4(1.0f), glm::vec3(m_WorldPosition.x, m_WorldPosition.y, 0.0f)) * glm::scale(glm::mat4(1.0f), glm::vec3(m_Size.x, m_Size.y, 1.0f));
+		trans = glm::translate(glm::mat4(1.0f), glm::vec3(m_WorldPosition.x, m_WorldPosition.y, m_ZIndex)) * glm::scale(glm::mat4(1.0f), glm::vec3(m_WorldSize.x, m_WorldSize.y, 1.0f));
 
 		shader->SetUniformMat4x4("uTransform", trans);
 		m_Texture->Bind(0);

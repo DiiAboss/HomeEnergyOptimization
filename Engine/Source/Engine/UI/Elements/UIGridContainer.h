@@ -11,7 +11,7 @@ namespace HomeEnergy
 		UIGridContainer(glm::vec2 position, glm::vec2 size, UUID elementID);
 		~UIGridContainer();
 
-		virtual void Update() override;
+		virtual void Update(float deltaTime) override;
 		virtual void Render(Ref<Shader> shader) override;
 
 		// Getters/Setters
