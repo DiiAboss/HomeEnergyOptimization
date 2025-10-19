@@ -20,10 +20,15 @@ namespace HomeEnergy
 		glDeleteVertexArrays(1, &m_VAO);
 	}
 
-	void Mesh::Render()
+	void Mesh::Render(int elementIndex)
 	{
 		if (m_Vertices.size() == 0)
 			return;
+
+		for (size_t i = 0; i < m_Vertices.size(); i++)
+		{
+			m_Vertices[i].ElementIndex = elementIndex;
+		}
 
 		glDeleteBuffers(1, &m_EBO);
 		glDeleteBuffers(1, &m_VBO);
@@ -33,7 +38,7 @@ namespace HomeEnergy
 
 		// draw mesh
 		glBindVertexArray(m_VAO);
-		glDrawElements(4, m_Indices.size(), GL_UNSIGNED_INT, 0);
+		glDrawElements(GL_TRIANGLES, m_Indices.size(), GL_UNSIGNED_INT, 0);
 		glBindVertexArray(0);
 	}
 
@@ -50,17 +55,18 @@ namespace HomeEnergy
 
 	void Mesh::CreateQuad(glm::vec2 size)
 	{
+		float halfW = size.x * 0.5f;
+		float halfH = size.y * 0.5f;
+
 		m_Vertices = {
-			// Back face
-			{{ 1.0f * size.x, -1.0f * size.y, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f}}, // Bottom-left
-			{{-1.0f * size.x, -1.0f * size.y, 0.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 0.0f}}, // Bottom-right
-			{{-1.0f * size.x,  1.0f * size.y, 0.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f}}, // Top-right
-			{{ 1.0f * size.x,  1.0f * size.y, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f}}, // Top-left
+			// pos                           // uv
+			{{-halfW, -halfH, 0.0f}, {0.0f, 0.0f}, -1}, // bottom-left
+			{{ halfW, -halfH, 0.0f}, {1.0f, 0.0f}, -1}, // bottom-right
+			{{ halfW,  halfH, 0.0f}, {1.0f, 1.0f}, -1}, // top-right
+			{{-halfW,  halfH, 0.0f}, {0.0f, 1.0f}, -1}, // top-left
 		};
 
-		m_Indices = {
-			2, 1, 0, 0, 3, 2,
-		};
+		m_Indices = { 0, 1, 2, 2, 3, 0 };
 
 		SetupMesh();
 	}
@@ -107,10 +113,10 @@ namespace HomeEnergy
 		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
 
 		glEnableVertexAttribArray(1);
-		glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Color));
+		glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, TexCoord));
 
 		glEnableVertexAttribArray(2);
-		glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, TexCoord));
+		glVertexAttribIPointer(2, 1, GL_INT, sizeof(Vertex), (void*)offsetof(Vertex, ElementIndex));
 
 		glBindVertexArray(0);
 	}

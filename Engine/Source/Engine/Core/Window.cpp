@@ -5,6 +5,12 @@
 #include "backends/imgui_impl_glfw.h"
 #include "backends/imgui_impl_opengl3.h"
 
+#include "Engine/Events/KeyEvent.h"
+#include "Engine/Events/MouseEvent.h"
+
+#include <GL/gl.h>
+#include <Engine/Renderer/Framebuffer.h>
+
 namespace HomeEnergy
 {
 	static ImGuiKey ImGui_ImplGlfw_KeyToImGuiKey(int key)
@@ -132,8 +138,8 @@ namespace HomeEnergy
 		glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_TRUE);
 
 		m_Props.Title = "Home Energy Manager";
-		m_Props.Width = 800;
-		m_Props.Height = 600;
+		m_Props.Width = 1920;
+		m_Props.Height = 1080;
 
 		m_Window = glfwCreateWindow((int)m_Props.Width, (int)m_Props.Height, m_Props.Title.c_str(), nullptr, nullptr);
 		if (!m_Window)
@@ -151,6 +157,17 @@ namespace HomeEnergy
 			return;
 		}
 
+		int flags;
+		glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
+		if (flags & GL_CONTEXT_FLAG_DEBUG_BIT)
+		{
+			Debug::Log(LogType::Info, "Debug context successfully created!");
+		}
+		else
+		{
+			Debug::Log(LogType::Error, "Failed to create a debug context.");
+		}
+
 		glfwSetWindowUserPointer(m_Window, &m_Props);
 
 		// Set GLFW Callbacks
@@ -161,6 +178,9 @@ namespace HomeEnergy
 			data.Height = height;
 
 			glViewport(0, 0, width, height);
+
+			WindowResizeEvent event(width, height);
+			data.EventCallback(event);
 		});
 
 		glfwSetWindowSizeCallback(m_Window, [](GLFWwindow* window, int width, int height)
@@ -168,6 +188,9 @@ namespace HomeEnergy
 			WindowProps& data = *(WindowProps*)glfwGetWindowUserPointer(window);
 			data.Width = width;
 			data.Height = height;
+
+			WindowResizeEvent event(width, height);
+			data.EventCallback(event);
 		});
 
 		glfwSetWindowPosCallback(m_Window, [](GLFWwindow* window, int posx, int posy)
@@ -187,17 +210,29 @@ namespace HomeEnergy
 			{
 				case GLFW_PRESS:
 				{
+					KeyPressedEvent event((KeyCode)(key), 0);
+					data.EventCallback(event);
+#ifdef ENERGY_DEBUG
 					io.AddKeyEvent(ImGui_ImplGlfw_KeyToImGuiKey(key), true);
+#endif
 					break;
 				}
 				case GLFW_RELEASE:
 				{
+					KeyReleasedEvent event((KeyCode)key);
+					data.EventCallback(event);
+#ifdef ENERGY_DEBUG
 					io.AddKeyEvent(ImGui_ImplGlfw_KeyToImGuiKey(key), false);
+#endif
 					break;
 				}
 				case GLFW_REPEAT:
 				{
+					KeyPressedEvent event((KeyCode)key, 1);
+					data.EventCallback(event);
+#ifdef ENERGY_DEBUG
 					io.AddKeyEvent(ImGui_ImplGlfw_KeyToImGuiKey(key), true);
+#endif
 					break;
 				}
 			}
@@ -207,6 +242,8 @@ namespace HomeEnergy
 		{
 			ImGuiIO& io = ImGui::GetIO();
 			WindowProps& data = *(WindowProps*)glfwGetWindowUserPointer(window);
+			KeyTypedEvent event((KeyCode)keyCode);
+			data.EventCallback(event);
 		});
 
 		glfwSetMouseButtonCallback(m_Window, [](GLFWwindow* window, int button, int action, int mods)
@@ -219,12 +256,20 @@ namespace HomeEnergy
 			{
 				case GLFW_PRESS:
 				{
+					MouseButtonPressedEvent event((MouseCode)button);
+					data.EventCallback(event);
+#ifdef ENERGY_DEBUG
 					io.AddMouseButtonEvent(button, true);
+#endif
 					break;
 				}
 				case GLFW_RELEASE:
 				{
+					MouseButtonReleasedEvent event((MouseCode)button);
+					data.EventCallback(event);
+#ifdef ENERGY_DEBUG
 					io.AddMouseButtonEvent(button, false);
+#endif
 					break;
 				}
 			}
@@ -234,13 +279,21 @@ namespace HomeEnergy
 		{
 			WindowProps& data = *(WindowProps*)glfwGetWindowUserPointer(window);
 
+			MouseScrolledEvent event((float)xOffset, (float)yOffset);
+			data.EventCallback(event);
+
+#ifdef ENERGY_DEBUG
 			ImGuiIO& io = ImGui::GetIO();
 			io.AddMouseWheelEvent((float)xOffset, (float)yOffset);
+#endif
 		});
 
 		glfwSetCursorPosCallback(m_Window, [](GLFWwindow* window, double xPos, double yPos)
 		{
 			WindowProps& data = *(WindowProps*)glfwGetWindowUserPointer(window);
+
+			MouseMovedEvent event((float)xPos, (float)yPos);
+			data.EventCallback(event);
 		});
 
 		glfwSetDropCallback(m_Window, [](GLFWwindow* window, int count, const char** paths)
@@ -256,13 +309,17 @@ namespace HomeEnergy
 	void Window::Update()
 	{
 		glfwPollEvents();
+
+		if (FramebufferSpecification spec = Application::Get().GetFramebuffer()->GetSpecification();
+			m_Props.Width > 0.0f && m_Props.Height > 0.0f && // zero sized framebuffer is invalid
+			(spec.Width != m_Props.Width || spec.Height != m_Props.Height))
+		{
+			Application::Get().GetFramebuffer()->Resize((uint32_t)m_Props.Width, (uint32_t)m_Props.Height);
+		}
 	}
 
 	void Window::Render()
 	{
-		glViewport(0, 0, m_Props.Width, m_Props.Height);
-		glClearColor(1.0f, 0.5f, 0.3f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT);
 	}
 
 	void Window::Close()

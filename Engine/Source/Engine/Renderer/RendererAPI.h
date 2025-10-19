@@ -6,6 +6,7 @@
 namespace HomeEnergy
 {
 	class Mesh;
+	class Shader;
 	class RendererAPI
 	{
 	public:
@@ -18,14 +19,7 @@ namespace HomeEnergy
 		void OnImGuiRender();
 
 	private:
-		// Test Variables
-		Ref<Mesh> m_TestMesh;
 
-		unsigned int vertexShader;
-		unsigned int fragmentShader;
-		unsigned int shaderProgram;
-
-		glm::vec3 m_Color;
 	};
 }
 

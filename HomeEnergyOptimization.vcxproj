@@ -110,14 +110,14 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;ENERGY_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\freetype\libs;Engine\Libraries\yaml\libs;Engine\Libraries\libcurl\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;freetype.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -128,14 +128,14 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;ENERGY_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;opengl32.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\freetype\libs;Engine\Libraries\yaml\libs;Engine\Libraries\libcurl\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;freetype.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;opengl32.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -150,6 +150,7 @@
     <ClCompile Include="Engine\Libraries\imgui\imgui_draw.cpp" />
     <ClCompile Include="Engine\Libraries\imgui\imgui_tables.cpp" />
     <ClCompile Include="Engine\Libraries\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="Engine\Libraries\stb_image\stb_image.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Application.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\DataReader.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Debug.cpp" />
@@ -159,21 +160,57 @@
     <ClCompile Include="Engine\Source\HomeEnergyOptimization.cpp" />
     <ClCompile Include="Engine\Source\Engine\Renderer\RendererAPI.cpp" />
     <ClCompile Include="Engine\Source\Engine\Renderer\Mesh.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Renderer\Framebuffer.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Core\Input.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Math\Random.cpp" />
     <ClCompile Include="Runtime\Source\Runtime\RuntimeLayer.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Renderer\Shader.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\UIManager.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\UIElement.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Renderer\Texture.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Renderer\Font.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UILabel.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIImage.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIGridContainer.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIContainer.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIDevicePreview.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIDevice.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Editor\Source\Editor\EditorLayer.h" />
+    <ClInclude Include="Engine\Source\Libraries\stb_image\stb_image.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Application.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Core.h" />
     <ClInclude Include="Engine\Source\Engine\Core\DataReader.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Debug.h" />
+    <ClInclude Include="Engine\Source\Engine\Core\KeyCodes.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Layer.h" />
+    <ClInclude Include="Engine\Source\Engine\Core\MouseCodes.h" />
     <ClInclude Include="Engine\Source\Engine\Core\UUID.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Window.h" />
+    <ClInclude Include="Engine\Source\Engine\Events\ApplicationEvent.h" />
+    <ClInclude Include="Engine\Source\Engine\Events\Event.h" />
+    <ClInclude Include="Engine\Source\Engine\Events\KeyEvent.h" />
+    <ClInclude Include="Engine\Source\Engine\Events\MouseEvent.h" />
     <ClInclude Include="Engine\Source\HomeEnergy.h" />
     <ClInclude Include="Engine\Source\Engine\Renderer\RendererAPI.h" />
     <ClInclude Include="Engine\Source\Engine\Renderer\Mesh.h" />
+    <ClInclude Include="Engine\Source\Engine\Renderer\Framebuffer.h" />
+    <ClInclude Include="Engine\Source\Engine\Core\Input.h" />
+    <ClInclude Include="Engine\Source\Engine\Math\Random.h" />
     <ClInclude Include="Runtime\Source\Runtime\RuntimeLayer.h" />
+    <ClInclude Include="Engine\Source\Engine\Renderer\Shader.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\UIManager.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\UIElement.h" />
+    <ClInclude Include="Engine\Source\Engine\Renderer\Texture.h" />
+    <ClInclude Include="Engine\Source\Engine\Renderer\Font.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UILabel.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIImage.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIGridContainer.h" />
+    <ClInclude Include="Engine\Source\Engine\Core\SaveSystem.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIContainer.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIDevicePreview.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIDevice.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -1,9 +1,12 @@
 #pragma once
 #include "Core.h"
 #include "HomeEnergy.h"
+#include "Engine/Events/Event.h"
+#include "Engine/Events/ApplicationEvent.h"
 
 namespace HomeEnergy
 {
+	class Framebuffer;
 	class Layer;
 	class Window;
 	class EditorLayer;
@@ -26,10 +29,17 @@ namespace HomeEnergy
 		/// </summary>
 		void Close();
 
+		void BindEvents();
+		virtual void OnEvent(Event& e);
+
 		inline static Application& Get() { return *s_AppInstance; }
 		Ref<Window> GetWindow() { return m_Window; }
+		Ref<Framebuffer> GetFramebuffer() { return m_Framebuffer; }
 
 	private:
+
+		bool OnWindowResize(WindowResizeEvent& e);
+
 		Ref<Window> m_Window = nullptr;
 		bool m_Running = true;
 
@@ -37,6 +47,8 @@ namespace HomeEnergy
 		std::vector<Layer*> m_Layers;
 
 		RendererAPI* m_RendererAPI = nullptr;
+		Ref<Framebuffer> m_Framebuffer;
+
 		static Application* s_AppInstance;
 	};
 
