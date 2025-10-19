@@ -30,3 +30,6 @@
 #include "Engine/Core/Application.h"
 #include "Engine/Core/Core.h"
 #include "Engine/Core/Debug.h"
+#include "Engine/Core/Input.h"
+
+#define HENG_BIND_EVENT_FN(fn) [this](auto&&... args) -> decltype(auto) { return this->fn(std::forward<decltype(args)>(args)...); }

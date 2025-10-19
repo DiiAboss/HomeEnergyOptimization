@@ -1,5 +1,4 @@
-[Info] Test Info
-[Warning] Test Warning
-[Error] Test Error new words
-[Error] CSV File not found
 [Info] Initializing OpenGL
+[Error] Program/shader state performance warning: Vertex shader in program 6 is being recompiled based on GL state.
+[Error] Program/shader state performance warning: Vertex shader in program 9 is being recompiled based on GL state.
+[Error] Program/shader state performance warning: Vertex shader in program 3 is being recompiled based on GL state.

@@ -85,9 +85,23 @@ namespace HomeEnergy
 		ImGui::DestroyContext();
 	}
 
+	void EditorLayer::OnUpdate()
+	{
+	}
+
 	void EditorLayer::OnImGuiRender()
 	{
 
+	}
+
+	void EditorLayer::OnRender()
+	{
+
+	}
+
+	void EditorLayer::OnEvent(Event& e)
+	{
+		EventDispatcher dispatcher(e);
 	}
 
 	void EditorLayer::ImGuiStart()

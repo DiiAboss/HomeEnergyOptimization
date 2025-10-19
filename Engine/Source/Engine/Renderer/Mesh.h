@@ -9,8 +9,8 @@ namespace HomeEnergy
 	struct Vertex
 	{
 		glm::vec3 Position;
-		glm::vec3 Color;
 		glm::vec2 TexCoord;
+		int ElementIndex = -1;
 	};
 
 	class Mesh
@@ -19,7 +19,7 @@ namespace HomeEnergy
 		Mesh();
 		~Mesh();
 
-		void Render();
+		void Render(int elementIndex);
 
 		void AddVertex(Vertex vertex);
 		void AddLine(Vertex vertexA, Vertex vertexB);

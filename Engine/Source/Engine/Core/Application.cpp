@@ -10,10 +10,13 @@
 #include "../../../../Editor/Source/Editor/EditorLayer.h"
 #include "../../../../Runtime/Source/Runtime/RuntimeLayer.h"
 
-#include "../Renderer/RendererAPI.h"
+#include "Engine/Renderer/Framebuffer.h"
+#include "Engine/Renderer/RendererAPI.h"
 
 namespace HomeEnergy
 {
+#define BIND_EVENT_FN(x) std::bind(&Application::x, this, std::placeholders::_1)
+
 	Application* Application::s_AppInstance = nullptr;
 
 	Application::Application()
@@ -22,15 +25,10 @@ namespace HomeEnergy
 
 		m_Window = CreateRef<Window>();
 		m_Window->Init();
+		BindEvents();
 
 		// Wipe old debug data
 		std::ofstream ofs("HomeEnergy.log", std::ios::trunc);
-
-		Debug::Log(LogType::Info, "Test Info");
-		Debug::Log(LogType::Warning, "Test Warning");
-		Debug::Log(LogType::Error, "Test Error new words");
-
-		DataReader reader("Resources/Data/data.csv");
 
 		// Attach Layers
 #ifdef ENERGY_DEBUG
@@ -47,6 +45,12 @@ namespace HomeEnergy
 		}
 
 		m_RendererAPI = new RendererAPI();
+
+		FramebufferSpecification fbSpec;
+		fbSpec.Attachments = { FramebufferTextureFormat::RGBA8, FramebufferTextureFormat::RED_INTEGER, FramebufferTextureFormat::Depth };
+		fbSpec.Width = Application::Get().GetWindow()->GetWidth();
+		fbSpec.Height = Application::Get().GetWindow()->GetHeight();
+		m_Framebuffer = CreateRef<Framebuffer>(fbSpec);
 	}
 
 	void Application::Run()
@@ -59,24 +63,37 @@ namespace HomeEnergy
 				return;
 			}
 
+			m_Window->Update();
+
+			for (auto layer : m_Layers)
+			{
+				layer->OnUpdate();
+			}
+
+			m_EditorLayer->ImGuiStart();
+
 			m_Window->Render();
 			// Start ImGui Frame
 			m_RendererAPI->BeginRendering();
-#ifdef ENERGY_DEBUG
-			m_EditorLayer->ImGuiStart();
-			// Draw all ImGui windows under here
+
+			for (auto layer : m_Layers)
+			{
+				layer->OnRender();
+			}
 
 			for (auto layer : m_Layers)
 			{
 				layer->OnImGuiRender();
 			}
-			
+
 			m_RendererAPI->OnImGuiRender();
+
+			ImGui::PopStyleVar();
+
+			ImGui::End();
 
 			// Render all ImGui windows
 			m_EditorLayer->ImGuiEnd();
-#endif
-			m_Window->Update();
 
 			glfwSwapBuffers(Application::Get().GetWindow()->GetWindow());
 			glfwPollEvents();
@@ -90,6 +107,27 @@ namespace HomeEnergy
 			layer->OnDetach();
 			delete layer;
 		}
+	}
+
+	void Application::BindEvents()
+	{
+		m_Window->SetEventCallback(BIND_EVENT_FN(OnEvent));
+	}
+
+	void Application::OnEvent(Event& e)
+	{
+		EventDispatcher dispatcher(e);
+		dispatcher.Dispatch<WindowResizeEvent>(BIND_EVENT_FN(OnWindowResize));
+
+		for (auto layer : m_Layers)
+		{
+			layer->OnEvent(e);
+		}
+	}
+
+	bool Application::OnWindowResize(WindowResizeEvent& e)
+	{
+		return true;
 	}
 
 	Application* CreateApplication()
