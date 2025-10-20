@@ -38,24 +38,6 @@ namespace HomeEnergy
 	void UIDevice::Update(float deltaTime)
 	{
 		UIContainer::Update(deltaTime);
-
-		// Position elements
-		for (auto element : m_Children)
-		{
-			glm::vec2 elementPos = element->GetLocalPosition();
-			elementPos.x = elementPos.x + m_WorldPosition.x;
-			elementPos.y = elementPos.y + m_WorldPosition.y;
-			element->SetPosition(elementPos);
-		}
-
-		//// Scale elements
-		//for (auto element : m_Children)
-		//{
-		//	glm::vec2 elementScale = element->GetLocalSize();
-		//	elementScale.x = m_WorldSize.x;
-		//	elementScale.y = m_WorldSize.y;
-		//	element->SetSize(elementScale);
-		//}
 	}
 
 	void UIDevice::Render(Ref<Shader> shader)

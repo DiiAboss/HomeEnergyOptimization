@@ -220,7 +220,7 @@ namespace HomeEnergy
 			ImGui::End();
 		}
 
-		ImGui::Begin("Edit Grid Container");
+		/*ImGui::Begin("Edit Grid Container");
 
 		int idCount = 0;
 		for (auto element : m_UIManager->GetUIElements())
@@ -261,22 +261,22 @@ namespace HomeEnergy
 			}
 		}
 
-		ImGui::End();
+		ImGui::End();*/
 
 		ImGui::Begin("N8N Controller");
 
 		if (ImGui::Button("Test N8N"))
 		{
 			std::string jsonData = R"({
-        "timestamp": "2025-10-11T20:00:00",
-        "hour": 20,
-        "occupancy": 8,
-        "total_power_w": 6750,
-        "building_id": "fraser",
-        "devices": [
-            {"id": "light_101", "type": "light", "status": "on", "power_w": 60}
-		 ]
-		})";
+			 "timestamp": "2025-10-11T20:00:00",
+			 "hour": 20,
+			 "occupancy": 8,
+			 "total_power_w": 6750,
+			 "building_id": "fraser",
+			 "devices": [
+			     {"id": "light_101", "type": "light", "status": "on", "power_w": 60}
+				 ]
+			})";
 
 			JsonDataStruct* data = new JsonDataStruct();
 			data->JSONData = jsonData;
@@ -431,6 +431,13 @@ namespace HomeEnergy
 		m_ProgramTitle->SetSize(glm::vec2(1000.0f) * windowScale);
 		m_ElementPreview->SetSize(glm::vec2(5000, 7500) * windowScale);
 		m_AddDeviceButton->SetSize(glm::vec2(1000.0f) * windowScale);
+
+		// TODO(Jeff): Figure out scaling
+		//for (auto element : m_UIManager->GetUIElements())
+		//{
+		//	if(element->GetParentIndex() > -1)
+		//		element->SetLocalPosition(element->GetLocalPosition() * windowScale);
+		//}
 
 		for (auto element : m_UIManager->GetUIElements())
 		{
