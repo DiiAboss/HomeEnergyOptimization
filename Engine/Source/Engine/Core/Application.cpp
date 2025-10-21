@@ -13,6 +13,8 @@
 #include "Engine/Renderer/Framebuffer.h"
 #include "Engine/Renderer/RendererAPI.h"
 
+#include "Engine/Audio/SoundDevice.h"
+
 namespace HomeEnergy
 {
 #define BIND_EVENT_FN(x) std::bind(&Application::x, this, std::placeholders::_1)
@@ -22,6 +24,8 @@ namespace HomeEnergy
 	Application::Application()
 	{
 		s_AppInstance = this;
+
+		m_SoundDevice = CreateRef<SoundDevice>();
 
 		m_Window = CreateRef<Window>();
 		m_Window->Init();
@@ -60,6 +64,8 @@ namespace HomeEnergy
 				Close();
 				return;
 			}
+
+			SoundDevice::Get().Update();
 
 			// Calculate deltTime
 			float time = (float)glfwGetTime(); // TODO: Platform: GetTime()

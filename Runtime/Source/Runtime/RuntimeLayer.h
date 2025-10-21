@@ -10,6 +10,8 @@ namespace HomeEnergy
 	class UIDevicePreview;
 	class UIButton;
 	class UILabel;
+	class SoundSource;
+	class Sound;
 	class RuntimeLayer : public Layer
 	{
 	public:
@@ -56,6 +58,10 @@ namespace HomeEnergy
 
 		// Webhook testing
 		int m_ResponseCount = 0;
+
+		// Sound
+		Ref<SoundSource> m_SoundSource;
+		Ref<Sound> m_SelectSound;
 	};
 }
 

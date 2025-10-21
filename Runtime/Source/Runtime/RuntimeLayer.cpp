@@ -1,4 +1,6 @@
 ﻿#include "RuntimeLayer.h"
+#include "Engine/Audio/SoundSource.h"
+#include "Engine/Audio/Sound.h"
 #include "Engine/UI/UIElement.h"
 #include "Engine/UI/Elements/UIButton.h"
 #include "Engine/UI/Elements/UIImage.h"
@@ -69,6 +71,13 @@ namespace HomeEnergy
 
 	RuntimeLayer::RuntimeLayer(std::string name) : Layer(name)
 	{
+		m_SoundSource = CreateRef<SoundSource>();
+
+		m_SelectSound = CreateRef<Sound>("Resources/AUdio/select.mp3");
+
+		m_SoundSource->SetSound(m_SelectSound->GetSound());
+		m_SoundSource->SetVolume(0.5f);
+
 		m_UIManager = CreateRef<UIManager>();
 		//LoadUI();
 
@@ -133,11 +142,12 @@ namespace HomeEnergy
 		m_ElementPreview->InitializePreview(m_UIManager, m_ElementCount);
 		m_UIManager->PushUIElement(m_ElementPreview);
 
-		m_AddDeviceButton = CreateRef<UIButton>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(1000, 1000));
+		m_AddDeviceButton = CreateRef<UIButton>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 10.0f), glm::vec2(1000, 1000));
 		m_AddDeviceButton->InitializeButton(m_UIManager, m_ElementCount, "Add Device");
 		m_AddDeviceButton->AssignFunction([&]()
 		{
 			AddRandomDevice();
+			m_SoundSource->Play(glm::vec3(0.0f));
 		});
 		m_UIManager->PushUIElement(m_AddDeviceButton);
 	}
@@ -413,7 +423,7 @@ namespace HomeEnergy
 		m_Grid->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f));
 		m_ProgramTitle->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.1f));
 		m_ElementPreview->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f));
-		m_AddDeviceButton->SetPosition(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 2.0f));
+		m_AddDeviceButton->SetPosition(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 10.0f));
 
 		GLFWmonitor* monitor = glfwGetPrimaryMonitor();
 		const GLFWvidmode* mode = glfwGetVideoMode(monitor);
@@ -467,6 +477,7 @@ namespace HomeEnergy
 				if (m_SelectedElement->GetType() == ElementType::Device)
 				{
 					m_ElementPreviewOpened = true;
+					m_SoundSource->Play(glm::vec3(0.0f));
 					UIContainer* container = dynamic_cast<UIContainer*>(m_SelectedElement.get());
 
 					for (auto& childElement : container->GetChildren())

@@ -11,6 +11,7 @@ namespace HomeEnergy
 	class Window;
 	class EditorLayer;
 	class RendererAPI;
+	class SoundDevice;
 	class Application
 	{
 	public:
@@ -42,6 +43,8 @@ namespace HomeEnergy
 
 		Ref<Window> m_Window = nullptr;
 		bool m_Running = true;
+
+		Ref<SoundDevice> m_SoundDevice = nullptr;
 
 		EditorLayer* m_EditorLayer = nullptr;
 		std::vector<Layer*> m_Layers;
