@@ -293,6 +293,7 @@ namespace HomeEnergy
 			}
 
 		});
+
 	}
 
 	void Window::Update()
@@ -336,5 +337,10 @@ namespace HomeEnergy
 			glfwMakeContextCurrent(backup_current_context);
 		}
 
+	}
+
+	void Window::Maximize()
+	{
+		glfwMaximizeWindow(m_Window);
 	}
 }

@@ -66,6 +66,9 @@ namespace HomeEnergy
 		virtual glm::vec4 GetPressedColor() { return m_PressedColor; }
 		virtual void SetPressedColor(glm::vec4 color) { m_PressedColor = color; }
 
+		virtual bool GetDisableEvents() { return m_DisableEvents; }
+		virtual void SetDisableEvents(bool disableEvents) { m_DisableEvents = disableEvents; }
+
 	protected:
 		glm::vec2 m_WorldPosition;
 		glm::vec2 m_LocalPosition;
@@ -88,5 +91,7 @@ namespace HomeEnergy
 
 		glm::vec4 m_HoveredColor = glm::vec4(1.0f);
 		glm::vec4 m_PressedColor = glm::vec4(1.0f);
+
+		bool m_DisableEvents = false;
 	};
 }

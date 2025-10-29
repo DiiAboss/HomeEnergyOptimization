@@ -67,18 +67,11 @@ namespace HomeEnergy
 				m_DeviceImage->SetImage("Resources/Textures/LightOnIcon.png");
 				break;
 			}
-			case HomeEnergy::DeviceType::Camera:
-			{
-				m_DeviceImage->SetImage("Resources/Textures/CameraIcon.png");
-				break;
-			}
-			case HomeEnergy::DeviceType::Door:
-			{
-				m_DeviceImage->SetImage("Resources/Textures/DoorIcon.png");
-				break;
-			}
 			default:
+			{
+				m_DeviceImage->SetImage("Resources/Textures/LightOnIcon.png");
 				break;
+			}
 		}
 
 		AddElement(m_DeviceImage);

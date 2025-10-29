@@ -7,14 +7,23 @@ namespace HomeEnergy
 	enum class DeviceType
 	{
 		Light = 0,
-		Camera,
-		Door,
+		Fridge,
+		HVAC,
+		Washing,
+		Dishwasher,
+		Television,
+		Coffee,
+		Microwave,
+		Heater
 	};
 
 	struct DeviceProperties
 	{
-		std::string Name;
-		DeviceType Type;
+		std::string Name = "";
+		DeviceType Type = DeviceType::Light;
+
+		// Data
+		bool IsOn = false;
 	};
 
 	class UIImage;
@@ -31,6 +40,8 @@ namespace HomeEnergy
 		virtual void Render(Ref<Shader> shader) override;
 
 		void InitialzeDevice(DeviceProperties properties, Ref<UIManager> manager, int& elementCount);
+
+		DeviceProperties GetDeviceProperties() { return m_DeviceProperties; }
 
 	private:
 		Ref<UIImage> m_DeviceImage;

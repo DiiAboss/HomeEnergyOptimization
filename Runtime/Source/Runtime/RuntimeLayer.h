@@ -6,6 +6,21 @@
 
 namespace HomeEnergy
 {
+	struct TimeOfYear
+	{
+		int Year;
+		int Month;
+		int Day;
+		int Hour;
+		int Minute;
+		int Second;
+	
+		std::string GetDate()
+		{
+			return std::to_string(Year) + "-" + std::to_string(Month) + "-" + std::to_string(Day) + " " + std::to_string(Hour) + ":" + std::to_string(Minute) + ":" + std::to_string(Second);
+		}
+	};
+
 	class UIGridContainer;
 	class UIDevicePreview;
 	class UIButton;
@@ -51,17 +66,25 @@ namespace HomeEnergy
 
 		int m_ElementCount = 0;
 
-		// Devices
-		int m_LightCount = 0;
-		int m_CameraCount = 0;
-		int m_DoorCount = 0;
+		// Global Building
+		TimeOfYear m_TimeOfYear;
+		float m_Temperature = 22.4f;
+		float m_Humidity = 75.3f;
+
+		Ref<UILabel> m_BuildingTitle;
+		Ref<UILabel> m_Timestamp;
+		Ref<UILabel> m_TemperatureLabel;
+		Ref<UILabel> m_HumidityLabel;
 
 		// Webhook testing
 		int m_ResponseCount = 0;
 
 		// Sound
-		Ref<SoundSource> m_SoundSource;
+		bool m_HoverSoundPlayed = false;
+		Ref<SoundSource> m_SelectSource;
+		Ref<SoundSource> m_HoverSource;
 		Ref<Sound> m_SelectSound;
+		Ref<Sound> m_HoverSound;
 	};
 }
 

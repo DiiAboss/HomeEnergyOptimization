@@ -30,6 +30,7 @@ namespace HomeEnergy
 		m_Window = CreateRef<Window>();
 		m_Window->Init();
 		BindEvents();
+		m_Window->Maximize();
 
 		// Wipe old debug data
 		std::ofstream ofs("HomeEnergy.log", std::ios::trunc);

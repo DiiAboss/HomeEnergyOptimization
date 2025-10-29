@@ -24,6 +24,7 @@ namespace HomeEnergy
 		virtual void SetIsHidden(bool hidden) override;
 
 		void SetTitle(std::string title);
+		void SetIsOn(bool isOn);
 
 	protected:
 
@@ -31,5 +32,8 @@ namespace HomeEnergy
 		Ref<UIImage> m_BGElement;
 		Ref<UILabel> m_TitleElement;
 		Ref<UIImage> m_DividerElement;
+
+		// Data
+		Ref<UILabel> m_IsOnLabelElement;
 	};
 }

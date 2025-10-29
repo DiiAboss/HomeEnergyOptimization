@@ -29,6 +29,8 @@
 
 #include "Engine/Math/Random.h"
 
+#include <time.h> // Import the ctime library
+
 namespace HomeEnergy
 {
 	struct MemoryStruct
@@ -71,12 +73,17 @@ namespace HomeEnergy
 
 	RuntimeLayer::RuntimeLayer(std::string name) : Layer(name)
 	{
-		m_SoundSource = CreateRef<SoundSource>();
+		m_SelectSource = CreateRef<SoundSource>();
+		m_HoverSource = CreateRef<SoundSource>();
 
-		m_SelectSound = CreateRef<Sound>("Resources/AUdio/select.mp3");
+		m_SelectSound = CreateRef<Sound>("Resources/Audio/forward.wav");
+		m_HoverSound = CreateRef<Sound>("Resources/Audio/cursor.wav");
 
-		m_SoundSource->SetSound(m_SelectSound->GetSound());
-		m_SoundSource->SetVolume(0.5f);
+		m_SelectSource->SetSound(m_SelectSound->GetSound());
+		m_SelectSource->SetVolume(0.5f);
+
+		m_HoverSource->SetSound(m_HoverSound->GetSound());
+		m_HoverSource->SetVolume(0.5f);
 
 		m_UIManager = CreateRef<UIManager>();
 		//LoadUI();
@@ -130,26 +137,282 @@ namespace HomeEnergy
 		m_Grid->SetMaxStep(168);
 		m_Grid->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
+		m_Grid->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_Grid);
 
 		m_ProgramTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.1f), glm::vec2(1000.0f));
 		m_ProgramTitle->SetText("Smart Home Energy Optimizer");
 		m_ProgramTitle->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
+		m_ProgramTitle->SetDisableEvents(true);
 		m_UIManager->PushUIElement(m_ProgramTitle);
-		m_UIManager->PushUIElement(m_Grid);
 
 		m_ElementPreview = CreateRef<UIDevicePreview>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(5000, 7500));
 		m_ElementPreview->InitializePreview(m_UIManager, m_ElementCount);
+		m_ElementPreview->SetDisableEvents(true);
 		m_UIManager->PushUIElement(m_ElementPreview);
 
-		m_AddDeviceButton = CreateRef<UIButton>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 10.0f), glm::vec2(1000, 1000));
-		m_AddDeviceButton->InitializeButton(m_UIManager, m_ElementCount, "Add Device");
-		m_AddDeviceButton->AssignFunction([&]()
+		//m_AddDeviceButton = CreateRef<UIButton>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 10.0f), glm::vec2(1000, 1000));
+		//m_AddDeviceButton->InitializeButton(m_UIManager, m_ElementCount, "Add Device");
+		//m_AddDeviceButton->AssignFunction([&]()
+		//{
+		//	AddRandomDevice();
+		//	m_SelectSource->Play(glm::vec3(0.0f));
+		//});
+		//m_UIManager->PushUIElement(m_AddDeviceButton);
+
+		// Building Information
+		m_BuildingTitle = CreateRef<UILabel>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 5.0f, (Application::Get().GetWindow()->GetHeight() / 2.0f) + 250.0f), glm::vec2(1000, 1000));
+		m_BuildingTitle->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_BuildingTitle->SetDisableEvents(true);
+		m_BuildingTitle->SetText("Fraiser Information");
+		m_UIManager->PushUIElement(m_BuildingTitle);
+
+		m_Timestamp = CreateRef<UILabel>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 5.0f, (Application::Get().GetWindow()->GetHeight() / 2.0f) + 150.0f), glm::vec2(1000, 1000));
+		m_Timestamp->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_Timestamp->SetDisableEvents(true);
+		m_Timestamp->SetText("Date (TEMP)");
+		m_UIManager->PushUIElement(m_Timestamp);
+
+		m_TemperatureLabel = CreateRef<UILabel>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 5.0f, (Application::Get().GetWindow()->GetHeight() / 2.0f) + 50.0f), glm::vec2(1000, 1000));
+		m_TemperatureLabel->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_TemperatureLabel->SetDisableEvents(true);
+		m_TemperatureLabel->SetText("Temperature:");
+		m_UIManager->PushUIElement(m_TemperatureLabel);
+
+		m_HumidityLabel = CreateRef<UILabel>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 5.0f, (Application::Get().GetWindow()->GetHeight() / 2.0f) - 50.0f), glm::vec2(1000, 1000));
+		m_HumidityLabel->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_HumidityLabel->SetDisableEvents(true);
+		m_HumidityLabel->SetText("Humidity:");
+		m_UIManager->PushUIElement(m_HumidityLabel);
+
+		// Add Devices
 		{
-			AddRandomDevice();
-			m_SoundSource->Play(glm::vec3(0.0f));
-		});
-		m_UIManager->PushUIElement(m_AddDeviceButton);
+			DeviceProperties properties;
+			properties.Name = "refrigerator";
+			properties.IsOn = true;
+
+			{
+				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
+				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
+				m_UIManager->PushUIElement(container);
+
+				for (auto element2 : m_UIManager->GetUIElements())
+				{
+					if (element2->GetType() == ElementType::Grid)
+					{
+						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+						grid->AddElement(container);
+					}
+				}
+			}
+		}
+
+		{
+			DeviceProperties properties;
+			properties.Name = "living_room_light";
+
+			{
+				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
+				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
+				m_UIManager->PushUIElement(container);
+
+				for (auto element2 : m_UIManager->GetUIElements())
+				{
+					if (element2->GetType() == ElementType::Grid)
+					{
+						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+						grid->AddElement(container);
+					}
+				}
+			}
+		}
+
+		{
+			DeviceProperties properties;
+			properties.Name = "bedroom_light";
+
+			{
+				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
+				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
+				m_UIManager->PushUIElement(container);
+
+				for (auto element2 : m_UIManager->GetUIElements())
+				{
+					if (element2->GetType() == ElementType::Grid)
+					{
+						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+						grid->AddElement(container);
+					}
+				}
+			}
+		}
+
+		{
+			DeviceProperties properties;
+			properties.Name = "kitchen_light";
+			properties.IsOn = true;
+
+			{
+				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
+				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
+				m_UIManager->PushUIElement(container);
+
+				for (auto element2 : m_UIManager->GetUIElements())
+				{
+					if (element2->GetType() == ElementType::Grid)
+					{
+						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+						grid->AddElement(container);
+					}
+				}
+			}
+		}
+
+		{
+			DeviceProperties properties;
+			properties.Name = "hvac_system";
+			properties.IsOn = true;
+
+			{
+				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
+				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
+				m_UIManager->PushUIElement(container);
+
+				for (auto element2 : m_UIManager->GetUIElements())
+				{
+					if (element2->GetType() == ElementType::Grid)
+					{
+						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+						grid->AddElement(container);
+					}
+				}
+			}
+		}
+
+		{
+			DeviceProperties properties;
+			properties.Name = "washing_machine";
+
+			{
+				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
+				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
+				m_UIManager->PushUIElement(container);
+
+				for (auto element2 : m_UIManager->GetUIElements())
+				{
+					if (element2->GetType() == ElementType::Grid)
+					{
+						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+						grid->AddElement(container);
+					}
+				}
+			}
+		}
+
+		{
+			DeviceProperties properties;
+			properties.Name = "dishwasher";
+
+			{
+				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
+				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
+				m_UIManager->PushUIElement(container);
+
+				for (auto element2 : m_UIManager->GetUIElements())
+				{
+					if (element2->GetType() == ElementType::Grid)
+					{
+						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+						grid->AddElement(container);
+					}
+				}
+			}
+		}
+
+		{
+			DeviceProperties properties;
+			properties.Name = "television";
+
+			{
+				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
+				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
+				m_UIManager->PushUIElement(container);
+
+				for (auto element2 : m_UIManager->GetUIElements())
+				{
+					if (element2->GetType() == ElementType::Grid)
+					{
+						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+						grid->AddElement(container);
+					}
+				}
+			}
+		}
+
+		{
+			DeviceProperties properties;
+			properties.Name = "coffee_maker";
+
+			{
+				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
+				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
+				m_UIManager->PushUIElement(container);
+
+				for (auto element2 : m_UIManager->GetUIElements())
+				{
+					if (element2->GetType() == ElementType::Grid)
+					{
+						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+						grid->AddElement(container);
+					}
+				}
+			}
+		}
+
+		{
+			DeviceProperties properties;
+			properties.Name = "microwave";
+
+			{
+				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
+				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
+				m_UIManager->PushUIElement(container);
+
+				for (auto element2 : m_UIManager->GetUIElements())
+				{
+					if (element2->GetType() == ElementType::Grid)
+					{
+						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+						grid->AddElement(container);
+					}
+				}
+			}
+		}
+
+		{
+			DeviceProperties properties;
+			properties.Name = "water_heater";
+
+			{
+				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
+				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
+				m_UIManager->PushUIElement(container);
+
+				for (auto element2 : m_UIManager->GetUIElements())
+				{
+					if (element2->GetType() == ElementType::Grid)
+					{
+						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+						grid->AddElement(container);
+					}
+				}
+			}
+		}
 	}
 
 	void RuntimeLayer::OnDetach()
@@ -159,6 +422,31 @@ namespace HomeEnergy
 
 	void RuntimeLayer::OnUpdate(float deltaTime)
 	{
+		// Setup Data
+		// Get current time as time_t object
+		std::time_t currentTime = std::time(nullptr);
+
+		// Convert time_t to tm structure for local time
+		std::tm localTime;
+		localtime_s(&localTime, &currentTime);
+
+		m_TimeOfYear.Year = localTime.tm_year + 1900;
+		m_TimeOfYear.Month = localTime.tm_mon + 1;
+		m_TimeOfYear.Day = localTime.tm_mday;
+		m_TimeOfYear.Hour = localTime.tm_hour;
+		m_TimeOfYear.Minute = localTime.tm_min;
+		m_TimeOfYear.Second = localTime.tm_sec;
+
+		m_Timestamp->SetText(m_TimeOfYear.GetDate());
+
+		std::ostringstream tempStream;
+		tempStream << std::fixed << std::setprecision(2) << m_Temperature << "C"; // TODO(Figure out Deg symbol)
+		m_TemperatureLabel->SetText(tempStream.str());
+
+		std::ostringstream humStream;
+		humStream << std::fixed << std::setprecision(2) << m_Humidity << "%";
+		m_HumidityLabel->SetText(humStream.str());
+
 		m_UIManager->UpdateElements(deltaTime);
 	}
 
@@ -344,16 +632,29 @@ namespace HomeEnergy
 					{
 						m_HoveredElement = m_UIManager->GetElementByIndex(element->GetParentIndex());
 						m_HoveredElement->SetIsHovered(true);
+
+						if (!m_HoverSoundPlayed && !m_HoveredElement->GetDisableEvents())
+						{
+							m_HoverSoundPlayed = true;
+							m_HoverSource->Play(glm::vec3(0.0f));
+						}
 					}
 					else
 					{
 						m_HoveredElement = element;
 						m_HoveredElement->SetIsHovered(true);
+
+						if (!m_HoverSoundPlayed && !m_HoveredElement->GetDisableEvents())
+						{
+							m_HoverSoundPlayed = true;
+							m_HoverSource->Play(glm::vec3(0.0f));
+						}
 					}
 				}
 			}
 			else
 			{
+				m_HoverSoundPlayed = false;
 				m_HoveredElement = nullptr;
 			}
 		}
@@ -377,32 +678,32 @@ namespace HomeEnergy
 
 		DeviceProperties properties;
 
-		switch (deviceType)
-		{
-			case DeviceType::Light:
-			{
-				m_LightCount++;
-				properties.Name = "Light" + std::to_string(m_LightCount);
-				properties.Type = DeviceType::Light;
-				break;
-			}
-			case DeviceType::Camera:
-			{
-				m_CameraCount++;
-				properties.Name = "Cam" + std::to_string(m_CameraCount);
-				properties.Type = DeviceType::Camera;
-				break;
-			}
-			case DeviceType::Door:
-			{
-				m_DoorCount++;
-				properties.Name = "Door" + std::to_string(m_DoorCount);
-				properties.Type = DeviceType::Door;
-				break;
-			}
-			default:
-				break;
-		}
+		//switch (deviceType)
+		//{
+		//	case DeviceType::Light:
+		//	{
+		//		m_LightCount++;
+		//		properties.Name = "Light" + std::to_string(m_LightCount);
+		//		properties.Type = DeviceType::Light;
+		//		break;
+		//	}
+		//	case DeviceType::Camera:
+		//	{
+		//		m_CameraCount++;
+		//		properties.Name = "Cam" + std::to_string(m_CameraCount);
+		//		properties.Type = DeviceType::Camera;
+		//		break;
+		//	}
+		//	case DeviceType::Door:
+		//	{
+		//		m_DoorCount++;
+		//		properties.Name = "Door" + std::to_string(m_DoorCount);
+		//		properties.Type = DeviceType::Door;
+		//		break;
+		//	}
+		//	default:
+		//		break;
+		//}
 
 		Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
 		container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
@@ -423,7 +724,7 @@ namespace HomeEnergy
 		m_Grid->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f));
 		m_ProgramTitle->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.1f));
 		m_ElementPreview->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f));
-		m_AddDeviceButton->SetPosition(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 10.0f));
+		//m_AddDeviceButton->SetPosition(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 10.0f));
 
 		GLFWmonitor* monitor = glfwGetPrimaryMonitor();
 		const GLFWvidmode* mode = glfwGetVideoMode(monitor);
@@ -440,7 +741,7 @@ namespace HomeEnergy
 
 		m_ProgramTitle->SetSize(glm::vec2(1000.0f) * windowScale);
 		m_ElementPreview->SetSize(glm::vec2(5000, 7500) * windowScale);
-		m_AddDeviceButton->SetSize(glm::vec2(1000.0f) * windowScale);
+		//m_AddDeviceButton->SetSize(glm::vec2(1000.0f) * windowScale);
 
 		// TODO(Jeff): Figure out scaling
 		//for (auto element : m_UIManager->GetUIElements())
@@ -477,8 +778,8 @@ namespace HomeEnergy
 				if (m_SelectedElement->GetType() == ElementType::Device)
 				{
 					m_ElementPreviewOpened = true;
-					m_SoundSource->Play(glm::vec3(0.0f));
-					UIContainer* container = dynamic_cast<UIContainer*>(m_SelectedElement.get());
+					m_SelectSource->Play(glm::vec3(0.0f));
+					UIDevice* container = dynamic_cast<UIDevice*>(m_SelectedElement.get());
 
 					for (auto& childElement : container->GetChildren())
 					{
@@ -488,6 +789,8 @@ namespace HomeEnergy
 							m_ElementPreview->SetTitle(label->GetText());
 						}
 					}
+
+					m_ElementPreview->SetIsOn(container->GetDeviceProperties().IsOn);
 				}
 				else if (m_SelectedElement->GetType() == ElementType::Button)
 				{

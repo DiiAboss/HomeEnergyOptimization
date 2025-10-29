@@ -69,13 +69,21 @@ namespace HomeEnergy
 		m_DividerElement->SetZIndex(1.2f);
 		elementCount++;
 
+		m_IsOnLabelElement = CreateRef<UILabel>(glm::vec2(0.0f, 200.0f), glm::vec2(1000));
+		m_IsOnLabelElement->SetParentIndex(this->m_ElementIndex);
+		m_IsOnLabelElement->SetElementIndex(elementCount);
+		m_IsOnLabelElement->SetZIndex(1.9f);
+		elementCount++;
+
 		AddElement(m_BGElement);
 		AddElement(m_TitleElement);
 		AddElement(m_DividerElement);
+		AddElement(m_IsOnLabelElement);
 
 		manager->PushUIElement(m_BGElement);
 		manager->PushUIElement(m_TitleElement);
 		manager->PushUIElement(m_DividerElement);
+		manager->PushUIElement(m_IsOnLabelElement);
 	}
 
 	void UIDevicePreview::Update(float deltaTime)
@@ -112,10 +120,19 @@ namespace HomeEnergy
 		m_BGElement->SetIsHidden(hidden);
 		m_TitleElement->SetIsHidden(hidden);
 		m_DividerElement->SetIsHidden(hidden);
+		m_IsOnLabelElement->SetIsHidden(hidden);
 	}
 
 	void UIDevicePreview::SetTitle(std::string title)
 	{
 		m_TitleElement->SetText(title);
+	}
+
+	void UIDevicePreview::SetIsOn(bool isOn)
+	{
+		if (isOn)
+			m_IsOnLabelElement->SetText("On");
+		else
+			m_IsOnLabelElement->SetText("Off");
 	}
 }
