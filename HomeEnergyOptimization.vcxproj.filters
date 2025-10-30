@@ -21,7 +21,7 @@
     <ClCompile Include="Engine\Source\Engine\Core\Application.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Source\Engine\Core\DataReader.cpp">
+    <ClCompile Include="Engine\Source\Engine\Data\DataReader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Engine\Core\Debug.cpp">
@@ -135,6 +135,9 @@
     <ClCompile Include="Engine\Source\Engine\Audio\SoundSource.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Engine\Data\JSONParser.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Runtime\Source\Runtime\RuntimeLayer.h">
@@ -149,7 +152,7 @@
     <ClInclude Include="Engine\Source\Engine\Core\Core.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Source\Engine\Core\DataReader.h">
+    <ClInclude Include="Engine\Source\Engine\Data\DataReader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Engine\Core\Debug.h">
@@ -249,6 +252,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Engine\Audio\SoundSource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Engine\Data\JSONParser.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

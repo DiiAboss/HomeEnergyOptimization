@@ -15,6 +15,7 @@
 #include "Engine/UI/Elements/UILabel.h"
 #include "Engine/UI/Elements/UIContainer.h"
 #include "Engine/UI/Elements/UIGridContainer.h"
+#include "Elements/UIDevice.h"
 
 namespace HomeEnergy
 {
@@ -56,12 +57,30 @@ namespace HomeEnergy
 					{
 						m_UIShader->Use();
 						m_UIShader->SetUniformMat4x4("uProjection", projection);
+
+						glm::vec4 defaultColor = glm::vec4(1.0f);
+
+						if (element->GetParentIndex() != -1)
+						{
+							Ref<UIElement> parentElement = GetElementByIndex(element->GetParentIndex());
+							if (parentElement->GetType() == ElementType::Device)
+							{
+								UIDevice* uiDevice = dynamic_cast<UIDevice*>(parentElement.get());
+
+								if (uiDevice->GetDeviceProperties().IsOn)
+									defaultColor = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+								else
+									defaultColor = glm::vec4(0.4f, 0.4f, 0.4f, 1.0f);
+							}
+						}
+
 						if (element->IsPressed())
-							m_UIShader->SetUniformVector4("uColor", element->GetPressedColor());
+							m_UIShader->SetUniformVector4("uColor", defaultColor * glm::vec4(0.3f, 0.3f, 0.3f, 1.0f));
 						else if (element->IsHovered())
-							m_UIShader->SetUniformVector4("uColor", element->GetHoveredColor());
+							m_UIShader->SetUniformVector4("uColor", defaultColor * glm::vec4(0.6f, 0.6f, 0.6f, 1.0f));
 						else
-							m_UIShader->SetUniformVector4("uColor", glm::vec4(1.0f));
+							m_UIShader->SetUniformVector4("uColor", defaultColor);
+
 						element->Render(m_UIShader);
 						break;
 					}

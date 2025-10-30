@@ -27,6 +27,7 @@ namespace HomeEnergy
 	class UILabel;
 	class SoundSource;
 	class Sound;
+	class BuildingJSONData;
 	class RuntimeLayer : public Layer
 	{
 	public:
@@ -45,6 +46,8 @@ namespace HomeEnergy
 	protected:
 
 		void AddRandomDevice();
+
+		void UpdateData();
 
 		bool OnWindowResize(WindowResizeEvent& e);
 		bool OnKeyPressed(KeyPressedEvent& e);
@@ -75,6 +78,8 @@ namespace HomeEnergy
 		Ref<UILabel> m_Timestamp;
 		Ref<UILabel> m_TemperatureLabel;
 		Ref<UILabel> m_HumidityLabel;
+
+		BuildingJSONData* m_BuildingData;
 
 		// Webhook testing
 		int m_ResponseCount = 0;

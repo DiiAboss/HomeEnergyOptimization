@@ -41,7 +41,7 @@ namespace HomeEnergy
 
 		void InitialzeDevice(DeviceProperties properties, Ref<UIManager> manager, int& elementCount);
 
-		DeviceProperties GetDeviceProperties() { return m_DeviceProperties; }
+		DeviceProperties& GetDeviceProperties() { return m_DeviceProperties; }
 
 	private:
 		Ref<UIImage> m_DeviceImage;

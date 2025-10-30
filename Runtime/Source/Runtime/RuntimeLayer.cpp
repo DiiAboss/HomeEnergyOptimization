@@ -30,6 +30,8 @@
 #include "Engine/Math/Random.h"
 
 #include <time.h> // Import the ctime library
+#include "Engine/Data/DataReader.h"
+#include "Engine/Data/JSONParser.h"
 
 namespace HomeEnergy
 {
@@ -49,19 +51,22 @@ namespace HomeEnergy
 
 	static size_t WriteCallback(void* contents, size_t size, size_t nmemb, void* userp);
 
-	void sendToN8N(JsonDataStruct* jsonData)
+	void getDashboard(JsonDataStruct* jsonData)
 	{
 		CURL* curl = curl_easy_init();
 
 		if (curl)
 		{
-			curl_easy_setopt(curl, CURLOPT_URL, "https://diiaboss.app.n8n.cloud/webhook-test/energy-data");
+			curl_easy_setopt(curl, CURLOPT_URL, "https://diiaboss.app.n8n.cloud/webhook/energy-data");
 
 			struct curl_slist* headers = NULL;
 			headers = curl_slist_append(headers, "Content-Type: application/json");
 			curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
 
-			curl_easy_setopt(curl, CURLOPT_POSTFIELDS, jsonData->JSONData.c_str());
+			std::string dashboardRequest = R"({"type":"dashboard_request"})";
+			curl_easy_setopt(curl, CURLOPT_POSTFIELDS, dashboardRequest.c_str());
+
+			//curl_easy_setopt(curl, CURLOPT_POSTFIELDS, jsonData->JSONData.c_str());
 			curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
 			curl_easy_setopt(curl, CURLOPT_WRITEDATA, &jsonData->Response);
 
@@ -118,8 +123,6 @@ namespace HomeEnergy
 
 			// Convert IValue -> Tensor
 			torch::Tensor tensor_output = output.toTensor();
-
-			//std::cout << tensor_output << std::endl;
 
 			std::cout << "Input: " << inputs[0] << "\n";
 			std::cout << "Output: " << output << "\n";
@@ -190,11 +193,14 @@ namespace HomeEnergy
 		m_HumidityLabel->SetText("Humidity:");
 		m_UIManager->PushUIElement(m_HumidityLabel);
 
-		// Add Devices
+		// Load Dataset (TEST)
+		DataReader reader("Resources/Data/iot_home_data.csv");
+
+		for (size_t i = 0; i < reader.GetData()->Devices.size(); i++)
 		{
 			DeviceProperties properties;
-			properties.Name = "refrigerator";
-			properties.IsOn = true;
+			properties.Name = reader.GetData()->Devices[i].Name;
+			properties.IsOn = reader.GetData()->Devices[i].IsOn;
 
 			{
 				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
@@ -212,206 +218,35 @@ namespace HomeEnergy
 			}
 		}
 
-		{
-			DeviceProperties properties;
-			properties.Name = "living_room_light";
-
-			{
-				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
-				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
-				m_UIManager->PushUIElement(container);
-
-				for (auto element2 : m_UIManager->GetUIElements())
-				{
-					if (element2->GetType() == ElementType::Grid)
-					{
-						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-						grid->AddElement(container);
-					}
+		// Parse Test
+		std::string jsonData = R"({
+			 "timestamp": "2025-10-11 20:00:00",
+			 "temperature": -23.4,
+			 "humidity": 24.5,
+			 "devices": {
+					"refrigerator" : 1,
+					"living_room_light" : 0,
+					"bedroom_light" : 0,
+					"kitchen_light" : 0,
+					"hvac_system" : 1,
+					"washing_machine" : 0,
+					"dishwasher" : 0,
+					"television" : 0,
+					"coffee_maker" : 0,
+					"microwave" : 0,
+					"water_heater" : 0
 				}
-			}
-		}
+			})";
 
+		JSONParser parser;
+		//m_BuildingData = parser.Parse(jsonData);
+		m_BuildingData = new BuildingJSONData();
+		m_Temperature = m_BuildingData->Temperature;
+		m_Humidity = m_BuildingData->Humidity;
+
+		for (size_t i = 0; i < reader.GetData()->Devices.size(); i++)
 		{
-			DeviceProperties properties;
-			properties.Name = "bedroom_light";
-
-			{
-				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
-				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
-				m_UIManager->PushUIElement(container);
-
-				for (auto element2 : m_UIManager->GetUIElements())
-				{
-					if (element2->GetType() == ElementType::Grid)
-					{
-						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-						grid->AddElement(container);
-					}
-				}
-			}
-		}
-
-		{
-			DeviceProperties properties;
-			properties.Name = "kitchen_light";
-			properties.IsOn = true;
-
-			{
-				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
-				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
-				m_UIManager->PushUIElement(container);
-
-				for (auto element2 : m_UIManager->GetUIElements())
-				{
-					if (element2->GetType() == ElementType::Grid)
-					{
-						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-						grid->AddElement(container);
-					}
-				}
-			}
-		}
-
-		{
-			DeviceProperties properties;
-			properties.Name = "hvac_system";
-			properties.IsOn = true;
-
-			{
-				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
-				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
-				m_UIManager->PushUIElement(container);
-
-				for (auto element2 : m_UIManager->GetUIElements())
-				{
-					if (element2->GetType() == ElementType::Grid)
-					{
-						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-						grid->AddElement(container);
-					}
-				}
-			}
-		}
-
-		{
-			DeviceProperties properties;
-			properties.Name = "washing_machine";
-
-			{
-				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
-				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
-				m_UIManager->PushUIElement(container);
-
-				for (auto element2 : m_UIManager->GetUIElements())
-				{
-					if (element2->GetType() == ElementType::Grid)
-					{
-						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-						grid->AddElement(container);
-					}
-				}
-			}
-		}
-
-		{
-			DeviceProperties properties;
-			properties.Name = "dishwasher";
-
-			{
-				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
-				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
-				m_UIManager->PushUIElement(container);
-
-				for (auto element2 : m_UIManager->GetUIElements())
-				{
-					if (element2->GetType() == ElementType::Grid)
-					{
-						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-						grid->AddElement(container);
-					}
-				}
-			}
-		}
-
-		{
-			DeviceProperties properties;
-			properties.Name = "television";
-
-			{
-				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
-				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
-				m_UIManager->PushUIElement(container);
-
-				for (auto element2 : m_UIManager->GetUIElements())
-				{
-					if (element2->GetType() == ElementType::Grid)
-					{
-						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-						grid->AddElement(container);
-					}
-				}
-			}
-		}
-
-		{
-			DeviceProperties properties;
-			properties.Name = "coffee_maker";
-
-			{
-				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
-				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
-				m_UIManager->PushUIElement(container);
-
-				for (auto element2 : m_UIManager->GetUIElements())
-				{
-					if (element2->GetType() == ElementType::Grid)
-					{
-						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-						grid->AddElement(container);
-					}
-				}
-			}
-		}
-
-		{
-			DeviceProperties properties;
-			properties.Name = "microwave";
-
-			{
-				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
-				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
-				m_UIManager->PushUIElement(container);
-
-				for (auto element2 : m_UIManager->GetUIElements())
-				{
-					if (element2->GetType() == ElementType::Grid)
-					{
-						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-						grid->AddElement(container);
-					}
-				}
-			}
-		}
-
-		{
-			DeviceProperties properties;
-			properties.Name = "water_heater";
-
-			{
-				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
-				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
-				m_UIManager->PushUIElement(container);
-
-				for (auto element2 : m_UIManager->GetUIElements())
-				{
-					if (element2->GetType() == ElementType::Grid)
-					{
-						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-						grid->AddElement(container);
-					}
-				}
-			}
+			m_BuildingData->Devices.push_back(DeviceJSONData(reader.GetData()->Devices[i].Name));
 		}
 	}
 
@@ -565,25 +400,7 @@ namespace HomeEnergy
 
 		if (ImGui::Button("Test N8N"))
 		{
-			std::string jsonData = R"({
-			 "timestamp": "2025-10-11T20:00:00",
-			 "hour": 20,
-			 "occupancy": 8,
-			 "total_power_w": 6750,
-			 "building_id": "fraser",
-			 "devices": [
-			     {"id": "light_101", "type": "light", "status": "on", "power_w": 60}
-				 ]
-			})";
-
-			JsonDataStruct* data = new JsonDataStruct();
-			data->JSONData = jsonData;
-			std::thread my_thread(sendToN8N, data);
-
-			my_thread.join();
-
-			m_ResponseCount++;
-			std::cout << "#" + std::to_string(m_ResponseCount) + " response from n8n : \n" << data->Response << std::endl;
+			UpdateData();
 		}
 
 		ImGui::End();
@@ -715,6 +532,45 @@ namespace HomeEnergy
 			{
 				UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
 				grid->AddElement(container);
+			}
+		}
+	}
+
+	void RuntimeLayer::UpdateData()
+	{
+		// Write JSON
+		JSONParser parser;
+
+		m_BuildingData->TimeStamp = m_TimeOfYear.GetDate();
+		std::string jsonData = parser.Write(m_BuildingData);
+
+		Debug::Log(LogType::Warning, jsonData);
+
+		JsonDataStruct* data = new JsonDataStruct();
+		data->JSONData = jsonData;
+		std::thread my_thread(getDashboard, data);
+
+		my_thread.join();
+
+		Debug::Log(LogType::Warning, data->Response);
+
+		m_BuildingData = parser.Parse(data->Response);
+
+		m_Temperature = m_BuildingData->Temperature;
+		m_Humidity = m_BuildingData->Humidity;
+
+		for (int i = 0; i < m_BuildingData->Devices.size(); i++)
+		{
+			for (auto element : m_UIManager->GetUIElements())
+			{
+				if (element->GetType() == ElementType::Device)
+				{
+					UIDevice* device = dynamic_cast<UIDevice*>(element.get());
+					if (device->GetDeviceProperties().Name == m_BuildingData->Devices[i].Name)
+					{
+						device->GetDeviceProperties().IsOn = m_BuildingData->Devices[i].IsOn;
+					}
+				}
 			}
 		}
 	}
