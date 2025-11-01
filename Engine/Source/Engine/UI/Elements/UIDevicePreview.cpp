@@ -123,6 +123,15 @@ namespace HomeEnergy
 		m_IsOnLabelElement->SetIsHidden(hidden);
 	}
 
+	void UIDevicePreview::SetDisableEvents(bool disableEvents)
+	{
+		m_DisableEvents = disableEvents;
+		m_BGElement->SetDisableEvents(disableEvents);
+		m_TitleElement->SetDisableEvents(disableEvents);
+		m_DividerElement->SetDisableEvents(disableEvents);
+		m_IsOnLabelElement->SetDisableEvents(disableEvents);
+	}
+
 	void UIDevicePreview::SetTitle(std::string title)
 	{
 		m_TitleElement->SetText(title);

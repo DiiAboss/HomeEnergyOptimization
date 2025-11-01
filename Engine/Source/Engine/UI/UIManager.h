@@ -6,6 +6,7 @@ namespace HomeEnergy
 {
 	class Shader;
 	class UIElement;
+	class Texture;
 	class UIManager
 	{
 	public:
@@ -30,5 +31,9 @@ namespace HomeEnergy
 
 		Ref<Shader> m_UIShader;
 		Ref<Shader> m_TextShader;
+
+		// Icons
+		Ref<Texture> m_LightOnIcon;
+		Ref<Texture> m_LightOffIcon;
 	};
 }

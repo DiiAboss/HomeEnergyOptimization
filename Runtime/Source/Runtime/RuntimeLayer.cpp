@@ -32,50 +32,10 @@
 #include <time.h> // Import the ctime library
 #include "Engine/Data/DataReader.h"
 #include "Engine/Data/JSONParser.h"
+#include "Engine/Data/HttpClient.h"
 
 namespace HomeEnergy
 {
-	struct MemoryStruct
-	{
-		char* memory;
-		size_t size;
-	};
-
-	class JsonDataStruct
-	{
-	public:
-		JsonDataStruct() = default;
-		std::string JSONData;
-		std::string Response;
-	};
-
-	static size_t WriteCallback(void* contents, size_t size, size_t nmemb, void* userp);
-
-	void getDashboard(JsonDataStruct* jsonData)
-	{
-		CURL* curl = curl_easy_init();
-
-		if (curl)
-		{
-			curl_easy_setopt(curl, CURLOPT_URL, "https://diiaboss.app.n8n.cloud/webhook/energy-data");
-
-			struct curl_slist* headers = NULL;
-			headers = curl_slist_append(headers, "Content-Type: application/json");
-			curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-
-			std::string dashboardRequest = R"({"type":"dashboard_request"})";
-			curl_easy_setopt(curl, CURLOPT_POSTFIELDS, dashboardRequest.c_str());
-
-			//curl_easy_setopt(curl, CURLOPT_POSTFIELDS, jsonData->JSONData.c_str());
-			curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
-			curl_easy_setopt(curl, CURLOPT_WRITEDATA, &jsonData->Response);
-
-			curl_easy_perform(curl);
-			curl_slist_free_all(headers);
-			curl_easy_cleanup(curl);
-		}
-	}
-
 	RuntimeLayer::RuntimeLayer(std::string name) : Layer(name)
 	{
 		m_SelectSource = CreateRef<SoundSource>();
@@ -91,10 +51,13 @@ namespace HomeEnergy
 		m_HoverSource->SetVolume(0.5f);
 
 		m_UIManager = CreateRef<UIManager>();
+
+		m_Client = CreateRef<HttpClient>();
 		//LoadUI();
 
 		// Pytorch Test
 
+		/*
 		torch::Tensor tensor = torch::eye(3);
 		std::cout << tensor << std::endl;
 
@@ -131,6 +94,7 @@ namespace HomeEnergy
 		{
 			std::cerr << "Error loading or running the model:\n" << e.what() << "\n";
 		}
+		*/
 	}
 
 	void RuntimeLayer::OnAttach()
@@ -219,27 +183,6 @@ namespace HomeEnergy
 		}
 
 		// Parse Test
-		std::string jsonData = R"({
-			 "timestamp": "2025-10-11 20:00:00",
-			 "temperature": -23.4,
-			 "humidity": 24.5,
-			 "devices": {
-					"refrigerator" : 1,
-					"living_room_light" : 0,
-					"bedroom_light" : 0,
-					"kitchen_light" : 0,
-					"hvac_system" : 1,
-					"washing_machine" : 0,
-					"dishwasher" : 0,
-					"television" : 0,
-					"coffee_maker" : 0,
-					"microwave" : 0,
-					"water_heater" : 0
-				}
-			})";
-
-		JSONParser parser;
-		//m_BuildingData = parser.Parse(jsonData);
 		m_BuildingData = new BuildingJSONData();
 		m_Temperature = m_BuildingData->Temperature;
 		m_Humidity = m_BuildingData->Humidity;
@@ -257,6 +200,37 @@ namespace HomeEnergy
 
 	void RuntimeLayer::OnUpdate(float deltaTime)
 	{
+
+		// Check for updates
+		if (m_Client->GetData()->Modified)
+		{
+			m_Client->GetData()->Modified = false;
+			Debug::Log(LogType::Warning, m_Client->GetData()->Output);
+
+			JSONParser::Parse(m_BuildingData, m_Client->GetData()->Output);
+
+			if (m_BuildingData)
+			{
+				m_Temperature = m_BuildingData->Temperature;
+				m_Humidity = m_BuildingData->Humidity;
+
+				for (int i = 0; i < m_BuildingData->Devices.size(); i++)
+				{
+					for (auto element : m_UIManager->GetUIElements())
+					{
+						if (element->GetType() == ElementType::Device)
+						{
+							UIDevice* device = dynamic_cast<UIDevice*>(element.get());
+							if (device->GetDeviceProperties().Name == m_BuildingData->Devices[i].Name)
+							{
+								device->GetDeviceProperties().IsOn = m_BuildingData->Devices[i].IsOn;
+							}
+						}
+					}
+				}
+			}
+		}
+
 		// Setup Data
 		// Get current time as time_t object
 		std::time_t currentTime = std::time(nullptr);
@@ -539,40 +513,10 @@ namespace HomeEnergy
 	void RuntimeLayer::UpdateData()
 	{
 		// Write JSON
-		JSONParser parser;
 
 		m_BuildingData->TimeStamp = m_TimeOfYear.GetDate();
-		std::string jsonData = parser.Write(m_BuildingData);
-
-		Debug::Log(LogType::Warning, jsonData);
-
-		JsonDataStruct* data = new JsonDataStruct();
-		data->JSONData = jsonData;
-		std::thread my_thread(getDashboard, data);
-
-		my_thread.join();
-
-		Debug::Log(LogType::Warning, data->Response);
-
-		m_BuildingData = parser.Parse(data->Response);
-
-		m_Temperature = m_BuildingData->Temperature;
-		m_Humidity = m_BuildingData->Humidity;
-
-		for (int i = 0; i < m_BuildingData->Devices.size(); i++)
-		{
-			for (auto element : m_UIManager->GetUIElements())
-			{
-				if (element->GetType() == ElementType::Device)
-				{
-					UIDevice* device = dynamic_cast<UIDevice*>(element.get());
-					if (device->GetDeviceProperties().Name == m_BuildingData->Devices[i].Name)
-					{
-						device->GetDeviceProperties().IsOn = m_BuildingData->Devices[i].IsOn;
-					}
-				}
-			}
-		}
+		m_Client->GetData()->Input = JSONParser::Write(m_BuildingData);
+		m_Client->GetDashboard();
 	}
 
 	bool RuntimeLayer::OnWindowResize(WindowResizeEvent& e)
@@ -838,9 +782,4 @@ namespace HomeEnergy
 		fout << out.c_str();
 	}
 
-	size_t WriteCallback(void* contents, size_t size, size_t nmemb, void* userp)
-	{
-		((std::string*)userp)->append((char*)contents, size * nmemb);
-		return size * nmemb;
-	}
 }

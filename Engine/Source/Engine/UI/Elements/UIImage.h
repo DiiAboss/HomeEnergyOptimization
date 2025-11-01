@@ -16,13 +16,12 @@ namespace HomeEnergy
 		virtual void Render(Ref<Shader> shader) override;
 
 		void SetImage(std::filesystem::path path);
+		void SetImage(Ref<Texture> image);
 		std::filesystem::path GetImagePath() { return m_ImagePath; }
 
 	private:
 		Ref<Mesh> m_UIMesh;
 		Ref<Texture> m_Texture;
 		std::filesystem::path m_ImagePath;
-
-
 	};
 }

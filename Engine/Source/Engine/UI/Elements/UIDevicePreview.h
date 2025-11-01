@@ -22,6 +22,7 @@ namespace HomeEnergy
 		virtual void Render(Ref<Shader> shader) override;
 
 		virtual void SetIsHidden(bool hidden) override;
+		virtual void SetDisableEvents(bool disableEvents) override;
 
 		void SetTitle(std::string title);
 		void SetIsOn(bool isOn);

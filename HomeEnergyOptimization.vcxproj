@@ -163,7 +163,7 @@
     <ClCompile Include="Engine\Source\Engine\Renderer\Framebuffer.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Input.cpp" />
     <ClCompile Include="Engine\Source\Engine\Math\Random.cpp" />
-    <ClCompile Include="Engine\Source\Engine\Data\JSONParser.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Data\HttpClient.cpp" />
     <ClCompile Include="Runtime\Source\Runtime\RuntimeLayer.cpp" />
     <ClCompile Include="Engine\Source\Engine\Renderer\Shader.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\UIManager.cpp" />
@@ -204,6 +204,7 @@
     <ClInclude Include="Engine\Source\Engine\Core\Input.h" />
     <ClInclude Include="Engine\Source\Engine\Math\Random.h" />
     <ClInclude Include="Engine\Source\Engine\Data\JSONParser.h" />
+    <ClInclude Include="Engine\Source\Engine\Data\HttpClient.h" />
     <ClInclude Include="Runtime\Source\Runtime\RuntimeLayer.h" />
     <ClInclude Include="Engine\Source\Engine\Renderer\Shader.h" />
     <ClInclude Include="Engine\Source\Engine\UI\UIManager.h" />

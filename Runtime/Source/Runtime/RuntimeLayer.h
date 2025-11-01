@@ -28,6 +28,7 @@ namespace HomeEnergy
 	class SoundSource;
 	class Sound;
 	class BuildingJSONData;
+	class HttpClient;
 	class RuntimeLayer : public Layer
 	{
 	public:
@@ -83,6 +84,8 @@ namespace HomeEnergy
 
 		// Webhook testing
 		int m_ResponseCount = 0;
+
+		Ref<HttpClient> m_Client;
 
 		// Sound
 		bool m_HoverSoundPlayed = false;

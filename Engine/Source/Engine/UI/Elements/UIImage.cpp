@@ -77,4 +77,10 @@ namespace HomeEnergy
 		m_ImagePath = path;
 		m_Texture = CreateRef<Texture>(path);
 	}
+
+	void UIImage::SetImage(Ref<Texture> image)
+	{
+		m_ImagePath = "";
+		m_Texture = image;
+	}
 }

@@ -114,4 +114,13 @@ namespace HomeEnergy
 			element->SetIsHidden(hidden);
 		}
 	}
+
+	void UIContainer::SetDisableEvents(bool disableEvents)
+	{
+		m_DisableEvents = disableEvents;
+		for (auto element : m_Children)
+		{
+			element->SetDisableEvents(disableEvents);
+		}
+	}
 }

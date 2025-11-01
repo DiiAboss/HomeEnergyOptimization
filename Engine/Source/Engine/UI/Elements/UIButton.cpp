@@ -117,4 +117,11 @@ namespace HomeEnergy
 		m_Label->SetIsHidden(hidden);
 		m_Visual->SetIsHidden(hidden);
 	}
+
+	void UIButton::SetDisableEvents(bool disableEvents)
+	{
+		m_DisableEvents = disableEvents;
+		m_Label->SetDisableEvents(disableEvents);
+		m_Visual->SetDisableEvents(disableEvents);
+	}
 }
