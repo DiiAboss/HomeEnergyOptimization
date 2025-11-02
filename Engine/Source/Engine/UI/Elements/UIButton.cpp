@@ -74,6 +74,7 @@ namespace HomeEnergy
 		m_Visual->SetImage("Resources/Textures/White.png");
 		m_Visual->SetElementIndex(elementCount);
 		elementCount++;
+
 		m_Label = CreateRef<UILabel>(glm::vec2(0.0f, 0.0f), m_WorldSize);
 		m_Label->SetText(buttonLabel);
 		m_Label->SetElementIndex(elementCount);
@@ -123,5 +124,11 @@ namespace HomeEnergy
 		m_DisableEvents = disableEvents;
 		m_Label->SetDisableEvents(disableEvents);
 		m_Visual->SetDisableEvents(disableEvents);
+	}
+
+	void UIButton::SetZIndex(float zIndex)
+	{
+		m_Label->SetZIndex(zIndex + 0.5f);
+		m_Visual->SetZIndex(zIndex);
 	}
 }

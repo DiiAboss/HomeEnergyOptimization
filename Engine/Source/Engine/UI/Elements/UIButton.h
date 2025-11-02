@@ -25,6 +25,7 @@ namespace HomeEnergy
 		virtual void SetIsPressed(bool pressed) override;
 		virtual void SetIsHidden(bool hidden) override;
 		virtual void SetDisableEvents(bool disableEvents) override;
+		virtual void SetZIndex(float zIndex) override;
 
 	private:
 		Ref<UIImage> m_Visual;

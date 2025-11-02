@@ -52,6 +52,21 @@ namespace HomeEnergy
 		logFile.close();
 	}
 
+	void Debug::LogInfo(const std::string& message)
+	{
+		Log(LogType::Info, message);
+	}
+
+	void Debug::LogWarning(const std::string& message)
+	{
+		Log(LogType::Warning, message);
+	}
+
+	void Debug::LogError(const std::string& message)
+	{
+		Log(LogType::Error, message);
+	}
+
 	void Debug::Assert(bool condition, const std::string& message)
 	{
 		if (!(condition))

@@ -1,9 +1,16 @@
 #include "UIDevicePreview.h"
 
+#include "Engine/Core/Application.h"
+#include "Engine/Core/Window.h"
+
 #include <Engine/Renderer/Framebuffer.h>
 #include "Engine/Renderer/Shader.h"
 #include "Engine/UI/UIManager.h"
+#include "Engine/UI/Elements/UIButton.h"
+#include "Engine/UI/Elements/UIDevice.h"
+#include "Engine/Data/HttpClient.h"
 #include "UILabel.h"
+#include <nlohmann/json.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -75,15 +82,44 @@ namespace HomeEnergy
 		m_IsOnLabelElement->SetZIndex(1.9f);
 		elementCount++;
 
+		m_MLReasonLabelElement = CreateRef<UILabel>(glm::vec2(0.0f, 100.0f), glm::vec2(400.0f));
+		m_MLReasonLabelElement->SetParentIndex(this->m_ElementIndex);
+		m_MLReasonLabelElement->SetElementIndex(elementCount);
+		m_MLReasonLabelElement->SetZIndex(1.9f);
+		elementCount++;
+
+		m_OnOffButtonElement = CreateRef<UIButton>(glm::vec2(0.0f, -250.0f), glm::vec2(1000, 1000));
+		m_OnOffButtonElement->InitializeButton(manager, elementCount, "Power");
+		m_OnOffButtonElement->SetZIndex(1.5f);
+		m_OnOffButtonElement->AssignFunction([&]()
+		{
+			m_Device->GetDeviceProperties().IsOn = !m_Device->GetDeviceProperties().IsOn;
+			m_Device->GetDeviceProperties().MLWarn = false;
+			m_Device->GetDeviceProperties().MLReason = "ML recommends maintaining current state";
+			
+			nlohmann::json j;
+			j["device_id"] = m_Device->GetDeviceProperties().Name;
+			j["action"] = (int)m_Device->GetDeviceProperties().IsOn;
+
+			Debug::Log(LogType::Warning, j.dump(4));
+
+			HttpClient::SendTON8N(j.dump(4));
+			UpdatePreview();
+		});
+
 		AddElement(m_BGElement);
 		AddElement(m_TitleElement);
 		AddElement(m_DividerElement);
 		AddElement(m_IsOnLabelElement);
+		AddElement(m_MLReasonLabelElement);
+		AddElement(m_OnOffButtonElement);
 
 		manager->PushUIElement(m_BGElement);
 		manager->PushUIElement(m_TitleElement);
 		manager->PushUIElement(m_DividerElement);
 		manager->PushUIElement(m_IsOnLabelElement);
+		manager->PushUIElement(m_MLReasonLabelElement);
+		manager->PushUIElement(m_OnOffButtonElement);
 	}
 
 	void UIDevicePreview::Update(float deltaTime)
@@ -121,6 +157,8 @@ namespace HomeEnergy
 		m_TitleElement->SetIsHidden(hidden);
 		m_DividerElement->SetIsHidden(hidden);
 		m_IsOnLabelElement->SetIsHidden(hidden);
+		m_MLReasonLabelElement->SetIsHidden(hidden);
+		m_OnOffButtonElement->SetIsHidden(hidden);
 	}
 
 	void UIDevicePreview::SetDisableEvents(bool disableEvents)
@@ -130,11 +168,24 @@ namespace HomeEnergy
 		m_TitleElement->SetDisableEvents(disableEvents);
 		m_DividerElement->SetDisableEvents(disableEvents);
 		m_IsOnLabelElement->SetDisableEvents(disableEvents);
+		m_MLReasonLabelElement->SetDisableEvents(disableEvents);
+		m_OnOffButtonElement->SetDisableEvents(disableEvents);
+	}
+
+	void UIDevicePreview::SetDevice(UIDevice* device)
+	{
+		m_Device = device;
+		UpdatePreview();
 	}
 
 	void UIDevicePreview::SetTitle(std::string title)
 	{
 		m_TitleElement->SetText(title);
+	}
+
+	void UIDevicePreview::SetMLWarn(bool warn)
+	{
+
 	}
 
 	void UIDevicePreview::SetIsOn(bool isOn)
@@ -143,5 +194,25 @@ namespace HomeEnergy
 			m_IsOnLabelElement->SetText("On");
 		else
 			m_IsOnLabelElement->SetText("Off");
+	}
+
+	void UIDevicePreview::SetMLReason(std::string reason)
+	{
+		m_MLReasonLabelElement->SetText(reason);
+	}
+
+	void UIDevicePreview::UpdatePreview()
+	{
+		for (auto& childElement : m_Device->GetChildren())
+		{
+			if (childElement->GetType() == ElementType::Text)
+			{
+				UILabel* label = dynamic_cast<UILabel*>(childElement.get());
+				SetTitle(label->GetText());
+			}
+		}
+
+		SetIsOn(m_Device->GetDeviceProperties().IsOn);
+		SetMLReason(m_Device->GetDeviceProperties().MLReason);
 	}
 }

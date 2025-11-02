@@ -78,14 +78,22 @@ namespace HomeEnergy
 									case DeviceType::Light:
 									{
 										if (uiDevice->GetDeviceProperties().IsOn)
-											uiImage->SetImage(m_LightOnIcon);
+											uiDevice->GetDeviceImage()->SetImage(m_LightOnIcon);
 										else
-											uiImage->SetImage(m_LightOffIcon);
-
+											uiDevice->GetDeviceImage()->SetImage(m_LightOffIcon);
 										break;
 									}
 									default:
 										break;
+								}
+
+								if (uiDevice->GetDeviceProperties().MLWarn)
+								{
+									uiDevice->GetWarnImage()->SetIsHidden(false);
+								}
+								else
+								{
+									uiDevice->GetWarnImage()->SetIsHidden(true);
 								}
 
 								if (uiDevice->GetDeviceProperties().IsOn)

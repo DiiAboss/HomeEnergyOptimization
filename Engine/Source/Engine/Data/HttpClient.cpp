@@ -12,6 +12,7 @@ namespace HomeEnergy
 	HttpClient::HttpClient()
 	{
 		m_Data = new HttpData();
+		m_SendData = new HttpData();
 
 		curl_global_init(CURL_GLOBAL_DEFAULT);
 		m_MultiHandle = curl_multi_init();
@@ -39,21 +40,27 @@ namespace HomeEnergy
 
 	void HttpClient::GetDashboard()
 	{
+		m_Data->Output.clear();
+
 		m_EasyHandle = curl_easy_init();
 
-		//curl_easy_setopt(m_EasyHandle, CURLOPT_URL, "https://diiaboss.app.n8n.cloud/webhook/energy-data");
-		curl_easy_setopt(m_EasyHandle, CURLOPT_URL, "https://httpbin.org/get");
-		curl_easy_setopt(m_EasyHandle, CURLOPT_WRITEFUNCTION, WriteCallback);
-		curl_easy_setopt(m_EasyHandle, CURLOPT_WRITEDATA, m_Data);
+		curl_easy_setopt(m_EasyHandle, CURLOPT_URL, "https://diiaboss.app.n8n.cloud/webhook/energy-data");
+
+		struct curl_slist* headers = NULL;
+		headers = curl_slist_append(headers, "Content-Type: application/json");
+		curl_easy_setopt(m_EasyHandle, CURLOPT_HTTPHEADER, headers);
 
 		std::string dashboardRequest = R"({"type":"dashboard_request"})";
-		curl_easy_setopt(m_EasyHandle, CURLOPT_POSTFIELDS, dashboardRequest.c_str());
+		curl_easy_setopt(m_EasyHandle, CURLOPT_COPYPOSTFIELDS, dashboardRequest.c_str());
+
+		curl_easy_setopt(m_EasyHandle, CURLOPT_WRITEFUNCTION, WriteCallback);
+		curl_easy_setopt(m_EasyHandle, CURLOPT_WRITEDATA, m_Data);
 
 		CURLMcode addResult = curl_multi_add_handle(m_MultiHandle, m_EasyHandle);
 		if (addResult != CURLM_OK)
 		{
-			std::cerr << "[HttpClient] Failed to add easy handle: "
-				<< curl_multi_strerror(addResult) << "\n";
+			std::string errorMessage = curl_multi_strerror(addResult);
+			Debug::Log(LogType::Error, "[HttpClient] Failed to add easy handle: " + errorMessage);
 			return;
 		}
 
@@ -75,10 +82,28 @@ namespace HomeEnergy
 			{
 				if (msg->msg == CURLMSG_DONE)
 				{
-					std::cout << "Response: " << m_Data->Output << std::endl;
+					//Debug::Log(LogType::Info, "HttpClient Response: " + m_Data->Output);
 				}
 			}
 		}).detach();
+	}
+
+	void HttpClient::SendTON8N(std::string jsonData)
+	{
+		CURL* handle = curl_easy_init();
+
+		curl_easy_setopt(handle, CURLOPT_URL, "https://diiaboss.app.n8n.cloud/webhook/send_dashboard");
+
+		struct curl_slist* headers = NULL;
+		headers = curl_slist_append(headers, "Content-Type: application/json");
+		curl_easy_setopt(handle, CURLOPT_HTTPHEADER, headers);
+
+		curl_easy_setopt(handle, CURLOPT_COPYPOSTFIELDS, jsonData.c_str());
+
+		curl_easy_perform(handle);
+		curl_slist_free_all(headers);
+
+		curl_easy_cleanup(handle);
 	}
 
 	size_t WriteCallback(char* ptr, size_t size, size_t nmemb, void* userdata)
@@ -86,26 +111,26 @@ namespace HomeEnergy
 		size_t totalSize = size * nmemb;
 		HttpData* data = static_cast<HttpData*>(userdata);
 
-		nlohmann::json jsonData = {
-			{"timestamp", "2025-10-11 20:00:00"},
-			{"temperature", Random::GetRandomFloat(-30.0f, 30.0f)},
-			{"humidity", Random::GetRandomFloat(-30.0f, 30.0f)},
-			{"devices", {
-				{"refrigerator", Random::GetRandomInt(0, 1)},
-				{"living_room_light", Random::GetRandomInt(0, 1)},
-				{"bedroom_light", Random::GetRandomInt(0, 1)},
-				{"kitchen_light", Random::GetRandomInt(0, 1)},
-				{"hvac_system", Random::GetRandomInt(0, 1)},
-				{"washing_machine", Random::GetRandomInt(0, 1)},
-				{"dishwasher", Random::GetRandomInt(0, 1)},
-				{"television", Random::GetRandomInt(0, 1)},
-				{"coffee_maker", Random::GetRandomInt(0, 1)},
-				{"microwave", Random::GetRandomInt(0, 1)},
-				{"water_heater", Random::GetRandomInt(0, 1)}
-			}}
-		};
+		//nlohmann::json jsonData = {
+		//	{"timestamp", "2025-10-11 20:00:00"},
+		//	{"temperature", Random::GetRandomFloat(-30.0f, 30.0f)},
+		//	{"humidity", Random::GetRandomFloat(-30.0f, 30.0f)},
+		//	{"devices", {
+		//		{"refrigerator", Random::GetRandomInt(0, 1)},
+		//		{"living_room_light", Random::GetRandomInt(0, 1)},
+		//		{"bedroom_light", Random::GetRandomInt(0, 1)},
+		//		{"kitchen_light", Random::GetRandomInt(0, 1)},
+		//		{"hvac_system", Random::GetRandomInt(0, 1)},
+		//		{"washing_machine", Random::GetRandomInt(0, 1)},
+		//		{"dishwasher", Random::GetRandomInt(0, 1)},
+		//		{"television", Random::GetRandomInt(0, 1)},
+		//		{"coffee_maker", Random::GetRandomInt(0, 1)},
+		//		{"microwave", Random::GetRandomInt(0, 1)},
+		//		{"water_heater", Random::GetRandomInt(0, 1)}
+		//	}}
+		//};
 
-		data->Output = jsonData.dump(4);
+		data->Output.append(ptr, totalSize);
 		data->Modified = true;
 		return totalSize;
 	}

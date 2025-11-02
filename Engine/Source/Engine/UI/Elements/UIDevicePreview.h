@@ -9,6 +9,8 @@ namespace HomeEnergy
 	class UILabel;
 	class UIImage;
 	class UIManager;
+	class UIButton;
+	class UIDevice;
 	class UIDevicePreview : public UIContainer
 	{
 	public:
@@ -24,10 +26,17 @@ namespace HomeEnergy
 		virtual void SetIsHidden(bool hidden) override;
 		virtual void SetDisableEvents(bool disableEvents) override;
 
+		void SetDevice(UIDevice* device);
 		void SetTitle(std::string title);
+		void SetMLWarn(bool warn);
 		void SetIsOn(bool isOn);
+		void SetMLReason(std::string reason);
 
 	protected:
+
+		void UpdatePreview();
+
+		UIDevice* m_Device;
 
 		// Elements
 		Ref<UIImage> m_BGElement;
@@ -36,5 +45,7 @@ namespace HomeEnergy
 
 		// Data
 		Ref<UILabel> m_IsOnLabelElement;
+		Ref<UILabel> m_MLReasonLabelElement;
+		Ref<UIButton> m_OnOffButtonElement;
 	};
 }

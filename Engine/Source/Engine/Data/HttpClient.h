@@ -21,6 +21,7 @@ namespace HomeEnergy
 		~HttpClient();
 
 		void GetDashboard();
+		static void SendTON8N(std::string jsonData);
 
 		HttpData* GetData() { return m_Data; }
 
@@ -28,7 +29,11 @@ namespace HomeEnergy
 		CURLM* m_MultiHandle;
 		CURL* m_EasyHandle;
 
+		CURLM* m_SendMultiHandle;
+		CURL* m_SendEasyHandle;
+
 		HttpData* m_Data;
+		HttpData* m_SendData;
 	};
 }
 

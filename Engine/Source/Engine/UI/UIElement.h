@@ -46,7 +46,7 @@ namespace HomeEnergy
 
 		virtual void SetPosition(glm::vec2 position) { m_WorldPosition = position; }
 		virtual void SetLocalPosition(glm::vec2 position) { m_LocalPosition = position; }
-		void SetZIndex(float zIndex) { m_ZIndex = zIndex; }
+		virtual void SetZIndex(float zIndex) { m_ZIndex = zIndex; }
 
 		virtual void SetSize(glm::vec2 size) { m_WorldSize = size; }
 		virtual void SetLocalSize(glm::vec2 size) { m_LocalSize = size; }

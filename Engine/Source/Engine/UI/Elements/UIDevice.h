@@ -23,7 +23,9 @@ namespace HomeEnergy
 		DeviceType Type = DeviceType::Light;
 
 		// Data
+		bool MLWarn = false;
 		bool IsOn = false;
+		std::string MLReason = "";
 	};
 
 	class UIImage;
@@ -43,9 +45,13 @@ namespace HomeEnergy
 
 		DeviceProperties& GetDeviceProperties() { return m_DeviceProperties; }
 
+		Ref<UIImage> GetDeviceImage() { return m_DeviceImage; }
+		Ref<UIImage> GetWarnImage() { return m_DeviceWarn; }
+
 	private:
 		Ref<UIImage> m_DeviceImage;
 		Ref<UILabel> m_DeviceTitle;
+		Ref<UIImage> m_DeviceWarn;
 
 		DeviceProperties m_DeviceProperties;
 	};

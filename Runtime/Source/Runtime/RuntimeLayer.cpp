@@ -191,6 +191,8 @@ namespace HomeEnergy
 		{
 			m_BuildingData->Devices.push_back(DeviceJSONData(reader.GetData()->Devices[i].Name));
 		}
+
+		UpdateData();
 	}
 
 	void RuntimeLayer::OnDetach()
@@ -200,13 +202,11 @@ namespace HomeEnergy
 
 	void RuntimeLayer::OnUpdate(float deltaTime)
 	{
-
 		// Check for updates
 		if (m_Client->GetData()->Modified)
 		{
+			Debug::LogInfo("Data Updating...");
 			m_Client->GetData()->Modified = false;
-			Debug::Log(LogType::Warning, m_Client->GetData()->Output);
-
 			JSONParser::Parse(m_BuildingData, m_Client->GetData()->Output);
 
 			if (m_BuildingData)
@@ -223,7 +223,24 @@ namespace HomeEnergy
 							UIDevice* device = dynamic_cast<UIDevice*>(element.get());
 							if (device->GetDeviceProperties().Name == m_BuildingData->Devices[i].Name)
 							{
-								device->GetDeviceProperties().IsOn = m_BuildingData->Devices[i].IsOn;
+								device->GetDeviceProperties().MLWarn = false;
+								device->GetDeviceProperties().MLReason = "";
+							}
+						}
+					}
+				}
+
+				for (int i = 0; i < m_BuildingData->Devices.size(); i++)
+				{
+					for (auto element : m_UIManager->GetUIElements())
+					{
+						if (element->GetType() == ElementType::Device)
+						{
+							UIDevice* device = dynamic_cast<UIDevice*>(element.get());
+							if (device->GetDeviceProperties().Name == m_BuildingData->Devices[i].Name)
+							{
+								device->GetDeviceProperties().MLWarn = m_BuildingData->Devices[i].MLWarn;
+								device->GetDeviceProperties().MLReason = m_BuildingData->Devices[i].MLReason;
 							}
 						}
 					}
@@ -513,9 +530,7 @@ namespace HomeEnergy
 	void RuntimeLayer::UpdateData()
 	{
 		// Write JSON
-
 		m_BuildingData->TimeStamp = m_TimeOfYear.GetDate();
-		m_Client->GetData()->Input = JSONParser::Write(m_BuildingData);
 		m_Client->GetDashboard();
 	}
 
@@ -579,18 +594,9 @@ namespace HomeEnergy
 				{
 					m_ElementPreviewOpened = true;
 					m_SelectSource->Play(glm::vec3(0.0f));
-					UIDevice* container = dynamic_cast<UIDevice*>(m_SelectedElement.get());
 
-					for (auto& childElement : container->GetChildren())
-					{
-						if (childElement->GetType() == ElementType::Text)
-						{
-							UILabel* label = dynamic_cast<UILabel*>(childElement.get());
-							m_ElementPreview->SetTitle(label->GetText());
-						}
-					}
-
-					m_ElementPreview->SetIsOn(container->GetDeviceProperties().IsOn);
+					UIDevice* device = dynamic_cast<UIDevice*>(m_SelectedElement.get());
+					m_ElementPreview->SetDevice(device);
 				}
 				else if (m_SelectedElement->GetType() == ElementType::Button)
 				{

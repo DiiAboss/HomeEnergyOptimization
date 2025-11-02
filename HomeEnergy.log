@@ -1,164 +1,23 @@
 [Info] Initializing OpenGL
 [Error] Program/shader state performance warning: Vertex shader in program 6 is being recompiled based on GL state.
+[Info] Data Updating...
 [Warning] {
-    "devices": {
-        "bedroom_light": 0,
-        "coffee_maker": 0,
-        "dishwasher": 0,
-        "hvac_system": 0,
-        "kitchen_light": 1,
-        "living_room_light": 1,
-        "microwave": 1,
-        "refrigerator": 0,
-        "television": 0,
-        "washing_machine": 1,
-        "water_heater": 1
-    },
-    "humidity": -7.213354110717773,
-    "temperature": 12.232200622558594,
-    "timestamp": "2025-10-11 20:00:00"
+    "action": 1,
+    "device_id": "refrigerator"
 }
+[Info] Data Updating...
 [Warning] {
-    "devices": {
-        "bedroom_light": 1,
-        "coffee_maker": 0,
-        "dishwasher": 0,
-        "hvac_system": 1,
-        "kitchen_light": 1,
-        "living_room_light": 0,
-        "microwave": 0,
-        "refrigerator": 0,
-        "television": 1,
-        "washing_machine": 0,
-        "water_heater": 0
-    },
-    "humidity": -12.580625534057617,
-    "temperature": 18.485271453857422,
-    "timestamp": "2025-10-11 20:00:00"
+    "action": 1,
+    "device_id": "living_room_light"
 }
+[Info] Data Updating...
 [Warning] {
-    "devices": {
-        "bedroom_light": 1,
-        "coffee_maker": 0,
-        "dishwasher": 1,
-        "hvac_system": 1,
-        "kitchen_light": 1,
-        "living_room_light": 0,
-        "microwave": 0,
-        "refrigerator": 1,
-        "television": 0,
-        "washing_machine": 0,
-        "water_heater": 1
-    },
-    "humidity": -27.287595748901367,
-    "temperature": 8.144882202148438,
-    "timestamp": "2025-10-11 20:00:00"
+    "action": 0,
+    "device_id": "living_room_light"
 }
+[Info] Data Updating...
 [Warning] {
-    "devices": {
-        "bedroom_light": 0,
-        "coffee_maker": 0,
-        "dishwasher": 1,
-        "hvac_system": 1,
-        "kitchen_light": 1,
-        "living_room_light": 0,
-        "microwave": 1,
-        "refrigerator": 0,
-        "television": 0,
-        "washing_machine": 1,
-        "water_heater": 1
-    },
-    "humidity": 15.75680160522461,
-    "temperature": 17.545921325683594,
-    "timestamp": "2025-10-11 20:00:00"
+    "action": 1,
+    "device_id": "hvac_system"
 }
-[Warning] {
-    "devices": {
-        "bedroom_light": 0,
-        "coffee_maker": 1,
-        "dishwasher": 1,
-        "hvac_system": 1,
-        "kitchen_light": 0,
-        "living_room_light": 0,
-        "microwave": 1,
-        "refrigerator": 0,
-        "television": 0,
-        "washing_machine": 1,
-        "water_heater": 1
-    },
-    "humidity": -28.508588790893555,
-    "temperature": 18.221813201904297,
-    "timestamp": "2025-10-11 20:00:00"
-}
-[Warning] {
-    "devices": {
-        "bedroom_light": 0,
-        "coffee_maker": 0,
-        "dishwasher": 0,
-        "hvac_system": 0,
-        "kitchen_light": 0,
-        "living_room_light": 1,
-        "microwave": 0,
-        "refrigerator": 0,
-        "television": 0,
-        "washing_machine": 0,
-        "water_heater": 0
-    },
-    "humidity": -7.653678894042969,
-    "temperature": -14.96744155883789,
-    "timestamp": "2025-10-11 20:00:00"
-}
-[Warning] {
-    "devices": {
-        "bedroom_light": 1,
-        "coffee_maker": 0,
-        "dishwasher": 0,
-        "hvac_system": 0,
-        "kitchen_light": 1,
-        "living_room_light": 1,
-        "microwave": 1,
-        "refrigerator": 0,
-        "television": 1,
-        "washing_machine": 0,
-        "water_heater": 0
-    },
-    "humidity": 1.7347450256347656,
-    "temperature": -6.157878875732422,
-    "timestamp": "2025-10-11 20:00:00"
-}
-[Warning] {
-    "devices": {
-        "bedroom_light": 1,
-        "coffee_maker": 1,
-        "dishwasher": 0,
-        "hvac_system": 0,
-        "kitchen_light": 0,
-        "living_room_light": 0,
-        "microwave": 0,
-        "refrigerator": 1,
-        "television": 1,
-        "washing_machine": 1,
-        "water_heater": 0
-    },
-    "humidity": 19.691547393798828,
-    "temperature": -7.853626251220703,
-    "timestamp": "2025-10-11 20:00:00"
-}
-[Warning] {
-    "devices": {
-        "bedroom_light": 1,
-        "coffee_maker": 1,
-        "dishwasher": 0,
-        "hvac_system": 0,
-        "kitchen_light": 0,
-        "living_room_light": 1,
-        "microwave": 1,
-        "refrigerator": 0,
-        "television": 1,
-        "washing_machine": 0,
-        "water_heater": 1
-    },
-    "humidity": -1.8754997253417969,
-    "temperature": 13.38055419921875,
-    "timestamp": "2025-10-11 20:00:00"
-}
+[Info] Data Updating...
