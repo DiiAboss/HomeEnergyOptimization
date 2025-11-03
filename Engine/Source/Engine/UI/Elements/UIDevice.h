@@ -54,6 +54,10 @@ namespace HomeEnergy
 		Ref<UIImage> m_DeviceWarn;
 
 		DeviceProperties m_DeviceProperties;
+
+		// Icons
+		Ref<Texture> m_LightOnIcon;
+		Ref<Texture> m_LightOffIcon;
 	};
 }
 

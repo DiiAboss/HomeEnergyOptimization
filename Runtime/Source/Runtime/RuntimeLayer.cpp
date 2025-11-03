@@ -424,7 +424,6 @@ namespace HomeEnergy
 
 		if (mouseX >= 0 && mouseY >= 0 && mouseX < (int)viewportSize.x && mouseY < (int)viewportSize.y)
 		{
-
 			if (m_HoveredElement)
 				m_HoveredElement->SetIsHovered(false);
 

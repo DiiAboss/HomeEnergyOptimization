@@ -63,12 +63,6 @@ namespace HomeEnergy
 		virtual bool IsHidden() { return m_IsHidden; }
 		virtual void SetIsHidden(bool hidden) { m_IsHidden = hidden; }
 
-		virtual glm::vec4 GetHoveredColor() { return m_HoveredColor; }
-		virtual void SetHoveredColor(glm::vec4 color) { m_HoveredColor = color; }
-
-		virtual glm::vec4 GetPressedColor() { return m_PressedColor; }
-		virtual void SetPressedColor(glm::vec4 color) { m_PressedColor = color; }
-
 		virtual bool GetDisableEvents() { return m_DisableEvents; }
 		virtual void SetDisableEvents(bool disableEvents) { m_DisableEvents = disableEvents; }
 
@@ -91,9 +85,6 @@ namespace HomeEnergy
 		float m_SelectAnimTimer = 0.0f;
 
 		bool m_IsHidden = false;
-
-		glm::vec4 m_HoveredColor = glm::vec4(1.0f);
-		glm::vec4 m_PressedColor = glm::vec4(1.0f);
 
 		bool m_DisableEvents = false;
 	};

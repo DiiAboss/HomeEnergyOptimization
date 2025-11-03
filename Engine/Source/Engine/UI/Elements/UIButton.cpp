@@ -72,8 +72,6 @@ namespace HomeEnergy
 		elementCount++;
 
 		m_Visual = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(m_WorldSize.x + 1600, m_WorldSize.y));
-		m_Visual->SetHoveredColor(glm::vec4(1.0f, 0.0f, 0.0f, 1.0f));
-		m_Visual->SetPressedColor(glm::vec4(0.5f, 0.0f, 0.0f, 1.0f));
 		m_Visual->SetImage("Resources/Textures/White.png");
 		m_Visual->SetElementIndex(elementCount);
 		elementCount++;

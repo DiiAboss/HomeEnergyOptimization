@@ -24,9 +24,6 @@ namespace HomeEnergy
 	{
 		m_UIShader = CreateRef<Shader>("Resources/Shaders/basic.vert", "Resources/Shaders/basic.frag");
 		m_TextShader = CreateRef<Shader>("Resources/Shaders/text.vert", "Resources/Shaders/text.frag");
-
-		m_LightOnIcon = CreateRef<Texture>("Resources/Textures/LightOnIcon.png");
-		m_LightOffIcon = CreateRef<Texture>("Resources/Textures/LightOffIcon.png");
 	}
 
 	void UIManager::PushUIElement(Ref<UIElement> element)

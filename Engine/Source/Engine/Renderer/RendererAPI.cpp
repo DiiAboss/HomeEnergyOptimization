@@ -98,7 +98,7 @@ namespace HomeEnergy
 
 				m_UIShader->SetUniformMat4x4("uTransform", trans);
 				uiImage->GetImage()->Bind(0);
-				m_UIShader->SetUniformVector4("uColor", glm::vec4(1.0f));
+				m_UIShader->SetUniformVector4("uColor", uiImage->GetColor());
 				m_UIShader->SetUniformInt("uTexture", 0);
 				uiImage->GetMesh()->Render(element->GetElementIndex());
 

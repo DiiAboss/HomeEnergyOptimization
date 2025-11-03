@@ -22,9 +22,13 @@ namespace HomeEnergy
 
 		Ref<Mesh> GetMesh() { return m_UIMesh; }
 
+		glm::vec4 GetColor() { return m_Color; }
+		void SetColor(glm::vec4 color) { m_Color = color; }
+
 	private:
 		Ref<Mesh> m_UIMesh;
 		Ref<Texture> m_Texture;
 		std::filesystem::path m_ImagePath;
+		glm::vec4 m_Color = glm::vec4(1.0f);
 	};
 }
