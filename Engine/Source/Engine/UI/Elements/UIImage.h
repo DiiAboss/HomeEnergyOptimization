@@ -12,10 +12,11 @@ namespace HomeEnergy
 		UIImage(glm::vec2 position, glm::vec2 size, std::filesystem::path path);
 		~UIImage();
 
-		virtual void Update() override;
+		virtual void Update(float deltaTime) override;
 		virtual void Render(Ref<Shader> shader) override;
 
 		void SetImage(std::filesystem::path path);
+		void SetImage(Ref<Texture> image);
 		std::filesystem::path GetImagePath() { return m_ImagePath; }
 
 	private:

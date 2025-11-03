@@ -6,6 +6,7 @@ namespace HomeEnergy
 {
 	class Shader;
 	class UIElement;
+	class Texture;
 	class UIManager
 	{
 	public:
@@ -16,8 +17,8 @@ namespace HomeEnergy
 
 		std::vector<Ref<UIElement>>& GetUIElements() { return m_Elements; }
 
-		void UpdateElements();
-		void RenderElements(Ref<UIElement> hoveredElement);
+		void UpdateElements(float deltaTime);
+		void RenderElements();
 
 		void RemoveElement(Ref<UIElement> element);
 
@@ -30,5 +31,9 @@ namespace HomeEnergy
 
 		Ref<Shader> m_UIShader;
 		Ref<Shader> m_TextShader;
+
+		// Icons
+		Ref<Texture> m_LightOnIcon;
+		Ref<Texture> m_LightOffIcon;
 	};
 }

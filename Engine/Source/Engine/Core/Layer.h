@@ -13,7 +13,7 @@ namespace HomeEnergy
 
 		virtual void OnAttach() {}
 		virtual void OnDetach() {}
-		virtual void OnUpdate() {}
+		virtual void OnUpdate(float deltaTime) {}
 		virtual void OnImGuiRender() {}
 		virtual void OnRender() {}
 		virtual void OnEvent(Event& e) {}

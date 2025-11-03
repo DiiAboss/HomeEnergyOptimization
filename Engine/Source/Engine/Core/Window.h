@@ -28,6 +28,8 @@ namespace HomeEnergy
 		uint32_t GetWidth() { return m_Props.Width; }
 		uint32_t GetHeight() { return m_Props.Height; }
 
+		void Maximize();
+
 	private:
 		GLFWwindow* m_Window = nullptr;
 		struct WindowProps

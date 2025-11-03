@@ -12,7 +12,8 @@ namespace HomeEnergy
 	{
 		m_LocalPosition = position;
 		m_WorldPosition = position;
-		m_Size = size;
+		m_LocalSize = size;
+		m_WorldSize = size;
 		m_ElementID = UUID();
 	}
 
@@ -20,12 +21,23 @@ namespace HomeEnergy
 	{
 		m_LocalPosition = position;
 		m_WorldPosition = position;
-		m_Size = size;
+		m_LocalSize = size;
+		m_WorldSize = size;
+		m_ElementID = elementID;
 	}
 
-	void UIElement::Update()
+	void UIElement::Update(float deltaTime)
 	{
+		if (m_IsPressed)
+		{
+			m_SelectAnimTimer += 1 * deltaTime;
 
+			if (m_SelectAnimTimer >= m_SelectAnimTime)
+			{
+				m_SelectAnimTimer = 0.0f;
+				m_IsPressed = false;
+			}
+		}
 	}
 
 	void UIElement::Render(Ref<Shader> shader)

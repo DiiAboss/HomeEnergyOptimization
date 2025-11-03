@@ -150,6 +150,7 @@ namespace HomeEnergy
 		}
 
 		glfwMakeContextCurrent(m_Window);
+		glfwSwapInterval(1); // enable vsync (locks to display refresh, ~60Hz)
 
 		if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 		{
@@ -212,27 +213,21 @@ namespace HomeEnergy
 				{
 					KeyPressedEvent event((KeyCode)(key), 0);
 					data.EventCallback(event);
-#ifdef ENERGY_DEBUG
 					io.AddKeyEvent(ImGui_ImplGlfw_KeyToImGuiKey(key), true);
-#endif
 					break;
 				}
 				case GLFW_RELEASE:
 				{
 					KeyReleasedEvent event((KeyCode)key);
 					data.EventCallback(event);
-#ifdef ENERGY_DEBUG
 					io.AddKeyEvent(ImGui_ImplGlfw_KeyToImGuiKey(key), false);
-#endif
 					break;
 				}
 				case GLFW_REPEAT:
 				{
 					KeyPressedEvent event((KeyCode)key, 1);
 					data.EventCallback(event);
-#ifdef ENERGY_DEBUG
 					io.AddKeyEvent(ImGui_ImplGlfw_KeyToImGuiKey(key), true);
-#endif
 					break;
 				}
 			}
@@ -258,18 +253,14 @@ namespace HomeEnergy
 				{
 					MouseButtonPressedEvent event((MouseCode)button);
 					data.EventCallback(event);
-#ifdef ENERGY_DEBUG
 					io.AddMouseButtonEvent(button, true);
-#endif
 					break;
 				}
 				case GLFW_RELEASE:
 				{
 					MouseButtonReleasedEvent event((MouseCode)button);
 					data.EventCallback(event);
-#ifdef ENERGY_DEBUG
 					io.AddMouseButtonEvent(button, false);
-#endif
 					break;
 				}
 			}
@@ -282,10 +273,8 @@ namespace HomeEnergy
 			MouseScrolledEvent event((float)xOffset, (float)yOffset);
 			data.EventCallback(event);
 
-#ifdef ENERGY_DEBUG
 			ImGuiIO& io = ImGui::GetIO();
 			io.AddMouseWheelEvent((float)xOffset, (float)yOffset);
-#endif
 		});
 
 		glfwSetCursorPosCallback(m_Window, [](GLFWwindow* window, double xPos, double yPos)
@@ -304,6 +293,7 @@ namespace HomeEnergy
 			}
 
 		});
+
 	}
 
 	void Window::Update()
@@ -347,5 +337,10 @@ namespace HomeEnergy
 			glfwMakeContextCurrent(backup_current_context);
 		}
 
+	}
+
+	void Window::Maximize()
+	{
+		glfwMaximizeWindow(m_Window);
 	}
 }

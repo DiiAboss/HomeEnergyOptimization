@@ -13,7 +13,7 @@ namespace HomeEnergy
 		UILabel(glm::vec2 position, glm::vec2 size, std::string text);
 		~UILabel();
 
-		virtual void Update() override;
+		virtual void Update(float deltaTime) override;
 		virtual void Render(Ref<Shader> shader) override;
 
 		std::string GetText() { return m_Text; }

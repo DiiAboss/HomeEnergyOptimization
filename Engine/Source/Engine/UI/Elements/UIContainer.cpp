@@ -7,7 +7,8 @@ namespace HomeEnergy
 		m_Type = ElementType::Container;
 		m_LocalPosition = position;
 		m_WorldPosition = position;
-		m_Size = size;
+		m_LocalSize = size;
+		m_WorldSize = size;
 		m_ElementID = UUID();
 	}
 
@@ -16,7 +17,8 @@ namespace HomeEnergy
 		m_Type = ElementType::Container;
 		m_LocalPosition = position;
 		m_WorldPosition = position;
-		m_Size = size;
+		m_LocalSize = size;
+		m_WorldSize = size;
 		m_ElementID = elementID;
 	}
 
@@ -30,8 +32,10 @@ namespace HomeEnergy
 		m_Children.clear();
 	}
 
-	void UIContainer::Update()
+	void UIContainer::Update(float deltaTime)
 	{
+		UIElement::Update(deltaTime);
+
 		// Position elements
 		for (auto element : m_Children)
 		{
@@ -40,6 +44,15 @@ namespace HomeEnergy
 			elementPos.y = elementPos.y + m_WorldPosition.y;
 			element->SetPosition(elementPos);
 		}
+
+		//// Scale elements
+		//for (auto element : m_Children)
+		//{
+		//	glm::vec2 elementScale = element->GetLocalSize();
+		//	elementScale.x = m_WorldSize.x;
+		//	elementScale.y = m_WorldSize.y;
+		//	element->SetSize(elementScale);
+		//}
 	}
 
 	void UIContainer::Render(Ref<Shader> shader)
@@ -73,5 +86,41 @@ namespace HomeEnergy
 		}
 
 		m_Children.clear();
+	}
+
+	void UIContainer::SetIsHovered(bool hovered)
+	{
+		m_IsHovered = hovered;
+		for (auto element : m_Children)
+		{
+			element->SetIsHovered(hovered);
+		}
+	}
+
+	void UIContainer::SetIsPressed(bool pressed)
+	{
+		m_IsHovered = pressed;
+		for (auto element : m_Children)
+		{
+			element->SetIsPressed(pressed);
+		}
+	}
+
+	void UIContainer::SetIsHidden(bool hidden)
+	{
+		m_IsHidden = hidden;
+		for (auto element : m_Children)
+		{
+			element->SetIsHidden(hidden);
+		}
+	}
+
+	void UIContainer::SetDisableEvents(bool disableEvents)
+	{
+		m_DisableEvents = disableEvents;
+		for (auto element : m_Children)
+		{
+			element->SetDisableEvents(disableEvents);
+		}
 	}
 }

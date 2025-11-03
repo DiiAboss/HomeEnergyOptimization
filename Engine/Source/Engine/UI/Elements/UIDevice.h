@@ -7,14 +7,25 @@ namespace HomeEnergy
 	enum class DeviceType
 	{
 		Light = 0,
-		Camera,
-		Door,
+		Fridge,
+		HVAC,
+		Washing,
+		Dishwasher,
+		Television,
+		Coffee,
+		Microwave,
+		Heater
 	};
 
 	struct DeviceProperties
 	{
-		std::string Name;
-		DeviceType Type;
+		std::string Name = "";
+		DeviceType Type = DeviceType::Light;
+
+		// Data
+		bool MLWarn = false;
+		bool IsOn = false;
+		std::string MLReason = "";
 	};
 
 	class UIImage;
@@ -27,14 +38,20 @@ namespace HomeEnergy
 		UIDevice(glm::vec2 position, glm::vec2 size, UUID elementID);
 		~UIDevice();
 
-		virtual void Update() override;
+		virtual void Update(float deltaTime) override;
 		virtual void Render(Ref<Shader> shader) override;
 
 		void InitialzeDevice(DeviceProperties properties, Ref<UIManager> manager, int& elementCount);
 
+		DeviceProperties& GetDeviceProperties() { return m_DeviceProperties; }
+
+		Ref<UIImage> GetDeviceImage() { return m_DeviceImage; }
+		Ref<UIImage> GetWarnImage() { return m_DeviceWarn; }
+
 	private:
 		Ref<UIImage> m_DeviceImage;
 		Ref<UILabel> m_DeviceTitle;
+		Ref<UIImage> m_DeviceWarn;
 
 		DeviceProperties m_DeviceProperties;
 	};

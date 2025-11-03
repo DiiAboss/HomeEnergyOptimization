@@ -110,14 +110,14 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;ENERGY_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;Engine\Libraries\pytorch\include;Engine\Libraries\pytorch\include\torch\csrc\api\include;Engine\Libraries\fmod\include;Engine\Libraries\json\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\freetype\libs;Engine\Libraries\yaml\libs;Engine\Libraries\libcurl\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;freetype.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\freetype\libs;Engine\Libraries\yaml\libs\Debug;Engine\Libraries\libcurl\libs;Engine\Libraries\pytorch\libs\Debug;Engine\Libraries\fmod\libs\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;freetype.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;c10.lib;c10_cuda.lib;torch.lib;torch_cpu.lib;torch_cuda.lib;fmod_vc.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -128,14 +128,14 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;ENERGY_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;Engine\Libraries\pytorch\include;Engine\Libraries\pytorch\include\torch\csrc\api\include;Engine\Libraries\fmod\include;Engine\Libraries\json\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\freetype\libs;Engine\Libraries\yaml\libs;Engine\Libraries\libcurl\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;freetype.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;opengl32.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\freetype\libs;Engine\Libraries\yaml\libs\Release;Engine\Libraries\libcurl\libs;Engine\Libraries\pytorch\libs\Release;Engine\Libraries\fmod\libs\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;freetype.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;c10.lib;c10_cuda.lib;torch.lib;torch_cpu.lib;torch_cuda.lib;fmod_vc.lib;opengl32.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -152,7 +152,7 @@
     <ClCompile Include="Engine\Libraries\imgui\imgui_widgets.cpp" />
     <ClCompile Include="Engine\Libraries\stb_image\stb_image.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Application.cpp" />
-    <ClCompile Include="Engine\Source\Engine\Core\DataReader.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Data\DataReader.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Debug.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Layer.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\UUID.cpp" />
@@ -163,6 +163,7 @@
     <ClCompile Include="Engine\Source\Engine\Renderer\Framebuffer.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Input.cpp" />
     <ClCompile Include="Engine\Source\Engine\Math\Random.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Data\HttpClient.cpp" />
     <ClCompile Include="Runtime\Source\Runtime\RuntimeLayer.cpp" />
     <ClCompile Include="Engine\Source\Engine\Renderer\Shader.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\UIManager.cpp" />
@@ -175,13 +176,17 @@
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIContainer.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIDevicePreview.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIDevice.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIButton.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Audio\Sound.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Audio\SoundDevice.cpp" />
+    <ClCompile Include="Engine\Source\Engine\Audio\SoundSource.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Editor\Source\Editor\EditorLayer.h" />
     <ClInclude Include="Engine\Source\Libraries\stb_image\stb_image.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Application.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Core.h" />
-    <ClInclude Include="Engine\Source\Engine\Core\DataReader.h" />
+    <ClInclude Include="Engine\Source\Engine\Data\DataReader.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Debug.h" />
     <ClInclude Include="Engine\Source\Engine\Core\KeyCodes.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Layer.h" />
@@ -198,6 +203,8 @@
     <ClInclude Include="Engine\Source\Engine\Renderer\Framebuffer.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Input.h" />
     <ClInclude Include="Engine\Source\Engine\Math\Random.h" />
+    <ClInclude Include="Engine\Source\Engine\Data\JSONParser.h" />
+    <ClInclude Include="Engine\Source\Engine\Data\HttpClient.h" />
     <ClInclude Include="Runtime\Source\Runtime\RuntimeLayer.h" />
     <ClInclude Include="Engine\Source\Engine\Renderer\Shader.h" />
     <ClInclude Include="Engine\Source\Engine\UI\UIManager.h" />
@@ -211,6 +218,10 @@
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIContainer.h" />
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIDevicePreview.h" />
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIDevice.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIButton.h" />
+    <ClInclude Include="Engine\Source\Engine\Audio\Sound.h" />
+    <ClInclude Include="Engine\Source\Engine\Audio\SoundDevice.h" />
+    <ClInclude Include="Engine\Source\Engine\Audio\SoundSource.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

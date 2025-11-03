@@ -1,5 +1,8 @@
-#include "RuntimeLayer.h"
+﻿#include "RuntimeLayer.h"
+#include "Engine/Audio/SoundSource.h"
+#include "Engine/Audio/Sound.h"
 #include "Engine/UI/UIElement.h"
+#include "Engine/UI/Elements/UIButton.h"
 #include "Engine/UI/Elements/UIImage.h"
 #include "Engine/UI/Elements/UILabel.h"
 #include "Engine/UI/Elements/UIContainer.h"
@@ -16,6 +19,9 @@
 #include <stdio.h>
 #include <curl/curl.h>
 
+#include <torch/torch.h>
+#include <torch/script.h>
+
 #include <string>
 #include <iostream>
 #include <thread>
@@ -23,53 +29,72 @@
 
 #include "Engine/Math/Random.h"
 
+#include <time.h> // Import the ctime library
+#include "Engine/Data/DataReader.h"
+#include "Engine/Data/JSONParser.h"
+#include "Engine/Data/HttpClient.h"
+
 namespace HomeEnergy
 {
-	struct MemoryStruct
-	{
-		char* memory;
-		size_t size;
-	};
-
-	class JsonDataStruct
-	{
-	public:
-		JsonDataStruct() = default;
-		std::string JSONData;
-		std::string Response;
-	};
-
-	static size_t WriteCallback(void* contents, size_t size, size_t nmemb, void* userp);
-
-	void sendToN8N(JsonDataStruct* jsonData)
-	{
-		CURL* curl = curl_easy_init();
-
-		if (curl)
-		{
-			curl_easy_setopt(curl, CURLOPT_URL, "https://diiaboss.app.n8n.cloud/webhook-test/energy-data");
-
-			struct curl_slist* headers = NULL;
-			headers = curl_slist_append(headers, "Content-Type: application/json");
-			curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-
-			curl_easy_setopt(curl, CURLOPT_POSTFIELDS, jsonData->JSONData.c_str());
-			curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
-			curl_easy_setopt(curl, CURLOPT_WRITEDATA, &jsonData->Response);
-
-			curl_easy_perform(curl);
-			curl_slist_free_all(headers);
-			curl_easy_cleanup(curl);
-		}
-	}
-
 	RuntimeLayer::RuntimeLayer(std::string name) : Layer(name)
 	{
+		m_SelectSource = CreateRef<SoundSource>();
+		m_HoverSource = CreateRef<SoundSource>();
+
+		m_SelectSound = CreateRef<Sound>("Resources/Audio/forward.wav");
+		m_HoverSound = CreateRef<Sound>("Resources/Audio/cursor.wav");
+
+		m_SelectSource->SetSound(m_SelectSound->GetSound());
+		m_SelectSource->SetVolume(0.5f);
+
+		m_HoverSource->SetSound(m_HoverSound->GetSound());
+		m_HoverSource->SetVolume(0.5f);
+
 		m_UIManager = CreateRef<UIManager>();
+
+		m_Client = CreateRef<HttpClient>();
 		//LoadUI();
 
-		// Libcurl Test
+		// Pytorch Test
 
+		/*
+		torch::Tensor tensor = torch::eye(3);
+		std::cout << tensor << std::endl;
+
+		try
+		{
+			// Load the TorchScript model
+			torch::jit::script::Module module = torch::jit::load("Resources/Models/test_model.pt");
+			std::cout << "Model loaded successfully!\n";
+
+			// Check if CUDA is available
+			torch::Device device(torch::kCUDA);
+			if (!torch::cuda::is_available())
+			{
+				std::cout << "CUDA not available, falling back to CPU.\n";
+				device = torch::Device(torch::kCPU);
+			}
+
+			module.to(device);
+
+			// Prepare input (batch of 1, 10 features)
+			std::vector<torch::jit::IValue> inputs;
+			inputs.push_back(torch::randn({ 1, 10 }));
+
+			// Forward pass
+			at::IValue output = module.forward(inputs);
+
+			// Convert IValue -> Tensor
+			torch::Tensor tensor_output = output.toTensor();
+
+			std::cout << "Input: " << inputs[0] << "\n";
+			std::cout << "Output: " << output << "\n";
+		}
+		catch (const c10::Error& e)
+		{
+			std::cerr << "Error loading or running the model:\n" << e.what() << "\n";
+		}
+		*/
 	}
 
 	void RuntimeLayer::OnAttach()
@@ -79,15 +104,95 @@ namespace HomeEnergy
 		m_Grid->SetMaxStep(168);
 		m_Grid->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
-
-		Ref<UILabel> title = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.1f), glm::vec2(1000.0f));
-		title->SetText("Smart Home Energy Optimizer");
-		title->SetElementIndex(m_ElementCount);
-		m_ElementCount++;
-		m_UIManager->PushUIElement(title);
+		m_Grid->SetDisableEvents(true);
 		m_UIManager->PushUIElement(m_Grid);
 
-		InitializeElementPreview();
+		m_ProgramTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.1f), glm::vec2(1000.0f));
+		m_ProgramTitle->SetText("Smart Home Energy Optimizer");
+		m_ProgramTitle->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_ProgramTitle->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_ProgramTitle);
+
+		m_ElementPreview = CreateRef<UIDevicePreview>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(5000, 7500));
+		m_ElementPreview->InitializePreview(m_UIManager, m_ElementCount);
+		m_ElementPreview->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_ElementPreview);
+
+		//m_AddDeviceButton = CreateRef<UIButton>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 10.0f), glm::vec2(1000, 1000));
+		//m_AddDeviceButton->InitializeButton(m_UIManager, m_ElementCount, "Add Device");
+		//m_AddDeviceButton->AssignFunction([&]()
+		//{
+		//	AddRandomDevice();
+		//	m_SelectSource->Play(glm::vec3(0.0f));
+		//});
+		//m_UIManager->PushUIElement(m_AddDeviceButton);
+
+		// Building Information
+		m_BuildingTitle = CreateRef<UILabel>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 5.0f, (Application::Get().GetWindow()->GetHeight() / 2.0f) + 250.0f), glm::vec2(1000, 1000));
+		m_BuildingTitle->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_BuildingTitle->SetDisableEvents(true);
+		m_BuildingTitle->SetText("Fraiser Information");
+		m_UIManager->PushUIElement(m_BuildingTitle);
+
+		m_Timestamp = CreateRef<UILabel>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 5.0f, (Application::Get().GetWindow()->GetHeight() / 2.0f) + 150.0f), glm::vec2(1000, 1000));
+		m_Timestamp->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_Timestamp->SetDisableEvents(true);
+		m_Timestamp->SetText("Date (TEMP)");
+		m_UIManager->PushUIElement(m_Timestamp);
+
+		m_TemperatureLabel = CreateRef<UILabel>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 5.0f, (Application::Get().GetWindow()->GetHeight() / 2.0f) + 50.0f), glm::vec2(1000, 1000));
+		m_TemperatureLabel->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_TemperatureLabel->SetDisableEvents(true);
+		m_TemperatureLabel->SetText("Temperature:");
+		m_UIManager->PushUIElement(m_TemperatureLabel);
+
+		m_HumidityLabel = CreateRef<UILabel>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 5.0f, (Application::Get().GetWindow()->GetHeight() / 2.0f) - 50.0f), glm::vec2(1000, 1000));
+		m_HumidityLabel->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_HumidityLabel->SetDisableEvents(true);
+		m_HumidityLabel->SetText("Humidity:");
+		m_UIManager->PushUIElement(m_HumidityLabel);
+
+		// Load Dataset (TEST)
+		DataReader reader("Resources/Data/iot_home_data.csv");
+
+		for (size_t i = 0; i < reader.GetData()->Devices.size(); i++)
+		{
+			DeviceProperties properties;
+			properties.Name = reader.GetData()->Devices[i].Name;
+			properties.IsOn = reader.GetData()->Devices[i].IsOn;
+
+			{
+				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
+				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
+				m_UIManager->PushUIElement(container);
+
+				for (auto element2 : m_UIManager->GetUIElements())
+				{
+					if (element2->GetType() == ElementType::Grid)
+					{
+						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
+						grid->AddElement(container);
+					}
+				}
+			}
+		}
+
+		// Parse Test
+		m_BuildingData = new BuildingJSONData();
+		m_Temperature = m_BuildingData->Temperature;
+		m_Humidity = m_BuildingData->Humidity;
+
+		for (size_t i = 0; i < reader.GetData()->Devices.size(); i++)
+		{
+			m_BuildingData->Devices.push_back(DeviceJSONData(reader.GetData()->Devices[i].Name));
+		}
+
+		UpdateData();
 	}
 
 	void RuntimeLayer::OnDetach()
@@ -95,10 +200,80 @@ namespace HomeEnergy
 
 	}
 
-	void RuntimeLayer::OnUpdate()
+	void RuntimeLayer::OnUpdate(float deltaTime)
 	{
-		m_UIManager->UpdateElements();
-		m_ElementPreview->Update();
+		// Check for updates
+		if (m_Client->GetData()->Modified)
+		{
+			Debug::LogInfo("Data Updating...");
+			m_Client->GetData()->Modified = false;
+			JSONParser::Parse(m_BuildingData, m_Client->GetData()->Output);
+
+			if (m_BuildingData)
+			{
+				m_Temperature = m_BuildingData->Temperature;
+				m_Humidity = m_BuildingData->Humidity;
+
+				for (int i = 0; i < m_BuildingData->Devices.size(); i++)
+				{
+					for (auto element : m_UIManager->GetUIElements())
+					{
+						if (element->GetType() == ElementType::Device)
+						{
+							UIDevice* device = dynamic_cast<UIDevice*>(element.get());
+							if (device->GetDeviceProperties().Name == m_BuildingData->Devices[i].Name)
+							{
+								device->GetDeviceProperties().MLWarn = false;
+								device->GetDeviceProperties().MLReason = "";
+							}
+						}
+					}
+				}
+
+				for (int i = 0; i < m_BuildingData->Devices.size(); i++)
+				{
+					for (auto element : m_UIManager->GetUIElements())
+					{
+						if (element->GetType() == ElementType::Device)
+						{
+							UIDevice* device = dynamic_cast<UIDevice*>(element.get());
+							if (device->GetDeviceProperties().Name == m_BuildingData->Devices[i].Name)
+							{
+								device->GetDeviceProperties().MLWarn = m_BuildingData->Devices[i].MLWarn;
+								device->GetDeviceProperties().MLReason = m_BuildingData->Devices[i].MLReason;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		// Setup Data
+		// Get current time as time_t object
+		std::time_t currentTime = std::time(nullptr);
+
+		// Convert time_t to tm structure for local time
+		std::tm localTime;
+		localtime_s(&localTime, &currentTime);
+
+		m_TimeOfYear.Year = localTime.tm_year + 1900;
+		m_TimeOfYear.Month = localTime.tm_mon + 1;
+		m_TimeOfYear.Day = localTime.tm_mday;
+		m_TimeOfYear.Hour = localTime.tm_hour;
+		m_TimeOfYear.Minute = localTime.tm_min;
+		m_TimeOfYear.Second = localTime.tm_sec;
+
+		m_Timestamp->SetText(m_TimeOfYear.GetDate());
+
+		std::ostringstream tempStream;
+		tempStream << std::fixed << std::setprecision(2) << m_Temperature << "C"; // TODO(Figure out Deg symbol)
+		m_TemperatureLabel->SetText(tempStream.str());
+
+		std::ostringstream humStream;
+		humStream << std::fixed << std::setprecision(2) << m_Humidity << "%";
+		m_HumidityLabel->SetText(humStream.str());
+
+		m_UIManager->UpdateElements(deltaTime);
 	}
 
 	void RuntimeLayer::OnImGuiRender()
@@ -169,55 +344,7 @@ namespace HomeEnergy
 			ImGui::End();
 		}
 
-		{
-			ImGui::Begin("Device Manager");
-
-			if (ImGui::Button("Add Device"))
-			{
-				AddRandomDevice();
-			}
-
-			ImGui::Separator();
-
-			if (ImGui::CollapsingHeader("Devices"))
-			{
-				for (size_t i = 0; i < m_UIManager->GetUIElements().size(); ++i)
-				{
-					ImGui::PushID(i + 93428757249308);
-					auto& element = m_UIManager->GetUIElements()[i];
-
-					if (element)
-					{
-						if (element->GetType() == ElementType::Container)
-						{
-							UIContainer* container = dynamic_cast<UIContainer*>(element.get());
-
-							for (auto& childElement : container->GetChildren())
-							{
-								if (childElement->GetType() == ElementType::Text)
-								{
-									UILabel* label = dynamic_cast<UILabel*>(childElement.get());
-									ImGui::Text(label->GetText().c_str());
-								}
-							}
-
-							ImGui::SameLine();
-							if (ImGui::Button(("Remove Device")))
-							{
-								m_UIManager->RemoveElement(element);
-								--i;
-							}
-						}
-					}
-
-					ImGui::PopID();
-				}
-			}
-
-			ImGui::End();
-		}
-
-		ImGui::Begin("Edit Grid Container");
+		/*ImGui::Begin("Edit Grid Container");
 
 		int idCount = 0;
 		for (auto element : m_UIManager->GetUIElements())
@@ -258,31 +385,13 @@ namespace HomeEnergy
 			}
 		}
 
-		ImGui::End();
+		ImGui::End();*/
 
 		ImGui::Begin("N8N Controller");
 
 		if (ImGui::Button("Test N8N"))
 		{
-			std::string jsonData = R"({
-        "timestamp": "2025-10-11T20:00:00",
-        "hour": 20,
-        "occupancy": 8,
-        "total_power_w": 6750,
-        "building_id": "fraser",
-        "devices": [
-            {"id": "light_101", "type": "light", "status": "on", "power_w": 60}
-		 ]
-		})";
-
-			JsonDataStruct* data = new JsonDataStruct();
-			data->JSONData = jsonData;
-			std::thread my_thread(sendToN8N, data);
-
-			my_thread.join();
-
-			m_ResponseCount++;
-			std::cout << "#" + std::to_string(m_ResponseCount) + " response from n8n : \n" << data->Response << std::endl;
+			UpdateData();
 		}
 
 		ImGui::End();
@@ -299,9 +408,9 @@ namespace HomeEnergy
 
 		Application::Get().GetFramebuffer()->Bind();
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		Application::Get().GetFramebuffer()->ClearAttachment(1, -1);
-		m_UIManager->RenderElements(m_HoveredElement);
+		m_UIManager->RenderElements();
 
 		// Mouse Picking
 		auto [mx, my] = ImGui::GetMousePos();
@@ -314,6 +423,10 @@ namespace HomeEnergy
 
 		if (mouseX >= 0 && mouseY >= 0 && mouseX < (int)viewportSize.x && mouseY < (int)viewportSize.y)
 		{
+
+			if (m_HoveredElement)
+				m_HoveredElement->SetIsHovered(false);
+
 			int pixelData = -1;
 			pixelData = Application::Get().GetFramebuffer()->ReadPixel(1, mouseX, mouseY);
 
@@ -326,23 +439,35 @@ namespace HomeEnergy
 					if (element->GetParentIndex() != -1)
 					{
 						m_HoveredElement = m_UIManager->GetElementByIndex(element->GetParentIndex());
+						m_HoveredElement->SetIsHovered(true);
+
+						if (!m_HoverSoundPlayed && !m_HoveredElement->GetDisableEvents())
+						{
+							m_HoverSoundPlayed = true;
+							m_HoverSource->Play(glm::vec3(0.0f));
+						}
 					}
 					else
 					{
 						m_HoveredElement = element;
+						m_HoveredElement->SetIsHovered(true);
+
+						if (!m_HoverSoundPlayed && !m_HoveredElement->GetDisableEvents())
+						{
+							m_HoverSoundPlayed = true;
+							m_HoverSource->Play(glm::vec3(0.0f));
+						}
 					}
 				}
 			}
 			else
 			{
+				m_HoverSoundPlayed = false;
 				m_HoveredElement = nullptr;
 			}
 		}
 
-		if (m_ElementPreviewOpened)
-		{
-			m_ElementPreview->Render(m_UIManager->GetUIShader());
-		}
+		m_ElementPreview->SetIsHidden(!m_ElementPreviewOpened);
 
 		Application::Get().GetFramebuffer()->Unbind();
 	}
@@ -355,44 +480,38 @@ namespace HomeEnergy
 		dispatcher.Dispatch<MouseButtonPressedEvent>(HENG_BIND_EVENT_FN(RuntimeLayer::OnMouseButtonPressed));
 	}
 
-
-	void RuntimeLayer::InitializeElementPreview()
-	{
-		m_ElementPreview = CreateRef<UIDevicePreview>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(5000,7500));
-	}
-
 	void RuntimeLayer::AddRandomDevice()
 	{
 		DeviceType deviceType = (DeviceType)Random::GetRandomInt(0, 2);
 
 		DeviceProperties properties;
 
-		switch (deviceType)
-		{
-			case DeviceType::Light:
-			{
-				m_LightCount++;
-				properties.Name = "Light" + std::to_string(m_LightCount);
-				properties.Type = DeviceType::Light;
-				break;
-			}
-			case DeviceType::Camera:
-			{
-				m_CameraCount++;
-				properties.Name = "Cam" + std::to_string(m_CameraCount);
-				properties.Type = DeviceType::Camera;
-				break;
-			}
-			case DeviceType::Door:
-			{
-				m_DoorCount++;
-				properties.Name = "Door" + std::to_string(m_DoorCount);
-				properties.Type = DeviceType::Door;
-				break;
-			}
-			default:
-				break;
-		}
+		//switch (deviceType)
+		//{
+		//	case DeviceType::Light:
+		//	{
+		//		m_LightCount++;
+		//		properties.Name = "Light" + std::to_string(m_LightCount);
+		//		properties.Type = DeviceType::Light;
+		//		break;
+		//	}
+		//	case DeviceType::Camera:
+		//	{
+		//		m_CameraCount++;
+		//		properties.Name = "Cam" + std::to_string(m_CameraCount);
+		//		properties.Type = DeviceType::Camera;
+		//		break;
+		//	}
+		//	case DeviceType::Door:
+		//	{
+		//		m_DoorCount++;
+		//		properties.Name = "Door" + std::to_string(m_DoorCount);
+		//		properties.Type = DeviceType::Door;
+		//		break;
+		//	}
+		//	default:
+		//		break;
+		//}
 
 		Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
 		container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
@@ -408,8 +527,49 @@ namespace HomeEnergy
 		}
 	}
 
+	void RuntimeLayer::UpdateData()
+	{
+		// Write JSON
+		m_BuildingData->TimeStamp = m_TimeOfYear.GetDate();
+		m_Client->GetDashboard();
+	}
+
 	bool RuntimeLayer::OnWindowResize(WindowResizeEvent& e)
 	{
+		m_Grid->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f));
+		m_ProgramTitle->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.1f));
+		m_ElementPreview->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f));
+		//m_AddDeviceButton->SetPosition(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 10.0f));
+
+		GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+		const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+
+		int winWidth, winHeight;
+		glfwGetWindowSize(Application::Get().GetWindow()->GetWindow(), &winWidth, &winHeight);
+
+		// Normalize based on the monitor size
+		float widthRatio = (float)winWidth / (float)mode->width;
+		float heightRatio = (float)winHeight / (float)mode->height;
+
+		// If you want a single 0–1 "scale" value:
+		float windowScale = (widthRatio + heightRatio) * 0.5f;
+
+		m_ProgramTitle->SetSize(glm::vec2(1000.0f) * windowScale);
+		m_ElementPreview->SetSize(glm::vec2(5000, 7500) * windowScale);
+		//m_AddDeviceButton->SetSize(glm::vec2(1000.0f) * windowScale);
+
+		// TODO(Jeff): Figure out scaling
+		//for (auto element : m_UIManager->GetUIElements())
+		//{
+		//	if(element->GetParentIndex() > -1)
+		//		element->SetLocalPosition(element->GetLocalPosition() * windowScale);
+		//}
+
+		for (auto element : m_UIManager->GetUIElements())
+		{
+			element->SetSize(element->GetLocalSize() * windowScale);
+		}
+
 		return true;
 	}
 
@@ -428,22 +588,23 @@ namespace HomeEnergy
 		{
 			if (m_HoveredElement)
 			{
-				m_ElementPreviewOpened = true;
 				m_SelectedElement = m_HoveredElement;
 
 				if (m_SelectedElement->GetType() == ElementType::Device)
 				{
-					UIContainer* container = dynamic_cast<UIContainer*>(m_SelectedElement.get());
+					m_ElementPreviewOpened = true;
+					m_SelectSource->Play(glm::vec3(0.0f));
 
-					for (auto& childElement : container->GetChildren())
-					{
-						if (childElement->GetType() == ElementType::Text)
-						{
-							UILabel* label = dynamic_cast<UILabel*>(childElement.get());
-							m_ElementPreview->SetTitle(label->GetText());
-						}
-					}
+					UIDevice* device = dynamic_cast<UIDevice*>(m_SelectedElement.get());
+					m_ElementPreview->SetDevice(device);
 				}
+				else if (m_SelectedElement->GetType() == ElementType::Button)
+				{
+					UIButton* button = dynamic_cast<UIButton*>(m_SelectedElement.get());
+					button->OnPressed();
+				}
+
+				m_SelectedElement->SetIsPressed(true);
 			}
 			else
 			{
@@ -627,9 +788,4 @@ namespace HomeEnergy
 		fout << out.c_str();
 	}
 
-	size_t WriteCallback(void* contents, size_t size, size_t nmemb, void* userp)
-	{
-		((std::string*)userp)->append((char*)contents, size * nmemb);
-		return size * nmemb;
-	}
 }

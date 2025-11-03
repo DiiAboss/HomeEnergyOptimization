@@ -10,7 +10,8 @@ namespace HomeEnergy
 		m_Type = ElementType::Device;
 		m_LocalPosition = position;
 		m_WorldPosition = position;
-		m_Size = size;
+		m_LocalSize = size;
+		m_WorldSize = size;
 		m_ElementID = UUID();
 	}
 
@@ -19,7 +20,8 @@ namespace HomeEnergy
 		m_Type = ElementType::Device;
 		m_LocalPosition = position;
 		m_WorldPosition = position;
-		m_Size = size;
+		m_LocalSize = size;
+		m_WorldSize = size;
 		m_ElementID = elementID;
 	}
 
@@ -33,16 +35,9 @@ namespace HomeEnergy
 		m_Children.clear();
 	}
 
-	void UIDevice::Update()
+	void UIDevice::Update(float deltaTime)
 	{
-		// Position elements
-		for (auto element : m_Children)
-		{
-			glm::vec2 elementPos = element->GetLocalPosition();
-			elementPos.x = elementPos.x + m_WorldPosition.x;
-			elementPos.y = elementPos.y + m_WorldPosition.y;
-			element->SetPosition(elementPos);
-		}
+		UIContainer::Update(deltaTime);
 	}
 
 	void UIDevice::Render(Ref<Shader> shader)
@@ -55,12 +50,24 @@ namespace HomeEnergy
 
 		SetElementIndex(elementCount);
 		elementCount++;
+
 		m_DeviceImage = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(950.0f));
 		m_DeviceImage->SetElementIndex(elementCount);
+		m_DeviceImage->SetHoveredColor(glm::vec4(1.0f, 0.0f, 0.0f, 1.0f));
+		m_DeviceImage->SetPressedColor(glm::vec4(0.5f, 0.0f, 0.0f, 1.0f));
 		elementCount++;
+
 		m_DeviceTitle = CreateRef<UILabel>(glm::vec2(0.0f, -75.0f), glm::vec2(950.0f));
 		m_DeviceTitle->SetText(m_DeviceProperties.Name);
 		m_DeviceTitle->SetElementIndex(elementCount);
+		elementCount++;
+
+		m_DeviceWarn = CreateRef<UIImage>(glm::vec2(-32.0f, 32.0f), glm::vec2(100.0f, 250.0f));
+		m_DeviceWarn->SetElementIndex(elementCount);
+		m_DeviceWarn->SetHoveredColor(glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
+		m_DeviceWarn->SetPressedColor(glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
+		m_DeviceWarn->SetZIndex(1.0f);
+		m_DeviceWarn->SetImage("Resources/Textures/alert.png");
 		elementCount++;
 
 		switch (m_DeviceProperties.Type)
@@ -70,24 +77,19 @@ namespace HomeEnergy
 				m_DeviceImage->SetImage("Resources/Textures/LightOnIcon.png");
 				break;
 			}
-			case HomeEnergy::DeviceType::Camera:
-			{
-				m_DeviceImage->SetImage("Resources/Textures/CameraIcon.png");
-				break;
-			}
-			case HomeEnergy::DeviceType::Door:
-			{
-				m_DeviceImage->SetImage("Resources/Textures/DoorIcon.png");
-				break;
-			}
 			default:
+			{
+				m_DeviceImage->SetImage("Resources/Textures/LightOnIcon.png");
 				break;
+			}
 		}
 
 		AddElement(m_DeviceImage);
 		AddElement(m_DeviceTitle);
+		AddElement(m_DeviceWarn);
 
 		manager->PushUIElement(m_DeviceImage);
 		manager->PushUIElement(m_DeviceTitle);
+		manager->PushUIElement(m_DeviceWarn);
 	}
 }

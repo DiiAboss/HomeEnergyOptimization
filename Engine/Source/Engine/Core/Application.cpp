@@ -5,13 +5,14 @@
 #include <imgui.h>
 #include <backends/imgui_impl_glfw.h>
 #include <backends/imgui_impl_opengl3.h>
-#include "DataReader.h"
 
 #include "../../../../Editor/Source/Editor/EditorLayer.h"
 #include "../../../../Runtime/Source/Runtime/RuntimeLayer.h"
 
 #include "Engine/Renderer/Framebuffer.h"
 #include "Engine/Renderer/RendererAPI.h"
+
+#include "Engine/Audio/SoundDevice.h"
 
 namespace HomeEnergy
 {
@@ -23,19 +24,20 @@ namespace HomeEnergy
 	{
 		s_AppInstance = this;
 
+		m_SoundDevice = CreateRef<SoundDevice>();
+
 		m_Window = CreateRef<Window>();
 		m_Window->Init();
 		BindEvents();
+		m_Window->Maximize();
 
 		// Wipe old debug data
 		std::ofstream ofs("HomeEnergy.log", std::ios::trunc);
 
 		// Attach Layers
-#ifdef ENERGY_DEBUG
 		// Create Editor Layer
 		m_EditorLayer = new EditorLayer("Editor");
 		m_Layers.push_back(m_EditorLayer);
-#endif
 		// Add App Layer
 		m_Layers.push_back(new RuntimeLayer("Runtime"));
 
@@ -63,11 +65,19 @@ namespace HomeEnergy
 				return;
 			}
 
+			SoundDevice::Get().Update();
+
+			// Calculate deltTime
+			float time = (float)glfwGetTime(); // TODO: Platform: GetTime()
+
+			m_DeltaTime = time - m_LastFrameTime;
+			m_LastFrameTime = time;
+
 			m_Window->Update();
 
 			for (auto layer : m_Layers)
 			{
-				layer->OnUpdate();
+				layer->OnUpdate(m_DeltaTime);
 			}
 
 			m_EditorLayer->ImGuiStart();
