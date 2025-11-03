@@ -133,8 +133,11 @@ namespace HomeEnergy
 		m_AddDeviceToggle->Initialize(m_UIManager, m_ElementCount);
 		m_AddDeviceToggle->SetOnToggle([&](bool toggleState)
 			{
-				m_AddDeviceToggle->SetState(!toggleState);
-				Debug::LogInfo("Toggle is now: " + std::string(toggleState ? "ON" : "OFF"));
+				m_AddDeviceToggle->SetState(toggleState);
+				std::string _state = (toggleState ? "ON" : "OFF");
+
+				Debug::LogInfo("Toggle is now: " + _state);
+				Debug::LogInfo("Toggle is now: " + std::to_string((int)toggleState));
 			});
 		m_UIManager->PushUIElement(m_AddDeviceToggle);
 		// Building Information

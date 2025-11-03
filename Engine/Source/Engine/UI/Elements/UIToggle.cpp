@@ -93,9 +93,14 @@ namespace HomeEnergy
         }
     }
 
+
     void UIToggle::Render()
     {
+        m_TrackBackground->SetColor();
+
         m_TrackBackground->Render();
+        m_Knob->Render();
+
     }
 
     void UIToggle::OnPressed()
