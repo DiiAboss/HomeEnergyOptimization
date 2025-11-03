@@ -20,13 +20,13 @@ namespace HomeEnergy
         elementCount++;
 
         // background
-        m_TrackBackground = CreateRef<UIImage>(glm::vec2(18.0f, 0.0f), glm::vec2(m_WorldSize.x * 1.2f, m_WorldSize.y));
+        m_TrackBackground = CreateRef<UIImage>(glm::vec2(30.0f, 0.0f), glm::vec2(m_WorldSize.x * 1.4f, m_WorldSize.y * 0.8f));
         m_TrackBackground->SetImage("Resources/Textures/White.png");
         m_TrackBackground->SetElementIndex(elementCount);
         elementCount++;
 
         // knob
-        float knobSize = m_WorldSize.y * 0.8f;
+        float knobSize = m_WorldSize.y * 0.6f;
         m_Knob = CreateRef<UIImage>(
             glm::vec2(-m_WorldSize.x * 0.3f, 0.0f),
             glm::vec2(knobSize, knobSize)
@@ -83,7 +83,7 @@ namespace HomeEnergy
 
         // position knob
         {
-            float knobOffset = (64 * 0.6f * m_AnimationProgress);
+            float knobOffset = (100 * 0.6f * m_AnimationProgress);
 
             glm::vec2 elementPos = m_Knob->GetLocalPosition();
             elementPos.x = knobOffset + m_WorldPosition.x;

@@ -132,10 +132,11 @@ namespace HomeEnergy
 		m_AddDeviceToggle = CreateRef<UIToggle>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 10.0f), glm::vec2(1000, 1000));
 		m_AddDeviceToggle->Initialize(m_UIManager, m_ElementCount);
 		m_AddDeviceToggle->SetOnToggle([&](bool toggleState)
-			{
-				m_AddDeviceToggle->SetState(toggleState);
-				//std::string _state = (toggleState ? "ON" : "OFF");
-			});
+		{
+			m_AddDeviceToggle->SetState(toggleState);
+			m_SelectSource->Play(glm::vec3(0.0f));
+			//std::string _state = (toggleState ? "ON" : "OFF");
+		});
 		m_UIManager->PushUIElement(m_AddDeviceToggle);
 
 		// Building Information
