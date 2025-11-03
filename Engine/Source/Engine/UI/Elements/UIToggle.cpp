@@ -20,7 +20,7 @@ namespace HomeEnergy
         elementCount++;
 
         // background
-        m_TrackBackground = CreateRef<UIImage>(glm::vec2(0.0f), m_WorldSize);
+        m_TrackBackground = CreateRef<UIImage>(glm::vec2(18.0f, 0.0f), glm::vec2(m_WorldSize.x * 1.2f, m_WorldSize.y));
         m_TrackBackground->SetImage("Resources/Textures/White.png");
         m_TrackBackground->SetElementIndex(elementCount);
         elementCount++;
@@ -48,7 +48,7 @@ namespace HomeEnergy
     void UIToggle::SetState(bool isOn)
     {
         m_IsOn = isOn;
-        m_AnimationProgress = isOn ? 1.0f : 0.0f;
+        //m_AnimationProgress = isOn ? 1.0f : 0.0f;
     }
 
     void UIToggle::SetOnToggle(std::function<void(bool)> callback)
@@ -83,8 +83,7 @@ namespace HomeEnergy
 
         // position knob
         {
-            float knobTravel = m_WorldSize.x - m_WorldSize.y;
-            float knobOffset = -m_WorldSize.x * 0.3f + (knobTravel * 0.6f * m_AnimationProgress);
+            float knobOffset = (64 * 0.6f * m_AnimationProgress);
 
             glm::vec2 elementPos = m_Knob->GetLocalPosition();
             elementPos.x = knobOffset + m_WorldPosition.x;
@@ -96,8 +95,8 @@ namespace HomeEnergy
 
     void UIToggle::Render()
     {
-        m_TrackBackground->SetColor();
-
+        m_TrackBackground->SetColor(GetTrackColor());
+        m_Knob->SetColor(GetKnobColor());
         m_TrackBackground->Render();
         m_Knob->Render();
 
