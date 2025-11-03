@@ -3,6 +3,7 @@
 #include "Engine/Audio/Sound.h"
 #include "Engine/UI/UIElement.h"
 #include "Engine/UI/Elements/UIButton.h"
+#include "Engine/UI/Elements/UIToggle.h"
 #include "Engine/UI/Elements/UIImage.h"
 #include "Engine/UI/Elements/UILabel.h"
 #include "Engine/UI/Elements/UIContainer.h"
@@ -119,7 +120,7 @@ namespace HomeEnergy
 		m_ElementPreview->SetDisableEvents(true);
 		m_UIManager->PushUIElement(m_ElementPreview);
 
-		//m_AddDeviceButton = CreateRef<UIButton>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 10.0f), glm::vec2(1000, 1000));
+		// m_AddDeviceButton = CreateRef<UIButton>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 10.0f), glm::vec2(1000, 1000));
 		//m_AddDeviceButton->InitializeButton(m_UIManager, m_ElementCount, "Add Device");
 		//m_AddDeviceButton->AssignFunction([&]()
 		//{
@@ -127,6 +128,15 @@ namespace HomeEnergy
 		//	m_SelectSource->Play(glm::vec3(0.0f));
 		//});
 		//m_UIManager->PushUIElement(m_AddDeviceButton);
+
+		m_AddDeviceToggle = CreateRef<UIToggle>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 10.0f), glm::vec2(1000, 1000));
+		m_AddDeviceToggle->Initialize(m_UIManager, m_ElementCount);
+		m_AddDeviceToggle->SetOnToggle([&](bool toggleState)
+			{
+				m_AddDeviceToggle->SetState(toggleState);
+				//std::string _state = (toggleState ? "ON" : "OFF");
+			});
+		m_UIManager->PushUIElement(m_AddDeviceToggle);
 
 		// Building Information
 		m_BuildingTitle = CreateRef<UILabel>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 5.0f, (Application::Get().GetWindow()->GetHeight() / 2.0f) + 250.0f), glm::vec2(1000, 1000));
@@ -602,6 +612,11 @@ namespace HomeEnergy
 				{
 					UIButton* button = dynamic_cast<UIButton*>(m_SelectedElement.get());
 					button->OnPressed();
+				}
+				else if (m_SelectedElement->GetType() == ElementType::Toggle)
+				{
+					UIToggle* toggle = dynamic_cast<UIToggle*>(m_SelectedElement.get());
+					toggle->OnPressed();
 				}
 
 				m_SelectedElement->SetIsPressed(true);

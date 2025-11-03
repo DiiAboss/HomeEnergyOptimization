@@ -24,6 +24,7 @@ namespace HomeEnergy
 	class UIGridContainer;
 	class UIDevicePreview;
 	class UIButton;
+	class UIToggle;
 	class UILabel;
 	class SoundSource;
 	class Sound;
@@ -60,6 +61,7 @@ namespace HomeEnergy
 		Ref<UIGridContainer> m_Grid;
 		Ref<UILabel> m_ProgramTitle;
 		Ref<UIButton> m_AddDeviceButton;
+		Ref<UIToggle> m_AddDeviceToggle;
 
 		bool m_ElementPreviewOpened = false;
 		Ref<UIDevicePreview> m_ElementPreview;

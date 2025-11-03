@@ -14,7 +14,8 @@ namespace HomeEnergy
 		Grid,
 		Container,
 		Preview,
-		Device
+		Device,
+		Toggle,
 	};
 
 	class Mesh;
