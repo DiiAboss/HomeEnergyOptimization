@@ -19,7 +19,7 @@ namespace HomeEnergy
         void OnPressed();
 
         virtual void Update(float deltaTime) override;
-        virtual void Render(Ref<Shader> shader) override;
+        virtual void Render() override;
         virtual void SetIsHovered(bool hovered) override;
         virtual void SetIsPressed(bool pressed) override;
         virtual void SetIsHidden(bool hidden) override;

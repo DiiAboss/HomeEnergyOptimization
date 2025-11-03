@@ -141,6 +141,9 @@
     <ClCompile Include="Engine\Source\Engine\UI\UICanvas.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIToggle.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Runtime\Source\Runtime\RuntimeLayer.h">
@@ -264,6 +267,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Engine\UI\UICanvas.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIToggle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

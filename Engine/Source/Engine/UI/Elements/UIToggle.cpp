@@ -93,7 +93,7 @@ namespace HomeEnergy
         }
     }
 
-    void UIToggle::Render(Ref<Shader> shader)
+    void UIToggle::Render()
     {
         m_TrackBackground->Render();
     }
