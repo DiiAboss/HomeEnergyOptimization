@@ -176,6 +176,7 @@ namespace HomeEnergy
 	{
 		m_Device = device;
 		UpdatePreview();
+
 	}
 
 	void UIDevicePreview::SetTitle(std::string title)

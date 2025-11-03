@@ -1,23 +1,6 @@
 [Info] Initializing OpenGL
 [Error] Program/shader state performance warning: Vertex shader in program 6 is being recompiled based on GL state.
-[Info] Data Updating...
 [Warning] {
     "action": 1,
     "device_id": "refrigerator"
 }
-[Info] Data Updating...
-[Warning] {
-    "action": 1,
-    "device_id": "living_room_light"
-}
-[Info] Data Updating...
-[Warning] {
-    "action": 0,
-    "device_id": "living_room_light"
-}
-[Info] Data Updating...
-[Warning] {
-    "action": 1,
-    "device_id": "hvac_system"
-}
-[Info] Data Updating...
