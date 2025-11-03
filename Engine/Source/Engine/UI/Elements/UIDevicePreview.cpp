@@ -90,13 +90,14 @@ namespace HomeEnergy
 
 		m_OnOffButtonElement = CreateRef<UIButton>(glm::vec2(0.0f, -250.0f), glm::vec2(1000, 1000));
 		m_OnOffButtonElement->InitializeButton(manager, elementCount, "Power");
+		m_OnOffButtonElement->SetParentIndex(this->m_ElementIndex);
 		m_OnOffButtonElement->SetZIndex(1.5f);
 		m_OnOffButtonElement->AssignFunction([&]()
 		{
 			m_Device->GetDeviceProperties().IsOn = !m_Device->GetDeviceProperties().IsOn;
 			m_Device->GetDeviceProperties().MLWarn = false;
 			m_Device->GetDeviceProperties().MLReason = "ML recommends maintaining current state";
-			
+
 			nlohmann::json j;
 			j["device_id"] = m_Device->GetDeviceProperties().Name;
 			j["action"] = (int)m_Device->GetDeviceProperties().IsOn;
@@ -145,9 +146,17 @@ namespace HomeEnergy
 		//}
 	}
 
-	void UIDevicePreview::Render(Ref<Shader> shader)
+	void UIDevicePreview::Render()
 	{
-
+		if (!m_IsHidden)
+		{
+			m_BGElement->Render();
+			m_TitleElement->Render();
+			m_DividerElement->Render();
+			m_IsOnLabelElement->Render();
+			m_MLReasonLabelElement->Render();
+			m_OnOffButtonElement->Render();
+		}
 	}
 
 	void UIDevicePreview::SetIsHidden(bool hidden)

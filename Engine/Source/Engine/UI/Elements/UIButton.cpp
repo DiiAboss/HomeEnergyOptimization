@@ -60,14 +60,17 @@ namespace HomeEnergy
 		//}
 	}
 
-	void UIButton::Render(Ref<Shader> shader)
+	void UIButton::Render()
 	{
+		m_Visual->Render();
+		m_Label->Render();
 	}
 
 	void UIButton::InitializeButton(Ref<UIManager> manager, int& elementCount, std::string buttonLabel)
 	{
 		SetElementIndex(elementCount);
 		elementCount++;
+
 		m_Visual = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(m_WorldSize.x + 1600, m_WorldSize.y));
 		m_Visual->SetHoveredColor(glm::vec4(1.0f, 0.0f, 0.0f, 1.0f));
 		m_Visual->SetPressedColor(glm::vec4(0.5f, 0.0f, 0.0f, 1.0f));
@@ -79,6 +82,7 @@ namespace HomeEnergy
 		m_Label->SetText(buttonLabel);
 		m_Label->SetElementIndex(elementCount);
 		m_Label->SetZIndex(0.5f);
+		m_Label->SetColor(glm::vec3(0.0f));
 		elementCount++;
 
 		m_Visual->SetParentIndex(this->m_ElementIndex);

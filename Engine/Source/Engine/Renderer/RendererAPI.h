@@ -7,6 +7,7 @@ namespace HomeEnergy
 {
 	class Mesh;
 	class Shader;
+	class UIElement;
 	class RendererAPI
 	{
 	public:
@@ -18,8 +19,11 @@ namespace HomeEnergy
 
 		void OnImGuiRender();
 
-	private:
+		void RenderUIElement(UIElement* element);
 
+	private:
+		Ref<Shader> m_UIShader;
+		Ref<Shader> m_TextShader;
 	};
 }
 

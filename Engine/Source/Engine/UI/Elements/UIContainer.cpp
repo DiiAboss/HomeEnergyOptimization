@@ -55,8 +55,13 @@ namespace HomeEnergy
 		//}
 	}
 
-	void UIContainer::Render(Ref<Shader> shader)
+	void UIContainer::Render()
 	{
+		// Render elements
+		for (auto element : m_Children)
+		{
+			element->Render();
+		}
 	}
 
 	void UIContainer::AddElement(Ref<UIElement> element)

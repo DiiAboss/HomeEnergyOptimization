@@ -14,7 +14,7 @@ namespace HomeEnergy
 		~UIContainer();
 
 		virtual void Update(float deltaTime) override;
-		virtual void Render(Ref<Shader> shader) override;
+		virtual void Render() override;
 
 		virtual void AddElement(Ref<UIElement> element);
 		virtual void RemoveElement(Ref<UIElement> element);

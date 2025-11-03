@@ -39,7 +39,7 @@ namespace HomeEnergy
 		~UIDevice();
 
 		virtual void Update(float deltaTime) override;
-		virtual void Render(Ref<Shader> shader) override;
+		virtual void Render() override;
 
 		void InitialzeDevice(DeviceProperties properties, Ref<UIManager> manager, int& elementCount);
 

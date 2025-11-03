@@ -40,7 +40,7 @@ namespace HomeEnergy
 		}
 	}
 
-	void UIElement::Render(Ref<Shader> shader)
+	void UIElement::Render()
 	{
 		
 	}

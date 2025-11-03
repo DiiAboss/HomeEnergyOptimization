@@ -13,11 +13,14 @@ namespace HomeEnergy
 		~UIImage();
 
 		virtual void Update(float deltaTime) override;
-		virtual void Render(Ref<Shader> shader) override;
+		virtual void Render() override;
 
+		Ref<Texture> GetImage() { return m_Texture; }
 		void SetImage(std::filesystem::path path);
 		void SetImage(Ref<Texture> image);
 		std::filesystem::path GetImagePath() { return m_ImagePath; }
+
+		Ref<Mesh> GetMesh() { return m_UIMesh; }
 
 	private:
 		Ref<Mesh> m_UIMesh;

@@ -36,6 +36,7 @@ namespace HomeEnergy
 		inline static Application& Get() { return *s_AppInstance; }
 		Ref<Window> GetWindow() { return m_Window; }
 		Ref<Framebuffer> GetFramebuffer() { return m_Framebuffer; }
+		RendererAPI* GetRendererAPI() { return m_RendererAPI; }
 
 	private:
 

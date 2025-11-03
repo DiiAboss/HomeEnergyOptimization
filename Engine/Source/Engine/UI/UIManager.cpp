@@ -49,93 +49,11 @@ namespace HomeEnergy
 
 	void UIManager::RenderElements()
 	{
-		glm::mat4 projection = glm::ortho(0.0f, (float)Application::Get().GetFramebuffer()->GetSpecification().Width, 0.0f, (float)Application::Get().GetFramebuffer()->GetSpecification().Height, -2.0f, 2.0f);
-
 		for (auto element : m_Elements)
 		{
-			if (element && !element->IsHidden())
+			if (element->GetParentIndex() == -1)
 			{
-				switch (element->GetType())
-				{
-					case ElementType::Image:
-					{
-						UIImage* uiImage = dynamic_cast<UIImage*>(element.get());
-
-						m_UIShader->Use();
-						m_UIShader->SetUniformMat4x4("uProjection", projection);
-
-						glm::vec4 defaultColor = glm::vec4(1.0f);
-
-						if (uiImage->GetParentIndex() != -1)
-						{
-							Ref<UIElement> parentElement = GetElementByIndex(uiImage->GetParentIndex());
-							if (parentElement->GetType() == ElementType::Device)
-							{
-								UIDevice* uiDevice = dynamic_cast<UIDevice*>(parentElement.get());
-
-								switch (uiDevice->GetDeviceProperties().Type)
-								{
-									case DeviceType::Light:
-									{
-										if (uiDevice->GetDeviceProperties().IsOn)
-											uiDevice->GetDeviceImage()->SetImage(m_LightOnIcon);
-										else
-											uiDevice->GetDeviceImage()->SetImage(m_LightOffIcon);
-										break;
-									}
-									default:
-										break;
-								}
-
-								if (uiDevice->GetDeviceProperties().MLWarn)
-								{
-									uiDevice->GetWarnImage()->SetIsHidden(false);
-								}
-								else
-								{
-									uiDevice->GetWarnImage()->SetIsHidden(true);
-								}
-
-								if (uiDevice->GetDeviceProperties().IsOn)
-									defaultColor = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
-								else
-									defaultColor = glm::vec4(0.5f, 0.5f, 0.5f, 1.0f);
-							}
-						}
-
-						if (element->IsPressed() && !element->GetDisableEvents())
-							m_UIShader->SetUniformVector4("uColor", glm::vec4(0.3f, 0.3f, 0.3f, 1.0f));
-						else if (element->IsHovered() && !element->GetDisableEvents())
-							m_UIShader->SetUniformVector4("uColor", glm::vec4(0.4f, 0.4f, 0.4f, 1.0f));
-						else
-							m_UIShader->SetUniformVector4("uColor", defaultColor);
-
-						element->Render(m_UIShader);
-						break;
-					}
-					default:
-						break;
-				}
-			}
-		}
-
-		// Render Text after everything so it is drawn on top
-		for (auto element : m_Elements)
-		{
-			if (element && !element->IsHidden())
-			{
-				switch (element->GetType())
-				{
-					case ElementType::Text:
-					{
-						m_TextShader->Use();
-						m_TextShader->SetUniformMat4x4("uProjection", projection);
-						element->Render(m_TextShader);
-						break;
-					}
-					default:
-						break;
-				}
+				element->Render();
 			}
 		}
 	}

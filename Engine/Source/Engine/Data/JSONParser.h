@@ -43,9 +43,9 @@ namespace HomeEnergy
 			nlohmann::json j = nlohmann::json::parse(jsonData);
 
 			// ["current_status"]
-			data->TimeStamp = j["current_status"]["timestamp"];
-			data->Temperature = j["current_status"]["temperature"];
-			data->Humidity = j["current_status"]["humidity"];
+			//data->TimeStamp = j["analysis"]["conditions"]["timestamp"];
+			data->Temperature = j["analysis"]["conditions"]["temperature"];
+			data->Humidity = j["analysis"]["conditions"]["humidity"];
 
 			for (int i = 0; i < data->Devices.size(); i++)
 			{
@@ -53,9 +53,9 @@ namespace HomeEnergy
 				//data->Devices[i].IsOn = j["appliances"][data->Devices[i].Name].get<int>() != 0;
 			}
 
-			int recommendations = j["ml_recommendations"]["recommendations"].size();
+			int recommendations = j["recommendations"].size();
 
-			for (auto recommendation : j["ml_recommendations"]["recommendations"])
+			for (auto recommendation : j["recommendations"])
 			{
 				for (int i = 0; i < data->Devices.size(); i++)
 				{

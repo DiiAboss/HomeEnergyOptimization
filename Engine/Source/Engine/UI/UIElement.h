@@ -2,6 +2,7 @@
 #include "HomeEnergy.h"
 #include <glm/glm.hpp>
 #include "Engine/Core/UUID.h"
+#include "Engine/Renderer/RendererAPI.h"
 
 namespace HomeEnergy
 {
@@ -27,7 +28,7 @@ namespace HomeEnergy
 		UIElement(glm::vec2 position, glm::vec2 size, UUID elementID);
 
 		virtual void Update(float deltaTime);
-		virtual void Render(Ref<Shader> shader);
+		virtual void Render();
 
 		virtual ElementType GetType() { return m_Type; }
 
@@ -46,6 +47,8 @@ namespace HomeEnergy
 
 		virtual void SetPosition(glm::vec2 position) { m_WorldPosition = position; }
 		virtual void SetLocalPosition(glm::vec2 position) { m_LocalPosition = position; }
+
+		virtual float GetZIndex() { return m_ZIndex; }
 		virtual void SetZIndex(float zIndex) { m_ZIndex = zIndex; }
 
 		virtual void SetSize(glm::vec2 size) { m_WorldSize = size; }

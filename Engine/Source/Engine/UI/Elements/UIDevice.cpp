@@ -40,8 +40,11 @@ namespace HomeEnergy
 		UIContainer::Update(deltaTime);
 	}
 
-	void UIDevice::Render(Ref<Shader> shader)
+	void UIDevice::Render()
 	{
+		m_DeviceImage->Render();
+		m_DeviceTitle->Render();
+		m_DeviceWarn->Render();
 	}
 
 	void UIDevice::InitialzeDevice(DeviceProperties properties, Ref<UIManager> manager, int& elementCount)
@@ -66,7 +69,7 @@ namespace HomeEnergy
 		m_DeviceWarn->SetElementIndex(elementCount);
 		m_DeviceWarn->SetHoveredColor(glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
 		m_DeviceWarn->SetPressedColor(glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
-		m_DeviceWarn->SetZIndex(1.0f);
+		m_DeviceWarn->SetZIndex(0.3f);
 		m_DeviceWarn->SetImage("Resources/Textures/alert.png");
 		elementCount++;
 

@@ -207,6 +207,7 @@ namespace HomeEnergy
 		{
 			Debug::LogInfo("Data Updating...");
 			m_Client->GetData()->Modified = false;
+			Debug::LogInfo(m_Client->GetData()->Output);
 			JSONParser::Parse(m_BuildingData, m_Client->GetData()->Output);
 
 			if (m_BuildingData)

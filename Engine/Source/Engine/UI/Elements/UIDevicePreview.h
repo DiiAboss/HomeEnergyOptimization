@@ -21,7 +21,7 @@ namespace HomeEnergy
 		void InitializePreview(Ref<UIManager> manager, int& elementCount);
 
 		virtual void Update(float deltaTime) override;
-		virtual void Render(Ref<Shader> shader) override;
+		virtual void Render() override;
 
 		virtual void SetIsHidden(bool hidden) override;
 		virtual void SetDisableEvents(bool disableEvents) override;

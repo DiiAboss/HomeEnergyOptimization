@@ -14,7 +14,7 @@ namespace HomeEnergy
 		UIButton(glm::vec2 position, glm::vec2 size, UUID elementID);
 
 		virtual void Update(float deltaTime) override;
-		virtual void Render(Ref<Shader> shader) override;
+		virtual void Render() override;
 
 		void InitializeButton(Ref<UIManager> manager, int& elementCount, std::string buttonLabel);
 
