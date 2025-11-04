@@ -248,6 +248,56 @@ namespace HomeEnergy
 		m_UsageTitle->SetDisableEvents(true);
 		m_UIManager->PushUIElement(m_UsageTitle);
 
+		m_GraphImage = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.4f), Application::Get().GetWindow()->GetHeight() / 2.8f), glm::vec2(8000.0f, 2000.0f));
+		m_GraphImage->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_GraphImage->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_GraphImage);
+
+		m_UsageGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.8f), Application::Get().GetWindow()->GetHeight() / 5.0f), glm::vec2(0.5f));
+		m_UsageGrid->SetColumns(4);
+		m_UsageGrid->SetMaxStep(200);
+		m_UsageGrid->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_UsageGrid->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_UsageGrid);
+
+		m_CurrentBlock = CreateRef<UIBlock>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(1500.0f, 750.0f));
+		m_CurrentBlock->InitialzeBlock(m_UIManager, m_ElementCount, "Current");
+		m_CurrentBlock->SetElementIndex(m_ElementCount);
+		m_CurrentBlock->SetDisableEvents(true);
+		m_CurrentBlock->SetBlockText("2400W");
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_CurrentBlock);
+		m_UsageGrid->AddElement(m_CurrentBlock);
+
+		m_AverageBlock = CreateRef<UIBlock>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(1500.0f, 750.0f));
+		m_AverageBlock->InitialzeBlock(m_UIManager, m_ElementCount, "Average");
+		m_AverageBlock->SetElementIndex(m_ElementCount);
+		m_AverageBlock->SetDisableEvents(true);
+		m_AverageBlock->SetBlockText("1900W");
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_AverageBlock);
+		m_UsageGrid->AddElement(m_AverageBlock);
+
+		m_PeakBlock = CreateRef<UIBlock>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(1500.0f, 750.0f));
+		m_PeakBlock->InitialzeBlock(m_UIManager, m_ElementCount, "Peak");
+		m_PeakBlock->SetElementIndex(m_ElementCount);
+		m_PeakBlock->SetDisableEvents(true);
+		m_PeakBlock->SetBlockText("3200W");
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_PeakBlock);
+		m_UsageGrid->AddElement(m_PeakBlock);
+
+		m_TodayBlock = CreateRef<UIBlock>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(1500.0f, 750.0f));
+		m_TodayBlock->InitialzeBlock(m_UIManager, m_ElementCount, "Today");
+		m_TodayBlock->SetElementIndex(m_ElementCount);
+		m_TodayBlock->SetDisableEvents(true);
+		m_TodayBlock->SetBlockText("45.2kWh");
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_TodayBlock);
+		m_UsageGrid->AddElement(m_TodayBlock);
+
 		// Parse Test
 		m_BuildingData = new BuildingJSONData();
 		m_Temperature = m_BuildingData->Temperature;
