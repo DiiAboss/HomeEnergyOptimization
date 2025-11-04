@@ -66,12 +66,12 @@ namespace HomeEnergy
 		m_Label->Render();
 	}
 
-	void UIButton::InitializeButton(Ref<UIManager> manager, int& elementCount, std::string buttonLabel)
+	void UIButton::InitializeButton(Ref<UIManager> manager, int& elementCount, std::string buttonLabel, glm::vec2 buttonSize)
 	{
 		SetElementIndex(elementCount);
 		elementCount++;
 
-		m_Visual = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(m_WorldSize.x + 1600, m_WorldSize.y));
+		m_Visual = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(buttonSize.x, buttonSize.y));
 		m_Visual->SetImage("Resources/Textures/White.png");
 		m_Visual->SetElementIndex(elementCount);
 		elementCount++;
@@ -132,5 +132,15 @@ namespace HomeEnergy
 	{
 		m_Label->SetZIndex(zIndex + 0.5f);
 		m_Visual->SetZIndex(zIndex);
+	}
+
+	void UIButton::SetColor(glm::vec4 color)
+	{
+		m_Visual->SetColor(color);
+	}
+
+	void UIButton::SetTextColor(glm::vec3 color)
+	{
+		m_Label->SetColor(color);
 	}
 }

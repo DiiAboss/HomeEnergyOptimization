@@ -157,6 +157,7 @@
     <ClCompile Include="Engine\Source\Engine\Core\Layer.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\UUID.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Window.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIRecommendation.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIToggle.cpp" />
     <ClCompile Include="Engine\Source\HomeEnergyOptimization.cpp" />
     <ClCompile Include="Engine\Source\Engine\Renderer\RendererAPI.cpp" />
@@ -186,6 +187,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Editor\Source\Editor\EditorLayer.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIRecommendation.h" />
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIToggle.h" />
     <ClInclude Include="Engine\Source\Libraries\stb_image\stb_image.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Application.h" />

@@ -16,7 +16,7 @@ namespace HomeEnergy
 		virtual void Update(float deltaTime) override;
 		virtual void Render() override;
 
-		void InitializeButton(Ref<UIManager> manager, int& elementCount, std::string buttonLabel);
+		void InitializeButton(Ref<UIManager> manager, int& elementCount, std::string buttonLabel, glm::vec2 buttonSize);
 
 		void AssignFunction(std::function<void()> func);
 		void OnPressed();
@@ -26,6 +26,9 @@ namespace HomeEnergy
 		virtual void SetIsHidden(bool hidden) override;
 		virtual void SetDisableEvents(bool disableEvents) override;
 		virtual void SetZIndex(float zIndex) override;
+
+		void SetColor(glm::vec4 color);
+		void SetTextColor(glm::vec3 color);
 
 	private:
 		Ref<UIImage> m_Visual;

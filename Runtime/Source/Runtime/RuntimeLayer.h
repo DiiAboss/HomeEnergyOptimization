@@ -27,6 +27,7 @@ namespace HomeEnergy
 	class UIBlock;
 	class UIToggle;
 	class UILabel;
+	class UIRecommendation;
 	class UIDevice;
 	class SoundSource;
 	class Sound;
@@ -88,6 +89,8 @@ namespace HomeEnergy
 		// Recomendations
 		Ref<UILabel> m_RecommendationTitle;
 		Ref<UIGridContainer> m_ReccomendationGrid;
+		Ref<UILabel> m_NoReccomendationLabel;
+		std::vector<Ref<UIRecommendation>> m_Recommendations;
 
 		// Devices
 		Ref<UILabel> m_DeviceTitle;

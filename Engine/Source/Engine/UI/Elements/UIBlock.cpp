@@ -78,7 +78,13 @@ namespace HomeEnergy
         m_Label->SetColor(glm::vec3(0.0f));
         elementCount++;
 
-        m_Data = CreateRef<UILabel>(glm::vec2(0.0f, -5.0f), glm::vec2(750.0f));
+        glm::vec2 dataPosition;
+        if (label == "")
+            dataPosition = glm::vec2(0.0f, 0.0f);
+        else
+            dataPosition = glm::vec2(0.0f, -5.0f);
+
+        m_Data = CreateRef<UILabel>(dataPosition, glm::vec2(750.0f));
         m_Data->SetText("");
         m_Data->SetElementIndex(elementCount);
         m_Data->SetZIndex(0.5f);

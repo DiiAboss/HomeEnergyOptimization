@@ -48,6 +48,7 @@ namespace HomeEnergy
 
 		DeviceProperties& GetDeviceProperties() { return m_DeviceProperties; }
 
+		
 
 	private:
 		DeviceProperties m_DeviceProperties;

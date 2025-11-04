@@ -17,6 +17,7 @@ namespace HomeEnergy
 		Device,
 		Toggle,
 		Block,
+		Recommendation,
 	};
 
 	class Mesh;

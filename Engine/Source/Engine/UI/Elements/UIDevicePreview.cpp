@@ -88,25 +88,25 @@ namespace HomeEnergy
 		m_MLReasonLabelElement->SetZIndex(1.9f);
 		elementCount++;
 
-		m_OnOffButtonElement = CreateRef<UIButton>(glm::vec2(0.0f, -250.0f), glm::vec2(1000, 1000));
-		m_OnOffButtonElement->InitializeButton(manager, elementCount, "Power");
-		m_OnOffButtonElement->SetParentIndex(this->m_ElementIndex);
-		m_OnOffButtonElement->SetZIndex(1.5f);
-		m_OnOffButtonElement->AssignFunction([&]()
-		{
-			m_Device->GetDeviceProperties().IsOn = !m_Device->GetDeviceProperties().IsOn;
-			m_Device->GetDeviceProperties().MLWarn = false;
-			m_Device->GetDeviceProperties().MLReason = "ML recommends maintaining current state";
-
-			nlohmann::json j;
-			j["device_id"] = m_Device->GetDeviceProperties().Name;
-			j["action"] = (int)m_Device->GetDeviceProperties().IsOn;
-
-			Debug::Log(LogType::Warning, j.dump(4));
-
-			HttpClient::SendTON8N(j.dump(4));
-			UpdatePreview();
-		});
+		//m_OnOffButtonElement = CreateRef<UIButton>(glm::vec2(0.0f, -250.0f), glm::vec2(1000, 1000));
+		//m_OnOffButtonElement->InitializeButton(manager, elementCount, "Power");
+		//m_OnOffButtonElement->SetParentIndex(this->m_ElementIndex);
+		//m_OnOffButtonElement->SetZIndex(1.5f);
+		//m_OnOffButtonElement->AssignFunction([&]()
+		//{
+		//	m_Device->GetDeviceProperties().IsOn = !m_Device->GetDeviceProperties().IsOn;
+		//	m_Device->GetDeviceProperties().MLWarn = false;
+		//	m_Device->GetDeviceProperties().MLReason = "ML recommends maintaining current state";
+		//
+		//	nlohmann::json j;
+		//	j["device_id"] = m_Device->GetDeviceProperties().Name;
+		//	j["action"] = (int)m_Device->GetDeviceProperties().IsOn;
+		//
+		//	Debug::Log(LogType::Warning, j.dump(4));
+		//
+		//	HttpClient::SendTON8N(j.dump(4));
+		//	UpdatePreview();
+		//});
 
 		AddElement(m_BGElement);
 		AddElement(m_TitleElement);

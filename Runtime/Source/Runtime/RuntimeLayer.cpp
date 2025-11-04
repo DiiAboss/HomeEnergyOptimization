@@ -11,6 +11,7 @@
 #include "Engine/UI/Elements/UIDevicePreview.h"
 #include "Engine/UI/Elements/UIDevice.h"
 #include "Engine/UI/Elements/UIGridContainer.h"
+#include "Engine/UI/Elements/UIRecommendation.h"
 #include <imgui.h>
 
 #include "Engine/Renderer/Framebuffer.h"
@@ -161,6 +162,50 @@ namespace HomeEnergy
 		m_UIManager->PushUIElement(m_OccupancyBlock);
 		m_ConditionGrid->AddElement(m_OccupancyBlock);
 
+		// Recomendation
+		m_RecommendationTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 7.0f), Application::Get().GetWindow()->GetHeight() / 1.5f), glm::vec2(500.0f));
+		m_RecommendationTitle->SetText("ML Recommendations");
+		m_RecommendationTitle->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_RecommendationTitle->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_RecommendationTitle);
+
+		m_ReccomendationGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(0.5f));
+		m_ReccomendationGrid->SetColumns(8);
+		m_ReccomendationGrid->SetMaxStep(200);
+		m_ReccomendationGrid->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_ReccomendationGrid->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_ReccomendationGrid);
+
+		m_NoReccomendationLabel = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.7f), glm::vec2(500.0f));
+		m_NoReccomendationLabel->SetText("All Systems Optimal");
+		m_NoReccomendationLabel->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_NoReccomendationLabel->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_NoReccomendationLabel);
+
+		// Test Rec
+		{
+			Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
+			rec->Initialize(m_UIManager, m_ElementCount);
+			m_ElementCount++;
+			rec->SetDisableEvents(true);
+			m_ReccomendationGrid->AddElement(rec);
+			m_UIManager->PushUIElement(rec);
+			m_Recommendations.push_back(rec);
+		}
+
+		{
+			Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
+			rec->Initialize(m_UIManager, m_ElementCount);
+			m_ElementCount++;
+			rec->SetDisableEvents(true);
+			m_ReccomendationGrid->AddElement(rec);
+			m_UIManager->PushUIElement(rec);
+			m_Recommendations.push_back(rec);
+		}
+
 		// Devices
 		m_DeviceTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 7.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(500.0f));
 		m_DeviceTitle->SetText("Devices");
@@ -169,7 +214,7 @@ namespace HomeEnergy
 		m_DeviceTitle->SetDisableEvents(true);
 		m_UIManager->PushUIElement(m_DeviceTitle);
 
-		m_DeviceGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 2.10f), glm::vec2(0.5f));
+		m_DeviceGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 2.50f), glm::vec2(0.5f));
 		m_DeviceGrid->SetColumns(1);
 		m_DeviceGrid->SetMaxStep(100);
 		m_DeviceGrid->SetElementIndex(m_ElementCount);
