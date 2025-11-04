@@ -104,18 +104,37 @@ namespace HomeEnergy
 	{
 		Application::Get().GetWindow()->GetWidth();
 
+		m_ProgramBG = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2), Application::Get().GetWindow()->GetHeight() / 2.5), glm::vec2(Application::Get().GetWindow()->GetWidth() * 10.0f, Application::Get().GetWindow()->GetHeight() * 10.0f));
+		m_ProgramBG->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_ProgramBG->SetZIndex(-0.5f);
+		m_ProgramBG->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_ProgramBG);
+
 		m_ProgramTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 7.0f), Application::Get().GetWindow()->GetHeight() / 1.07f), glm::vec2(1000.0f));
 		m_ProgramTitle->SetText("Smart Home Energy Optimizer");
 		m_ProgramTitle->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
 		m_ProgramTitle->SetDisableEvents(true);
+		m_ProgramTitle->SetZIndex(0.5f);
+		m_ProgramTitle->SetColor(glm::vec3(0.0f));
 		m_UIManager->PushUIElement(m_ProgramTitle);
+
+		m_ConditionBG = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2), Application::Get().GetWindow()->GetHeight() / 1.24f), glm::vec2(Application::Get().GetWindow()->GetWidth() * 8.5f, Application::Get().GetWindow()->GetHeight() * 1.4f));
+		m_ConditionBG->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_ConditionBG->SetZIndex(0.1f);
+		m_ConditionBG->SetDisableEvents(true);
+		m_ConditionBG->SetColor(glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		m_UIManager->PushUIElement(m_ConditionBG);
 
 		m_ConditionTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 7.0f), Application::Get().GetWindow()->GetHeight() / 1.18f), glm::vec2(500.0f));
 		m_ConditionTitle->SetText("Current Conditions");
 		m_ConditionTitle->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
+		m_ConditionTitle->SetZIndex(0.5f);
 		m_ConditionTitle->SetDisableEvents(true);
+		m_ConditionTitle->SetColor(glm::vec3(0.0f));
 		m_UIManager->PushUIElement(m_ConditionTitle);
 
 		m_ConditionGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(0.5f));
@@ -163,10 +182,20 @@ namespace HomeEnergy
 		m_ConditionGrid->AddElement(m_OccupancyBlock);
 
 		// Recomendation
+		m_RecommendationBG = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2), Application::Get().GetWindow()->GetHeight() / 1.7f), glm::vec2(Application::Get().GetWindow()->GetWidth() * 8.5f, Application::Get().GetWindow()->GetHeight() * 1.8f));
+		m_RecommendationBG->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_RecommendationBG->SetZIndex(0.1f);
+		m_RecommendationBG->SetDisableEvents(true);
+		m_RecommendationBG->SetColor(glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		m_UIManager->PushUIElement(m_RecommendationBG);
+
 		m_RecommendationTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 7.0f), Application::Get().GetWindow()->GetHeight() / 1.5f), glm::vec2(500.0f));
 		m_RecommendationTitle->SetText("ML Recommendations");
 		m_RecommendationTitle->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
+		m_RecommendationTitle->SetZIndex(0.5f);
+		m_RecommendationTitle->SetColor(glm::vec3(0.0f));
 		m_RecommendationTitle->SetDisableEvents(true);
 		m_UIManager->PushUIElement(m_RecommendationTitle);
 
@@ -207,14 +236,24 @@ namespace HomeEnergy
 		}
 
 		// Devices
-		m_DeviceTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 7.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(500.0f));
+		m_DeviceBG = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 3.65f), Application::Get().GetWindow()->GetHeight() / 4.0f), glm::vec2(Application::Get().GetWindow()->GetWidth() * 4.0f, Application::Get().GetWindow()->GetHeight() * 4.5f));
+		m_DeviceBG->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_DeviceBG->SetZIndex(0.1f);
+		m_DeviceBG->SetDisableEvents(true);
+		m_DeviceBG->SetColor(glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		m_UIManager->PushUIElement(m_DeviceBG);
+
+		m_DeviceTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 7.0f), Application::Get().GetWindow()->GetHeight() / 2.25f), glm::vec2(500.0f));
 		m_DeviceTitle->SetText("Devices");
 		m_DeviceTitle->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
+		m_DeviceTitle->SetZIndex(0.5f);
+		m_DeviceTitle->SetColor(glm::vec3(0.0f));
 		m_DeviceTitle->SetDisableEvents(true);
 		m_UIManager->PushUIElement(m_DeviceTitle);
 
-		m_DeviceGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 2.50f), glm::vec2(0.5f));
+		m_DeviceGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 2.75), glm::vec2(0.5f));
 		m_DeviceGrid->SetColumns(1);
 		m_DeviceGrid->SetMaxStep(100);
 		m_DeviceGrid->SetElementIndex(m_ElementCount);
@@ -241,20 +280,30 @@ namespace HomeEnergy
 		}
 
 		// Power Usage
-		m_UsageTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.75f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(500.0f));
+		m_UsageBG = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.4f), Application::Get().GetWindow()->GetHeight() / 4.0f), glm::vec2(Application::Get().GetWindow()->GetWidth() * 4.2f, Application::Get().GetWindow()->GetHeight() * 4.5f));
+		m_UsageBG->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_UsageBG->SetZIndex(0.1f);
+		m_UsageBG->SetDisableEvents(true);
+		m_UsageBG->SetColor(glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		m_UIManager->PushUIElement(m_UsageBG);
+
+		m_UsageTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.75f), Application::Get().GetWindow()->GetHeight() / 2.25f), glm::vec2(500.0f));
 		m_UsageTitle->SetText("Power Usage");
 		m_UsageTitle->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
+		m_UsageTitle->SetZIndex(0.5f);
+		m_UsageTitle->SetColor(glm::vec3(0.0f));
 		m_UsageTitle->SetDisableEvents(true);
 		m_UIManager->PushUIElement(m_UsageTitle);
 
-		m_GraphImage = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.4f), Application::Get().GetWindow()->GetHeight() / 2.8f), glm::vec2(8000.0f, 2000.0f));
+		m_GraphImage = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.4f), Application::Get().GetWindow()->GetHeight() / 3.25), glm::vec2(8000.0f, 2000.0f));
 		m_GraphImage->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
 		m_GraphImage->SetDisableEvents(true);
 		m_UIManager->PushUIElement(m_GraphImage);
 
-		m_UsageGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.8f), Application::Get().GetWindow()->GetHeight() / 5.0f), glm::vec2(0.5f));
+		m_UsageGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.8f), Application::Get().GetWindow()->GetHeight() / 6.0f), glm::vec2(0.5f));
 		m_UsageGrid->SetColumns(4);
 		m_UsageGrid->SetMaxStep(200);
 		m_UsageGrid->SetElementIndex(m_ElementCount);
@@ -524,7 +573,7 @@ namespace HomeEnergy
 		}
 
 		Application::Get().GetFramebuffer()->Bind();
-		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+		glClearColor(0.8f, 0.8f, 0.8f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		Application::Get().GetFramebuffer()->ClearAttachment(1, -1);
 		m_UIManager->RenderElements();

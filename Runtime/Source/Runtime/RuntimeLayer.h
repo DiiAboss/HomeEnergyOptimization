@@ -78,8 +78,10 @@ namespace HomeEnergy
 		float m_Humidity = 75.3f;
 
 		Ref<UILabel> m_ProgramTitle;
+		Ref<UIImage> m_ProgramBG;
 
 		// Conditions
+		Ref<UIImage> m_ConditionBG;
 		Ref<UILabel> m_ConditionTitle;
 		Ref<UIGridContainer> m_ConditionGrid;
 		Ref<UIBlock> m_TemperatureBlock;
@@ -88,17 +90,20 @@ namespace HomeEnergy
 		Ref<UIBlock> m_OccupancyBlock;
 
 		// Recomendations
+		Ref<UIImage> m_RecommendationBG;
 		Ref<UILabel> m_RecommendationTitle;
 		Ref<UIGridContainer> m_ReccomendationGrid;
 		Ref<UILabel> m_NoReccomendationLabel;
 		std::vector<Ref<UIRecommendation>> m_Recommendations;
 
 		// Devices
+		Ref<UIImage> m_DeviceBG;
 		Ref<UILabel> m_DeviceTitle;
 		Ref<UIGridContainer> m_DeviceGrid;
 		std::vector<Ref<UIDevice>> m_Devices;
 
 		// Power Usage
+		Ref<UIImage> m_UsageBG;
 		Ref<UILabel> m_UsageTitle;
 		Ref<UIImage> m_GraphImage;
 		Ref<UIGridContainer> m_UsageGrid;
