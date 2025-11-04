@@ -105,6 +105,11 @@ namespace HomeEnergy
         m_Data->SetText(text);
     }
 
+    void UIBlock::SetBlockTextColor(glm::vec3 color)
+    {
+        m_Data->SetColor(color);
+    }
+
     void UIBlock::SetBlockColor(glm::vec4 color)
     {
         m_Visual->SetColor(color);

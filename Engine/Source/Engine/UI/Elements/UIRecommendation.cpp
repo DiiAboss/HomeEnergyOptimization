@@ -75,6 +75,7 @@ namespace HomeEnergy
 		m_PreBlock->SetDisableEvents(true);
 		m_PreBlock->SetBlockText("On");
 		m_PreBlock->SetBlockColor(glm::vec4(0.0f, 1.0f, 0.0f, 1.0f));
+		m_PreBlock->SetBlockTextColor(glm::vec4(0.0f, 0.5f, 0.0f, 1.0f));
 		m_PreBlock->SetZIndex(0.25f);
 		elementCount++;
 
@@ -83,6 +84,7 @@ namespace HomeEnergy
 		m_PostBlock->SetDisableEvents(true);
 		m_PostBlock->SetBlockText("Off");
 		m_PostBlock->SetBlockColor(glm::vec4(1.0f, 0.0f, 0.0f, 1.0f));
+		m_PostBlock->SetBlockTextColor(glm::vec4(0.3f, 0.0f, 0.0f, 1.0f));
 		m_PostBlock->SetZIndex(0.25f);
 		elementCount++;
 

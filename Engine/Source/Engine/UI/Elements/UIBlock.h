@@ -20,6 +20,7 @@ namespace HomeEnergy
 		void InitialzeBlock(Ref<UIManager> manager, int& elementCount, std::string label);
 
 		void SetBlockText(std::string text);
+		void SetBlockTextColor(glm::vec3 color);
 		void SetBlockColor(glm::vec4 color);
 
 		virtual void SetIsHidden(bool hidden) override;
