@@ -16,6 +16,7 @@ namespace HomeEnergy
 		Preview,
 		Device,
 		Toggle,
+		Block,
 	};
 
 	class Mesh;

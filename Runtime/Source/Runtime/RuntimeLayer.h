@@ -24,8 +24,10 @@ namespace HomeEnergy
 	class UIGridContainer;
 	class UIDevicePreview;
 	class UIButton;
+	class UIBlock;
 	class UIToggle;
 	class UILabel;
+	class UIDevice;
 	class SoundSource;
 	class Sound;
 	class BuildingJSONData;
@@ -58,13 +60,9 @@ namespace HomeEnergy
 		Ref<UIManager> m_UIManager;
 		Ref<UIElement> m_HoveredElement;
 		Ref<UIElement> m_SelectedElement;
-		Ref<UIGridContainer> m_Grid;
-		Ref<UILabel> m_ProgramTitle;
-		Ref<UIButton> m_AddDeviceButton;
-		Ref<UIToggle> m_AddDeviceToggle;
 
 		bool m_ElementPreviewOpened = false;
-		Ref<UIDevicePreview> m_ElementPreview;
+		//Ref<UIDevicePreview> m_ElementPreview;
 
 		glm::vec2 m_ViewportSize = {};
 		glm::vec2 m_ViewportPosition;
@@ -77,10 +75,24 @@ namespace HomeEnergy
 		float m_Temperature = 22.4f;
 		float m_Humidity = 75.3f;
 
-		Ref<UILabel> m_BuildingTitle;
-		Ref<UILabel> m_Timestamp;
-		Ref<UILabel> m_TemperatureLabel;
-		Ref<UILabel> m_HumidityLabel;
+		Ref<UILabel> m_ProgramTitle;
+
+		// Conditions
+		Ref<UILabel> m_ConditionTitle;
+		Ref<UIGridContainer> m_ConditionGrid;
+		Ref<UIBlock> m_TemperatureBlock;
+		Ref<UIBlock> m_HumidityBlock;
+		Ref<UIBlock> m_PowerBlock;
+		Ref<UIBlock> m_OccupancyBlock;
+
+		// Recomendations
+		Ref<UILabel> m_RecommendationTitle;
+		Ref<UIGridContainer> m_ReccomendationGrid;
+
+		// Devices
+		Ref<UILabel> m_DeviceTitle;
+		Ref<UIGridContainer> m_DeviceGrid;
+		std::vector<Ref<UIDevice>> m_Devices;
 
 		BuildingJSONData* m_BuildingData;
 

@@ -23,6 +23,7 @@ namespace HomeEnergy
 		DeviceType Type = DeviceType::Light;
 
 		// Data
+		float Power = 0.0f;
 		bool MLWarn = false;
 		bool IsOn = false;
 		std::string MLReason = "";
@@ -30,6 +31,8 @@ namespace HomeEnergy
 
 	class UIImage;
 	class UILabel;
+	class UIButton;
+	class UIToggle;
 	class UIManager;
 	class UIDevice : public UIContainer
 	{
@@ -45,19 +48,16 @@ namespace HomeEnergy
 
 		DeviceProperties& GetDeviceProperties() { return m_DeviceProperties; }
 
-		Ref<UIImage> GetDeviceImage() { return m_DeviceImage; }
-		Ref<UIImage> GetWarnImage() { return m_DeviceWarn; }
 
 	private:
-		Ref<UIImage> m_DeviceImage;
-		Ref<UILabel> m_DeviceTitle;
-		Ref<UIImage> m_DeviceWarn;
-
 		DeviceProperties m_DeviceProperties;
-
-		// Icons
-		Ref<Texture> m_LightOnIcon;
-		Ref<Texture> m_LightOffIcon;
+		Ref<UIImage> m_DeviceBG;
+		Ref<UILabel> m_DeviceTitle;
+		Ref<UILabel> m_DeviceStatus;
+		Ref<UILabel> m_DevicePower;
+		Ref<UILabel> m_DeviceMode;
+		Ref<UIButton> m_DeviceSwitchMode;
+		Ref<UIToggle> m_DeviceToggle;
 	};
 }
 

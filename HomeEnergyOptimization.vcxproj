@@ -182,6 +182,7 @@
     <ClCompile Include="Engine\Source\Engine\Audio\SoundDevice.cpp" />
     <ClCompile Include="Engine\Source\Engine\Audio\SoundSource.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\UICanvas.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIBlock.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Editor\Source\Editor\EditorLayer.h" />
@@ -226,6 +227,7 @@
     <ClInclude Include="Engine\Source\Engine\Audio\SoundDevice.h" />
     <ClInclude Include="Engine\Source\Engine\Audio\SoundSource.h" />
     <ClInclude Include="Engine\Source\Engine\UI\UICanvas.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIBlock.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
