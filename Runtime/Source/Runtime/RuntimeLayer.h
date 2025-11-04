@@ -23,6 +23,7 @@ namespace HomeEnergy
 
 	class UIGridContainer;
 	class UIDevicePreview;
+	class UIImage;
 	class UIButton;
 	class UIBlock;
 	class UIToggle;
@@ -96,6 +97,15 @@ namespace HomeEnergy
 		Ref<UILabel> m_DeviceTitle;
 		Ref<UIGridContainer> m_DeviceGrid;
 		std::vector<Ref<UIDevice>> m_Devices;
+
+		// Power Usage
+		Ref<UILabel> m_UsageTitle;
+		Ref<UIImage> m_GraphImage;
+		Ref<UIGridContainer> m_UsageGrid;
+		Ref<UIBlock> m_CurrentBlock;
+		Ref<UIBlock> m_AverageBlock;
+		Ref<UIBlock> m_PeakBlock;
+		Ref<UIBlock> m_TodayBlock;
 
 		BuildingJSONData* m_BuildingData;
 

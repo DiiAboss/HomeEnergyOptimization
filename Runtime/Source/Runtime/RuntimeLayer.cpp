@@ -240,6 +240,14 @@ namespace HomeEnergy
 			}
 		}
 
+		// Power Usage
+		m_UsageTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.75f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(500.0f));
+		m_UsageTitle->SetText("Power Usage");
+		m_UsageTitle->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_UsageTitle->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_UsageTitle);
+
 		// Parse Test
 		m_BuildingData = new BuildingJSONData();
 		m_Temperature = m_BuildingData->Temperature;
