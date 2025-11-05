@@ -70,48 +70,48 @@ namespace HomeEnergy
 		// If it is a container, remove child objects from UIManager
 		switch (element->GetType())
 		{
-			case ElementType::Container:
+		case ElementType::Container:
+		{
+			UIContainer* container = dynamic_cast<UIContainer*>(element.get());
+
+			// Remove all child elements from UIManager
+
+			for (size_t i = 0; i < m_Elements.size(); i++)
 			{
-				UIContainer* container = dynamic_cast<UIContainer*>(element.get());
-
-				// Remove all child elements from UIManager
-
-				for (size_t i = 0; i < m_Elements.size(); i++)
+				for (size_t j = 0; j < container->GetChildren().size(); j++)
 				{
-					for (size_t j = 0; j < container->GetChildren().size(); j++)
+					if (container->GetChildren()[j]->GetElementID() == m_Elements[i]->GetElementID())
 					{
-						if (container->GetChildren()[j]->GetElementID() == m_Elements[i]->GetElementID())
-						{
-							m_Elements.erase(m_Elements.begin() + i); // Remove from UIManager
-							i--;
-						}
+						m_Elements.erase(m_Elements.begin() + i); // Remove from UIManager
+						i--;
 					}
 				}
-
-				container->ClearElements();
-				break;
 			}
-			case ElementType::Grid:
-			{
-				UIGridContainer* container = dynamic_cast<UIGridContainer*>(element.get());
 
-				for (size_t i = 0; i < m_Elements.size(); i++)
+			container->ClearElements();
+			break;
+		}
+		case ElementType::Grid:
+		{
+			UIGridContainer* container = dynamic_cast<UIGridContainer*>(element.get());
+
+			for (size_t i = 0; i < m_Elements.size(); i++)
+			{
+				for (size_t j = 0; j < container->GetChildren().size(); j++)
 				{
-					for (size_t j = 0; j < container->GetChildren().size(); j++)
+					if (container->GetChildren()[j]->GetElementID() == m_Elements[i]->GetElementID())
 					{
-						if (container->GetChildren()[j]->GetElementID() == m_Elements[i]->GetElementID())
-						{
-							m_Elements.erase(m_Elements.begin() + i); // Remove from UIManager
-							i--;
-						}
+						m_Elements.erase(m_Elements.begin() + i); // Remove from UIManager
+						i--;
 					}
 				}
-
-				container->ClearElements();
-				break;
 			}
-			default:
-				break;
+
+			container->ClearElements();
+			break;
+		}
+		default:
+			break;
 		}
 
 		// Check if element is in any other containers
@@ -119,20 +119,20 @@ namespace HomeEnergy
 		{
 			switch (container->GetType())
 			{
-				case ElementType::Container:
-				{
-					UIContainer* containerPtr = dynamic_cast<UIContainer*>(container.get());
-					containerPtr->RemoveElement(element);
-					break;
-				}
-				case ElementType::Grid:
-				{
-					UIGridContainer* containerPtr = dynamic_cast<UIGridContainer*>(container.get());
-					containerPtr->RemoveElement(element);
-					break;
-				}
-				default:
-					break;
+			case ElementType::Container:
+			{
+				UIContainer* containerPtr = dynamic_cast<UIContainer*>(container.get());
+				containerPtr->RemoveElement(element);
+				break;
+			}
+			case ElementType::Grid:
+			{
+				UIGridContainer* containerPtr = dynamic_cast<UIGridContainer*>(container.get());
+				containerPtr->RemoveElement(element);
+				break;
+			}
+			default:
+				break;
 			}
 		}
 
@@ -153,8 +153,10 @@ namespace HomeEnergy
 		}
 
 		// If it is a container, remove child objects from UIManager
-		switch (element->GetType())
+		if (element)
 		{
+			switch (element->GetType())
+			{
 			case ElementType::Container:
 			{
 				UIContainer* container = dynamic_cast<UIContainer*>(element);
@@ -197,6 +199,7 @@ namespace HomeEnergy
 			}
 			default:
 				break;
+			}
 		}
 
 		// Check if element is in any other containers
@@ -204,20 +207,22 @@ namespace HomeEnergy
 		{
 			switch (container->GetType())
 			{
-				case ElementType::Container:
-				{
-					UIContainer* containerPtr = dynamic_cast<UIContainer*>(container.get());
-					containerPtr->RemoveElement(element);
-					break;
-				}
-				case ElementType::Grid:
-				{
-					UIGridContainer* containerPtr = dynamic_cast<UIGridContainer*>(container.get());
-					containerPtr->RemoveElement(element);
-					break;
-				}
-				default:
-					break;
+			case ElementType::Container:
+			{
+				UIContainer* containerPtr = dynamic_cast<UIContainer*>(container.get());
+				containerPtr->RemoveElement(element);
+				break;
+			}
+			case ElementType::Grid:
+			{
+				UIGridContainer* containerPtr = dynamic_cast<UIGridContainer*>(container.get());
+				bool found = containerPtr->RemoveElement(element);
+				if (found)
+					return;
+				break;
+			}
+			default:
+				break;
 			}
 		}
 	}

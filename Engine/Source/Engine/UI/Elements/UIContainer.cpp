@@ -83,17 +83,23 @@ namespace HomeEnergy
 		}
 	}
 
-	void UIContainer::RemoveElement(UIElement* element)
+	bool UIContainer::RemoveElement(UIElement* element)
 	{
 		for (size_t i = 0; i < m_Children.size(); i++)
 		{
-			if (element->GetElementID() == m_Children[i]->GetElementID())
+			if (element)
 			{
-				element->SetParentIndex(-1);
-				m_Children.erase(m_Children.begin() + i);
-				return;
+				if (element->GetElementID() == m_Children[i]->GetElementID())
+				{
+					element->SetParentIndex(-1);
+					m_Children.erase(m_Children.begin() + i);
+					element = nullptr;
+					return true;
+				}
 			}
 		}
+
+		return false;
 	}
 
 	void UIContainer::ClearElements()

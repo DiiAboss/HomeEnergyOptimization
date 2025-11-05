@@ -20,8 +20,8 @@ namespace HomeEnergy
         elementCount++;
 
         // background
-        m_TrackBackground = CreateRef<UIImage>(glm::vec2(30.0f, 0.0f), glm::vec2(m_WorldSize.x * 1.4f, m_WorldSize.y * 0.8f));
-        m_TrackBackground->SetImage("Resources/Textures/White.png");
+        m_TrackBackground = CreateRef<UIImage>(glm::vec2(30.0f, 0.0f), glm::vec2(m_WorldSize.x * 2.0f, m_WorldSize.y * 0.8f));
+        m_TrackBackground->SetImage("Resources/Textures/Panel.png");
         m_TrackBackground->SetElementIndex(elementCount);
         elementCount++;
 
@@ -31,7 +31,7 @@ namespace HomeEnergy
             glm::vec2(-m_WorldSize.x * 0.3f, 0.0f),
             glm::vec2(knobSize, knobSize)
             );
-        m_Knob->SetImage("Resources/Textures/White.png");
+        m_Knob->SetImage("Resources/Textures/Knob.png");
         m_Knob->SetElementIndex(elementCount);
         m_Knob->SetZIndex(0.5f);
         elementCount++;

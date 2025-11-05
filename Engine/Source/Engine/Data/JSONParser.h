@@ -50,6 +50,8 @@ namespace HomeEnergy
 				data->Devices.push_back(DeviceJSONData(reader.GetData()->Devices[i].Name));
 			}
 
+			Debug::LogError(jsonData);
+
 			nlohmann::json j = nlohmann::json::parse(jsonData);
 
 			// ["current_status"]

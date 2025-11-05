@@ -86,6 +86,8 @@ namespace HomeEnergy
 		Ref<UILabel> m_ProgramTitle;
 		Ref<UIImage> m_ProgramBG;
 		Ref<UIImageButton> m_RefreshButton;
+		Ref<UIImageButton> m_SettingsButton;
+		Ref<UIImageButton> m_ExitButton;
 
 		// Conditions
 		Ref<UIImage> m_ConditionBG;
@@ -101,7 +103,7 @@ namespace HomeEnergy
 		Ref<UILabel> m_RecommendationTitle;
 		Ref<UIGridContainer> m_ReccomendationGrid;
 		Ref<UILabel> m_NoReccomendationLabel;
-		std::vector<Ref<UIRecommendation>> m_Recommendations;
+		std::vector<UIRecommendation*> m_Recommendations;
 
 		// Devices
 		Ref<UIImage> m_DeviceBG;

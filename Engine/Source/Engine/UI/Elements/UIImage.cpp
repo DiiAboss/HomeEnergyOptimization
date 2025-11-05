@@ -11,7 +11,7 @@ namespace HomeEnergy
 	UIImage::UIImage(glm::vec2 position, glm::vec2 size)
 	{
 		m_ImagePath = "Resources/Textures/container.jpg";
-		m_Texture = CreateRef<Texture>("Resources/Textures/White.png"); // Temporary
+		m_Texture = CreateRef<Texture>("Resources/Textures/Panel.png"); // Temporary
 		m_UIMesh = CreateRef<Mesh>();
 		m_UIMesh->CreateQuad(glm::vec2(0.1f));
 		m_Type = ElementType::Image;
@@ -25,7 +25,7 @@ namespace HomeEnergy
 	UIImage::UIImage(glm::vec2 position, glm::vec2 size, UUID elementID)
 	{
 		m_ImagePath = "Resources/Textures/container.jpg";
-		m_Texture = CreateRef<Texture>("Resources/Textures/White.png"); // Temporary
+		m_Texture = CreateRef<Texture>("Resources/Textures/Panel.png"); // Temporary
 		m_UIMesh = CreateRef<Mesh>();
 		m_UIMesh->CreateQuad(glm::vec2(0.1f));
 		m_Type = ElementType::Image;

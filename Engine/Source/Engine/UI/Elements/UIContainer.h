@@ -18,7 +18,7 @@ namespace HomeEnergy
 
 		virtual void AddElement(Ref<UIElement> element);
 		virtual void RemoveElement(Ref<UIElement> element);
-		virtual void RemoveElement(UIElement* element);
+		virtual bool RemoveElement(UIElement* element);
 
 		virtual void ClearElements();
 
