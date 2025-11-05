@@ -48,7 +48,6 @@ namespace HomeEnergy
     void UIToggle::SetState(bool isOn)
     {
         m_IsOn = isOn;
-        //m_AnimationProgress = isOn ? 1.0f : 0.0f;
     }
 
     void UIToggle::SetOnToggle(std::function<void(bool)> callback)

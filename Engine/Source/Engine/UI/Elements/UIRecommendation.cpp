@@ -4,6 +4,7 @@
 #include "Engine/UI/Elements/UIImage.h"
 #include "Engine/UI/Elements/UIBlock.h"
 #include "Engine/UI/Elements/UIButton.h"
+#include "../../../../../Runtime/Source/Runtime/RuntimeLayer.h"
 
 namespace HomeEnergy
 {
@@ -44,17 +45,24 @@ namespace HomeEnergy
 
 	void UIRecommendation::Render()
 	{
-		m_BG->Render();
-		m_DeviceTitle->Render();
-		m_PreBlock->Render();
-		m_PostBlock->Render();
-		m_MLReason->Render();
-		m_ApplyButton->Render();
-		m_IgnoreButton->Render();
+		if (!m_IsDisabled)
+		{
+			m_BG->Render();
+			m_DeviceTitle->Render();
+			m_PreBlock->Render();
+			m_PostBlock->Render();
+			m_MLReason->Render();
+			m_ApplyButton->Render();
+			m_IgnoreButton->Render();
+		}
 	}
 
-	void UIRecommendation::Initialize(Ref<UIManager> manager, int& elementCount)
+	void UIRecommendation::Initialize(Ref<UIManager> manager, int& elementCount, RuntimeLayer* runtime, RecomendationInformation info)
 	{
+		m_Runtime = runtime;
+
+		m_Info = info;
+
 		SetElementIndex(elementCount);
 		elementCount++;
 
@@ -64,7 +72,7 @@ namespace HomeEnergy
 		elementCount++;
 
 		m_DeviceTitle = CreateRef<UILabel>(glm::vec2(0.0f, 25.0f), glm::vec2(500.0f));
-		m_DeviceTitle->SetText("Device Title");
+		m_DeviceTitle->SetText(info.DeviceTitle);
 		m_DeviceTitle->SetElementIndex(elementCount);
 		m_DeviceTitle->SetColor(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
 		m_DeviceTitle->SetZIndex(0.5f);
@@ -89,7 +97,7 @@ namespace HomeEnergy
 		elementCount++;
 
 		m_MLReason = CreateRef<UILabel>(glm::vec2(0.0f, -45.0f), glm::vec2(250.0f));
-		m_MLReason->SetText("Save 50W by turning off.");
+		m_MLReason->SetText(info.MLReason);
 		m_MLReason->SetElementIndex(elementCount);
 		m_MLReason->SetColor(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
 		m_MLReason->SetZIndex(0.5f);
@@ -100,8 +108,10 @@ namespace HomeEnergy
 		m_ApplyButton->SetColor(glm::vec4((2 / 255.0f), (75 / 255.0f), (12 / 255.0f), 1.0f));
 		m_ApplyButton->SetTextColor(glm::vec3(1.0f));
 		m_ApplyButton->SetZIndex(0.5f);
-		m_ApplyButton->AssignFunction([&]() {
+		m_ApplyButton->AssignFunction([&]()
+		{
 			Debug::LogInfo("Apply Pressed!");
+			m_Runtime->ApplyRecommendation(this);
 		});
 		elementCount++;
 
@@ -110,11 +120,13 @@ namespace HomeEnergy
 		m_IgnoreButton->SetColor(glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
 		m_IgnoreButton->SetTextColor(glm::vec3(0.0f));
 		m_IgnoreButton->SetZIndex(0.5f);
-		m_IgnoreButton->AssignFunction([&](){
+		m_IgnoreButton->AssignFunction([&]()
+		{
 			Debug::LogInfo("Ignore Pressed!");
-		});		
+			m_Runtime->IgnoreRecommendation(this);
+		});
 		elementCount++;
-		
+
 		AddElement(m_BG);
 		AddElement(m_DeviceTitle);
 		AddElement(m_PreBlock);

@@ -18,6 +18,7 @@ namespace HomeEnergy
 		Toggle,
 		Block,
 		Recommendation,
+		ImageButton,
 	};
 
 	class Mesh;

@@ -4,6 +4,7 @@
 #include "Engine/UI/UIElement.h"
 #include "Engine/UI/Elements/UIBlock.h"
 #include "Engine/UI/Elements/UIButton.h"
+#include "Engine/UI/Elements/UIImageButton.h"
 #include "Engine/UI/Elements/UIToggle.h"
 #include "Engine/UI/Elements/UIImage.h"
 #include "Engine/UI/Elements/UILabel.h"
@@ -56,48 +57,6 @@ namespace HomeEnergy
 		m_UIManager = CreateRef<UIManager>();
 
 		m_Client = CreateRef<HttpClient>();
-		//LoadUI();
-
-		// Pytorch Test
-
-		/*
-		torch::Tensor tensor = torch::eye(3);
-		std::cout << tensor << std::endl;
-
-		try
-		{
-			// Load the TorchScript model
-			torch::jit::script::Module module = torch::jit::load("Resources/Models/test_model.pt");
-			std::cout << "Model loaded successfully!\n";
-
-			// Check if CUDA is available
-			torch::Device device(torch::kCUDA);
-			if (!torch::cuda::is_available())
-			{
-				std::cout << "CUDA not available, falling back to CPU.\n";
-				device = torch::Device(torch::kCPU);
-			}
-
-			module.to(device);
-
-			// Prepare input (batch of 1, 10 features)
-			std::vector<torch::jit::IValue> inputs;
-			inputs.push_back(torch::randn({ 1, 10 }));
-
-			// Forward pass
-			at::IValue output = module.forward(inputs);
-
-			// Convert IValue -> Tensor
-			torch::Tensor tensor_output = output.toTensor();
-
-			std::cout << "Input: " << inputs[0] << "\n";
-			std::cout << "Output: " << output << "\n";
-		}
-		catch (const c10::Error& e)
-		{
-			std::cerr << "Error loading or running the model:\n" << e.what() << "\n";
-		}
-		*/
 	}
 
 	void RuntimeLayer::OnAttach()
@@ -110,6 +69,18 @@ namespace HomeEnergy
 		m_ProgramBG->SetZIndex(-0.5f);
 		m_ProgramBG->SetDisableEvents(true);
 		m_UIManager->PushUIElement(m_ProgramBG);
+
+		m_RefreshButton = CreateRef<UIImageButton>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.2f), Application::Get().GetWindow()->GetHeight() / 1.08f), glm::vec2(500.0f));
+		m_RefreshButton->InitializeImageButton(m_UIManager, m_ElementCount);
+		m_ElementCount++;
+		m_RefreshButton->SetZIndex(0.5f);
+		m_RefreshButton->SetButtonImage("Resources/Textures/Refresh.png");
+		m_RefreshButton->AssignImageFunction([&]()
+		{
+			UpdateData();
+		});
+
+		m_UIManager->PushUIElement(m_RefreshButton);
 
 		m_ProgramTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 7.0f), Application::Get().GetWindow()->GetHeight() / 1.07f), glm::vec2(1000.0f));
 		m_ProgramTitle->SetText("Smart Home Energy Optimizer");
@@ -149,7 +120,7 @@ namespace HomeEnergy
 		m_TemperatureBlock->InitialzeBlock(m_UIManager, m_ElementCount, "Temperature");
 		m_TemperatureBlock->SetElementIndex(m_ElementCount);
 		m_TemperatureBlock->SetDisableEvents(true);
-		m_TemperatureBlock->SetBlockText("-20.0C");
+		m_TemperatureBlock->SetBlockText("0.0C");
 		m_ElementCount++;
 		m_UIManager->PushUIElement(m_TemperatureBlock);
 		m_ConditionGrid->AddElement(m_TemperatureBlock);
@@ -158,7 +129,7 @@ namespace HomeEnergy
 		m_HumidityBlock->InitialzeBlock(m_UIManager, m_ElementCount, "Humidity");
 		m_HumidityBlock->SetElementIndex(m_ElementCount);
 		m_HumidityBlock->SetDisableEvents(true);
-		m_HumidityBlock->SetBlockText("78%");
+		m_HumidityBlock->SetBlockText("0%");
 		m_ElementCount++;
 		m_UIManager->PushUIElement(m_HumidityBlock);
 		m_ConditionGrid->AddElement(m_HumidityBlock);
@@ -208,32 +179,13 @@ namespace HomeEnergy
 		m_UIManager->PushUIElement(m_ReccomendationGrid);
 
 		m_NoReccomendationLabel = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.7f), glm::vec2(500.0f));
-		m_NoReccomendationLabel->SetText("All Systems Optimal");
+		m_NoReccomendationLabel->SetText("");
 		m_NoReccomendationLabel->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
+		m_NoReccomendationLabel->SetZIndex(0.5f);
+		m_NoReccomendationLabel->SetColor(glm::vec3(0.0f));
 		m_NoReccomendationLabel->SetDisableEvents(true);
 		m_UIManager->PushUIElement(m_NoReccomendationLabel);
-
-		// Test Rec
-		{
-			Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
-			rec->Initialize(m_UIManager, m_ElementCount);
-			m_ElementCount++;
-			rec->SetDisableEvents(true);
-			m_ReccomendationGrid->AddElement(rec);
-			m_UIManager->PushUIElement(rec);
-			m_Recommendations.push_back(rec);
-		}
-
-		{
-			Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
-			rec->Initialize(m_UIManager, m_ElementCount);
-			m_ElementCount++;
-			rec->SetDisableEvents(true);
-			m_ReccomendationGrid->AddElement(rec);
-			m_UIManager->PushUIElement(rec);
-			m_Recommendations.push_back(rec);
-		}
 
 		// Devices
 		m_DeviceBG = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 3.65f), Application::Get().GetWindow()->GetHeight() / 4.0f), glm::vec2(Application::Get().GetWindow()->GetWidth() * 4.0f, Application::Get().GetWindow()->GetHeight() * 4.5f));
@@ -264,7 +216,7 @@ namespace HomeEnergy
 		// Load Dataset (TEST)
 		DataReader reader("Resources/Data/iot_home_data.csv");
 
-		for (size_t i = 0; i < 3; i++)
+		for (size_t i = 0; i < 4; i++)
 		{
 			DeviceProperties properties;
 			properties.Name = reader.GetData()->Devices[i].Name;
@@ -300,6 +252,7 @@ namespace HomeEnergy
 		m_GraphImage = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.4f), Application::Get().GetWindow()->GetHeight() / 3.25), glm::vec2(8000.0f, 2000.0f));
 		m_GraphImage->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
+		m_GraphImage->SetZIndex(0.5f);
 		m_GraphImage->SetDisableEvents(true);
 		m_UIManager->PushUIElement(m_GraphImage);
 
@@ -352,10 +305,10 @@ namespace HomeEnergy
 		m_Temperature = m_BuildingData->Temperature;
 		m_Humidity = m_BuildingData->Humidity;
 
-		//for (size_t i = 0; i < reader.GetData()->Devices.size(); i++)
-		//{
-		//	m_BuildingData->Devices.push_back(DeviceJSONData(reader.GetData()->Devices[i].Name));
-		//}
+		for (size_t i = 0; i < 4; i++)
+		{
+			m_BuildingData->Devices.push_back(DeviceJSONData(reader.GetData()->Devices[i].Name));
+		}
 
 		UpdateData();
 	}
@@ -380,39 +333,28 @@ namespace HomeEnergy
 				m_Temperature = m_BuildingData->Temperature;
 				m_Humidity = m_BuildingData->Humidity;
 
-				for (int i = 0; i < m_BuildingData->Devices.size(); i++)
+				// Setup Recs
+				for (int i = 0; i < m_BuildingData->Recommendations.size(); i++)
 				{
-					for (auto element : m_UIManager->GetUIElements())
-					{
-						if (element->GetType() == ElementType::Device)
-						{
-							UIDevice* device = dynamic_cast<UIDevice*>(element.get());
-							if (device->GetDeviceProperties().Name == m_BuildingData->Devices[i].Name)
-							{
-								device->GetDeviceProperties().MLWarn = false;
-								device->GetDeviceProperties().MLReason = "";
-							}
-						}
-					}
-				}
-
-				for (int i = 0; i < m_BuildingData->Devices.size(); i++)
-				{
-					for (auto element : m_UIManager->GetUIElements())
-					{
-						if (element->GetType() == ElementType::Device)
-						{
-							UIDevice* device = dynamic_cast<UIDevice*>(element.get());
-							if (device->GetDeviceProperties().Name == m_BuildingData->Devices[i].Name)
-							{
-								device->GetDeviceProperties().MLWarn = m_BuildingData->Devices[i].MLWarn;
-								device->GetDeviceProperties().MLReason = m_BuildingData->Devices[i].MLReason;
-							}
-						}
-					}
+					Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
+					RecomendationInformation info;
+					info.DeviceTitle = m_BuildingData->Recommendations[i].Name;
+					info.MLReason = m_BuildingData->Recommendations[i].MLReason;
+					info.TurnOn = m_BuildingData->Recommendations[i].TurnOn;
+					rec->Initialize(m_UIManager, m_ElementCount, this, info);
+					m_ElementCount++;
+					rec->SetDisableEvents(true);
+					m_ReccomendationGrid->AddElement(rec);
+					m_UIManager->PushUIElement(rec);
+					m_Recommendations.push_back(rec);
 				}
 			}
 		}
+
+		if (m_Recommendations.empty())
+			m_NoReccomendationLabel->SetText("All Systems Optimal");
+		else
+			m_NoReccomendationLabel->SetText("");
 
 		// Setup Data
 		// Get current time as time_t object
@@ -439,6 +381,8 @@ namespace HomeEnergy
 		humStream << std::fixed << std::setprecision(2) << m_Humidity << "%";
 		//m_HumidityLabel->SetText(humStream.str());
 
+		m_TemperatureBlock->SetBlockText(tempStream.str());
+		m_HumidityBlock->SetBlockText(humStream.str());
 		m_UIManager->UpdateElements(deltaTime);
 	}
 
@@ -553,14 +497,14 @@ namespace HomeEnergy
 
 		ImGui::End();*/
 
-		ImGui::Begin("N8N Controller");
+		//ImGui::Begin("N8N Controller");
 
-		if (ImGui::Button("Test N8N"))
-		{
-			UpdateData();
-		}
+		//if (ImGui::Button("Test N8N"))
+		//{
+		//	UpdateData();
+		//}
 
-		ImGui::End();
+		//ImGui::End();
 	}
 
 	void RuntimeLayer::OnRender()
@@ -699,6 +643,16 @@ namespace HomeEnergy
 	{
 		// Write JSON
 		m_BuildingData->TimeStamp = m_TimeOfYear.GetDate();
+
+		for (int i = 0; i < m_Devices.size(); i++)
+		{
+			m_BuildingData->Devices[i].Name = m_Devices[i]->GetDeviceProperties().Name;
+			m_BuildingData->Devices[i].IsOn = m_Devices[i]->GetDeviceProperties().IsOn;
+		}
+
+		std::string jsonData = JSONParser::Write(m_BuildingData);
+		HttpClient::SendTON8N(jsonData);
+
 		m_Client->GetDashboard();
 	}
 
@@ -758,25 +712,40 @@ namespace HomeEnergy
 			{
 				m_SelectedElement = m_HoveredElement;
 
-				if (m_SelectedElement->GetType() == ElementType::Device)
+				switch (m_SelectedElement->GetType())
 				{
-					m_ElementPreviewOpened = true;
-					m_SelectSource->Play(glm::vec3(0.0f));
+					case ElementType::Device:
+					{
+						m_ElementPreviewOpened = true;
+						m_SelectSource->Play(glm::vec3(0.0f));
 
-					UIDevice* device = dynamic_cast<UIDevice*>(m_SelectedElement.get());
-					//m_ElementPreview->SetDevice(device);
+						UIDevice* device = dynamic_cast<UIDevice*>(m_SelectedElement.get());
+						break;
+					}
+					case ElementType::Button:
+					{
+						m_SelectSource->Play(glm::vec3(0.0f));
+						UIButton* button = dynamic_cast<UIButton*>(m_SelectedElement.get());
+						button->OnPressed();
+						break;
+					}
+					case ElementType::Toggle:
+					{
+						m_SelectSource->Play(glm::vec3(0.0f));
+						UIToggle* toggle = dynamic_cast<UIToggle*>(m_SelectedElement.get());
+						toggle->OnPressed();
+						break;
+					}
+					case ElementType::ImageButton:
+					{
+						m_SelectSource->Play(glm::vec3(0.0f));
+						UIImageButton* imageButton = dynamic_cast<UIImageButton*>(m_SelectedElement.get());
+						imageButton->OnImagePressed();
+						break;
+					}
+					default:
+						break;
 				}
-				else if (m_SelectedElement->GetType() == ElementType::Button)
-				{
-					UIButton* button = dynamic_cast<UIButton*>(m_SelectedElement.get());
-					button->OnPressed();
-				}
-				else if (m_SelectedElement->GetType() == ElementType::Toggle)
-				{
-					UIToggle* toggle = dynamic_cast<UIToggle*>(m_SelectedElement.get());
-					toggle->OnPressed();
-				}
-
 				m_SelectedElement->SetIsPressed(true);
 			}
 			else
@@ -787,6 +756,16 @@ namespace HomeEnergy
 		}
 
 		return false;
+	}
+
+	void RuntimeLayer::RemoveRecommendation(UIRecommendation* recommendation)
+	{
+		m_UIManager->RemoveElement(recommendation);
+		std::find_if(m_Recommendations.begin(), m_Recommendations.end(),
+			[&](const std::shared_ptr<UIRecommendation>& p)
+		{
+			return p.get() == recommendation;
+		});
 	}
 
 	void RuntimeLayer::LoadUI()
@@ -961,4 +940,25 @@ namespace HomeEnergy
 		fout << out.c_str();
 	}
 
+	void RuntimeLayer::ApplyRecommendation(UIRecommendation* recommendation)
+	{
+		for (int i = 0; i < m_Devices.size(); i++)
+		{
+			if (m_Devices[i]->GetDeviceProperties().Name == recommendation->GetRecomendationInformation().DeviceTitle)
+			{
+				m_Devices[i]->GetDeviceProperties().IsOn = recommendation->GetRecomendationInformation().TurnOn;
+			}
+		}
+
+		recommendation->SetIsDisabled(true);
+
+		RemoveRecommendation(recommendation);
+	}
+
+	void RuntimeLayer::IgnoreRecommendation(UIRecommendation* recommendation)
+	{
+		recommendation->SetIsDisabled(true);
+
+		RemoveRecommendation(recommendation);
+	}
 }

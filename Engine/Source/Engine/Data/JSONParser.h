@@ -11,9 +11,17 @@ namespace HomeEnergy
 		DeviceJSONData() = default;
 		DeviceJSONData(std::string name) { Name = name; }
 		std::string Name = "";
-		bool MLWarn = false;
 		bool IsOn = false;
+	};
+
+	struct RecommendationJSONData
+	{
+		RecommendationJSONData() = default;
+		RecommendationJSONData(std::string name) { Name = name; }
+		std::string Name = "";
+		bool MLWarn = false;
 		std::string MLReason = "";
+		bool TurnOn = false;
 	};
 
 	struct BuildingJSONData
@@ -23,6 +31,7 @@ namespace HomeEnergy
 		float Humidity = 0.0f;
 
 		std::vector<DeviceJSONData> Devices;
+		std::vector<RecommendationJSONData> Recommendations;
 	};
 
 	namespace JSONParser
@@ -35,7 +44,8 @@ namespace HomeEnergy
 			DataReader reader("Resources/Data/iot_home_data.csv");
 
 			data->Devices.clear();
-			for (int i = 0; i < reader.GetData()->Devices.size(); i++)
+			data->Recommendations.clear();
+			for (int i = 0; i < 4; i++)
 			{
 				data->Devices.push_back(DeviceJSONData(reader.GetData()->Devices[i].Name));
 			}
@@ -61,10 +71,20 @@ namespace HomeEnergy
 				{
 					if (recommendation["device_id"] == data->Devices[i].Name)
 					{
-						data->Devices[i].MLWarn = recommendation["has_recommendation"].get<bool>();
-						data->Devices[i].MLReason = recommendation["reason"];
+						RecommendationJSONData rec;
+						rec.Name = recommendation["device_id"];
+						rec.MLReason = recommendation["reason"];
+						rec.MLWarn = recommendation["has_recommendation"].get<bool>();
+
+						if (rec.MLWarn)
+						{
+							std::string state = recommendation["recommended_state"];
+							rec.TurnOn = state == "off" ? false : true;
+							data->Recommendations.push_back(rec);
+						}
 					}
 				}
+
 			}
 		}
 
@@ -75,17 +95,17 @@ namespace HomeEnergy
 
 			nlohmann::json j;
 
-			j["timestamp"] = data->TimeStamp;
-			j["temperature"] = data->Temperature;
-			j["humidity"] = data->Humidity;
-
-			for (int i = 0; i < data->Devices.size(); i++)
+			for (const auto& device : data->Devices)
 			{
-				j["device_id"].push_back(data->Devices[i].Name);
-				j["action"].push_back(!(int)data->Devices[i].IsOn);
+				j.push_back({
+					{"device_id", device.Name},
+					{"desired_state", device.IsOn ? "on" : "off"}
+					});
 			}
 
 			std::string jsonString = j.dump(4);
+
+			Debug::LogWarning(jsonString);
 
 			return jsonString;
 		}

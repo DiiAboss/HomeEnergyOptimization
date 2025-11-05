@@ -25,6 +25,7 @@ namespace HomeEnergy
 	class UIDevicePreview;
 	class UIImage;
 	class UIButton;
+	class UIImageButton;
 	class UIBlock;
 	class UIToggle;
 	class UILabel;
@@ -49,6 +50,9 @@ namespace HomeEnergy
 		void LoadUI();
 		void SaveUI();
 
+		void ApplyRecommendation(UIRecommendation* recommendation);
+		void IgnoreRecommendation(UIRecommendation* recommendation);
+
 	protected:
 
 		void AddRandomDevice();
@@ -58,6 +62,8 @@ namespace HomeEnergy
 		bool OnWindowResize(WindowResizeEvent& e);
 		bool OnKeyPressed(KeyPressedEvent& e);
 		bool OnMouseButtonPressed(MouseButtonPressedEvent& e);
+
+		void RemoveRecommendation(UIRecommendation* recommendation);
 
 		Ref<UIManager> m_UIManager;
 		Ref<UIElement> m_HoveredElement;
@@ -79,6 +85,7 @@ namespace HomeEnergy
 
 		Ref<UILabel> m_ProgramTitle;
 		Ref<UIImage> m_ProgramBG;
+		Ref<UIImageButton> m_RefreshButton;
 
 		// Conditions
 		Ref<UIImage> m_ConditionBG;

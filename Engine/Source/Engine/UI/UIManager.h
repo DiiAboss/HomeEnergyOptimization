@@ -21,6 +21,7 @@ namespace HomeEnergy
 		void RenderElements();
 
 		void RemoveElement(Ref<UIElement> element);
+		void RemoveElement(UIElement* element);
 
 		Ref<UIElement> GetElementByIndex(int elementIndex);
 

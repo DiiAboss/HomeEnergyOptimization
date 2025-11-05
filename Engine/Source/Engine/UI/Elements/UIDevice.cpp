@@ -41,6 +41,17 @@ namespace HomeEnergy
 	void UIDevice::Update(float deltaTime)
 	{
 		UIContainer::Update(deltaTime);
+
+		if (m_DeviceProperties.IsOn)
+		{
+			m_DeviceToggle->SetState(true);
+			m_DeviceStatus->SetText("Status: Active");
+		}
+		else
+		{
+			m_DeviceToggle->SetState(false);
+			m_DeviceStatus->SetText("Status: Off");
+		}
 	}
 
 	void UIDevice::Render()
@@ -74,10 +85,6 @@ namespace HomeEnergy
 		elementCount++;
 
 		m_DeviceStatus = CreateRef<UILabel>(glm::vec2(0.0f, -10.0f), glm::vec2(250.0f));
-		if(m_DeviceProperties.IsOn)
-			m_DeviceStatus->SetText("Status: Active");
-		else
-			m_DeviceStatus->SetText("Status: Off");
 		m_DeviceStatus->SetElementIndex(elementCount);
 		m_DeviceStatus->SetColor(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
 		m_DeviceStatus->SetZIndex(0.5f);
@@ -92,7 +99,13 @@ namespace HomeEnergy
 
 		m_DeviceToggle = CreateRef<UIToggle>(glm::vec2(250.0f, 0.0f), glm::vec2(500.0f));
 		m_DeviceToggle->Initialize(manager, elementCount);
+		m_DeviceToggle->SetState(m_DeviceProperties.IsOn);
 		m_DeviceToggle->SetZIndex(0.5f);
+		m_DeviceToggle->SetOnToggle([&](bool toggle)
+		{
+			m_DeviceToggle->SetState(toggle);
+			m_DeviceProperties.IsOn = toggle;
+		});
 		elementCount++;
 
 		AddElement(m_DeviceBG);

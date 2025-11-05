@@ -223,6 +223,5 @@ namespace HomeEnergy
 		}
 
 		SetIsOn(m_Device->GetDeviceProperties().IsOn);
-		SetMLReason(m_Device->GetDeviceProperties().MLReason);
 	}
 }

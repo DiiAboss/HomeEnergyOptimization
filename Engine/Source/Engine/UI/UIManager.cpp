@@ -140,6 +140,88 @@ namespace HomeEnergy
 		element.reset();
 	}
 
+	void UIManager::RemoveElement(UIElement* element)
+	{
+		// Remove from UIManager
+		for (size_t i = 0; i < m_Elements.size(); i++)
+		{
+			if (element->GetElementID() == m_Elements[i]->GetElementID())
+			{
+				m_Elements.erase(m_Elements.begin() + i); // Remove from UIManager
+				break;
+			}
+		}
+
+		// If it is a container, remove child objects from UIManager
+		switch (element->GetType())
+		{
+			case ElementType::Container:
+			{
+				UIContainer* container = dynamic_cast<UIContainer*>(element);
+
+				// Remove all child elements from UIManager
+
+				for (size_t i = 0; i < m_Elements.size(); i++)
+				{
+					for (size_t j = 0; j < container->GetChildren().size(); j++)
+					{
+						if (container->GetChildren()[j]->GetElementID() == m_Elements[i]->GetElementID())
+						{
+							m_Elements.erase(m_Elements.begin() + i); // Remove from UIManager
+							i--;
+						}
+					}
+				}
+
+				container->ClearElements();
+				break;
+			}
+			case ElementType::Grid:
+			{
+				UIGridContainer* container = dynamic_cast<UIGridContainer*>(element);
+
+				for (size_t i = 0; i < m_Elements.size(); i++)
+				{
+					for (size_t j = 0; j < container->GetChildren().size(); j++)
+					{
+						if (container->GetChildren()[j]->GetElementID() == m_Elements[i]->GetElementID())
+						{
+							m_Elements.erase(m_Elements.begin() + i); // Remove from UIManager
+							i--;
+						}
+					}
+				}
+
+				container->ClearElements();
+				break;
+			}
+			default:
+				break;
+		}
+
+		// Check if element is in any other containers
+		for (auto container : m_Elements)
+		{
+			switch (container->GetType())
+			{
+				case ElementType::Container:
+				{
+					UIContainer* containerPtr = dynamic_cast<UIContainer*>(container.get());
+					containerPtr->RemoveElement(element);
+					break;
+				}
+				case ElementType::Grid:
+				{
+					UIGridContainer* containerPtr = dynamic_cast<UIGridContainer*>(container.get());
+					containerPtr->RemoveElement(element);
+					break;
+				}
+				default:
+					break;
+			}
+		}
+	}
+
 	Ref<UIElement> UIManager::GetElementByIndex(int elementIndex)
 	{
 		for (auto element : m_Elements)

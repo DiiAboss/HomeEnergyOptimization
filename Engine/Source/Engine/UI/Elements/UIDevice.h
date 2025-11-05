@@ -24,9 +24,7 @@ namespace HomeEnergy
 
 		// Data
 		float Power = 0.0f;
-		bool MLWarn = false;
 		bool IsOn = false;
-		std::string MLReason = "";
 	};
 
 	class UIImage;
