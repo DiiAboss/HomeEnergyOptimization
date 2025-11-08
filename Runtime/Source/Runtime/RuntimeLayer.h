@@ -47,9 +47,6 @@ namespace HomeEnergy
 		virtual void OnRender() override;
 		virtual void OnEvent(Event& e) override;
 
-		void LoadUI();
-		void SaveUI();
-
 		void ApplyRecommendation(UIRecommendation* recommendation);
 		void IgnoreRecommendation(UIRecommendation* recommendation);
 
@@ -70,7 +67,7 @@ namespace HomeEnergy
 		Ref<UIElement> m_SelectedElement;
 
 		bool m_ElementPreviewOpened = false;
-		//Ref<UIDevicePreview> m_ElementPreview;
+		Ref<UIDevicePreview> m_ElementPreview;
 
 		glm::vec2 m_ViewportSize = {};
 		glm::vec2 m_ViewportPosition;

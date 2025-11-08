@@ -75,6 +75,7 @@ namespace HomeEnergy
 		m_DeviceBG = CreateRef<UIImage>(glm::vec2(100.0f, 0.0f), glm::vec2(4800, 800));
 		m_DeviceBG->SetImage("Resources/Textures/White.png");
 		m_DeviceBG->SetElementIndex(elementCount);
+		m_DeviceBG->SetZIndex(0.2f);
 		elementCount++;
 
 		m_DeviceTitle = CreateRef<UILabel>(glm::vec2(0.0f, 25.0f), glm::vec2(750.0f));

@@ -363,6 +363,10 @@ namespace HomeEnergy
 		m_UIManager->PushUIElement(m_TodayBlock);
 		m_UsageGrid->AddElement(m_TodayBlock);
 
+		m_ElementPreview = CreateRef<UIDevicePreview>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(5000.0f, 8000.0f));
+		m_ElementPreview->InitializePreview(m_UIManager, m_ElementCount);
+		m_UIManager->PushUIElement(m_ElementPreview);
+
 		// Parse Test
 		m_BuildingData = new BuildingJSONData();
 		m_Temperature = m_BuildingData->Temperature;
@@ -642,7 +646,7 @@ namespace HomeEnergy
 			}
 		}
 
-		//m_ElementPreview->SetIsHidden(!m_ElementPreviewOpened);
+		m_ElementPreview->SetIsHidden(!m_ElementPreviewOpened);
 
 		Application::Get().GetFramebuffer()->Unbind();
 	}
@@ -787,6 +791,7 @@ namespace HomeEnergy
 					m_SelectSource->Play(glm::vec3(0.0f));
 
 					UIDevice* device = dynamic_cast<UIDevice*>(m_SelectedElement.get());
+					m_ElementPreview->SetDevice(device);
 					break;
 				}
 				case ElementType::Button:
@@ -811,6 +816,7 @@ namespace HomeEnergy
 					break;
 				}
 				default:
+					m_ElementPreviewOpened = false;
 					break;
 				}
 				m_SelectedElement->SetIsPressed(true);
@@ -829,178 +835,6 @@ namespace HomeEnergy
 	{
 		m_UIManager->RemoveElement(recommendation);
 		m_Recommendations.erase(std::remove(m_Recommendations.begin(), m_Recommendations.end(), recommendation), m_Recommendations.end());
-	}
-
-	void RuntimeLayer::LoadUI()
-	{
-		YAML::Node data;
-		try
-		{
-			data = YAML::LoadFile("Resources/Saves/Test.ui");
-		}
-		catch (YAML::ParserException e)
-		{
-			return;
-		}
-
-		auto elements = data["Elements"];
-
-		// Load all non-grid elements
-		uint32_t numberOfElements = SaveSystem::LoadValue<int>(elements, "NumberOfElements");
-
-		for (int i = 0; i < numberOfElements; i++)
-		{
-			std::string indexValue = std::to_string(i) + "]";
-			ElementType type = (ElementType)SaveSystem::LoadValue<int>(elements, "ElementType[" + indexValue);
-			UUID elementID = SaveSystem::LoadValue<UUID>(elements, "ElementID[" + indexValue);
-			glm::vec2 position = SaveSystem::LoadValue<glm::vec2>(elements, "ElementPosition[" + indexValue);
-			glm::vec2 size = SaveSystem::LoadValue<glm::vec2>(elements, "ElementSize[" + indexValue);
-
-			switch (type)
-			{
-			case HomeEnergy::ElementType::Button:
-			{
-				break;
-			}
-			case HomeEnergy::ElementType::Image:
-			{
-				m_UIManager->PushUIElement(CreateRef<UIImage>(position, size, elementID));
-				break;
-			}
-			case HomeEnergy::ElementType::Text:
-			{
-				m_UIManager->PushUIElement(CreateRef<UILabel>(position, size, elementID));
-				break;
-			}
-			default:
-				break;
-			}
-		}
-
-		// Load all grid elements
-		uint32_t numberOfGrids = SaveSystem::LoadValue<int>(elements, "NumberOfGrids");
-
-		for (int i = 0; i < numberOfGrids; i++)
-		{
-			std::string indexValue = std::to_string(i) + "]";
-			ElementType type = (ElementType)SaveSystem::LoadValue<int>(elements, "GridType[" + indexValue);
-			UUID elementID = SaveSystem::LoadValue<UUID>(elements, "GridID[" + indexValue);
-			glm::vec2 position = SaveSystem::LoadValue<glm::vec2>(elements, "GridPosition[" + indexValue);
-			glm::vec2 size = SaveSystem::LoadValue<glm::vec2>(elements, "GridSize[" + indexValue);
-			int columns = SaveSystem::LoadValue<int>(elements, "GridColumns[" + indexValue);
-			int maxStep = SaveSystem::LoadValue<int>(elements, "GridMaxStep[" + indexValue);
-			int maxSize = SaveSystem::LoadValue<int>(elements, "GridMaxSize[" + indexValue);
-			int numberOfChildren = SaveSystem::LoadValue<int>(elements, "GridNumberOfChildren[" + indexValue);
-
-			Ref<UIGridContainer> grid = CreateRef<UIGridContainer>(position, size, elementID);
-			grid->SetColumns(columns);
-			grid->SetMaxStep(maxStep);
-			grid->SetMaxSize(maxSize);
-
-			// TODO(Jeff): Optimize this
-			for (int i = 0; i < numberOfChildren; i++)
-			{
-				std::string childIndexValue = std::to_string(i) + "]";
-				UUID childElementID = SaveSystem::LoadValue<UUID>(elements, "ChildID[" + childIndexValue);
-
-				for (auto element : m_UIManager->GetUIElements())
-				{
-					if (element->GetElementID() == childElementID)
-					{
-						grid->AddElement(element);
-						break;
-					}
-				}
-			}
-
-			grid->SetElementIndex(m_ElementCount);
-			m_ElementCount++;
-			m_UIManager->PushUIElement(grid);
-		}
-	}
-
-	void RuntimeLayer::SaveUI()
-	{
-		// TODO(Jeff): Figure out better way to handle containers 
-		YAML::Emitter out;
-		out << YAML::BeginMap; // Root
-		out << YAML::Key << "Elements" << YAML::Value;
-
-		out << YAML::BeginMap; // Elements
-
-		int nonGridCount = 0;
-		for (auto element : m_UIManager->GetUIElements())
-		{
-			// Save all but Grids
-			if (element->GetType() != ElementType::Grid)
-			{
-				nonGridCount++;
-			}
-		}
-
-		SaveSystem::SaveValue(out, "NumberOfElements", nonGridCount);
-
-		int count = 0;
-		for (auto element : m_UIManager->GetUIElements())
-		{
-			// Save all but Grids
-			if (element->GetType() != ElementType::Grid)
-			{
-				std::string indexValue = std::to_string(count) + "]";
-				SaveSystem::SaveValue(out, "ElementType[" + indexValue, (int)element->GetType());
-				SaveSystem::SaveValue(out, "ElementID[" + indexValue, element->GetElementID());
-				SaveSystem::SaveValue(out, "ElementPosition[" + indexValue, element->GetPosition());
-				SaveSystem::SaveValue(out, "ElementSize[" + indexValue, element->GetSize());
-				count++;
-			}
-		}
-
-		int gridCount = 0;
-		for (auto element : m_UIManager->GetUIElements())
-		{
-			// Save all but Grids
-			if (element->GetType() == ElementType::Grid)
-			{
-				gridCount++;
-			}
-		}
-
-		SaveSystem::SaveValue(out, "NumberOfGrids", gridCount);
-
-		count = 0;
-		for (auto element : m_UIManager->GetUIElements())
-		{
-			// Save Grids
-			if (element->GetType() == ElementType::Grid)
-			{
-				UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element.get());
-				std::string indexValue = std::to_string(count) + "]";
-				SaveSystem::SaveValue(out, "GridType[" + indexValue, (int)element->GetType());
-				SaveSystem::SaveValue(out, "GridID[" + indexValue, element->GetElementID());
-				SaveSystem::SaveValue(out, "GridPosition[" + indexValue, element->GetPosition());
-				SaveSystem::SaveValue(out, "GridSize[" + indexValue, element->GetSize());
-				SaveSystem::SaveValue(out, "GridColumns[" + indexValue, grid->GetColumns());
-				SaveSystem::SaveValue(out, "GridMaxStep[" + indexValue, grid->GetMaxStep());
-				SaveSystem::SaveValue(out, "GridMaxSize[" + indexValue, grid->GetMaxSize());
-				SaveSystem::SaveValue(out, "GridNumberOfChildren[" + indexValue, (int)grid->GetChildren().size());
-
-				// Save Children IDs
-				for (int i = 0; i < grid->GetChildren().size(); i++)
-				{
-					std::string childIndexValue = std::to_string(i) + "]";
-					SaveSystem::SaveValue(out, "ChildID[" + childIndexValue, grid->GetChildren()[i]->GetElementID());
-				}
-
-				count++;
-			}
-		}
-
-		out << YAML::EndMap; // Elements
-
-		out << YAML::EndMap; // Root
-
-		std::ofstream fout("Resources/Saves/Test.ui");
-		fout << out.c_str();
 	}
 
 	void RuntimeLayer::ApplyRecommendation(UIRecommendation* recommendation)

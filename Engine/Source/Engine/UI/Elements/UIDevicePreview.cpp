@@ -68,7 +68,7 @@ namespace HomeEnergy
 		m_TitleElement->SetZIndex(1.9f);
 		elementCount++;
 
-		m_DividerElement = CreateRef<UIImage>(glm::vec2(0.0f, 275.0f), glm::vec2(2000.0f, 50.0f));
+		m_DividerElement = CreateRef<UIImage>(glm::vec2(0.0f, 275.0f), glm::vec2(3000.0f, 50.0f));
 		m_DividerElement->SetElementIndex(-1);
 		m_DividerElement->SetImage("Resources/Textures/Black.png");
 		m_DividerElement->SetParentIndex(this->m_ElementIndex);
@@ -113,14 +113,12 @@ namespace HomeEnergy
 		AddElement(m_DividerElement);
 		AddElement(m_IsOnLabelElement);
 		AddElement(m_MLReasonLabelElement);
-		AddElement(m_OnOffButtonElement);
 
 		manager->PushUIElement(m_BGElement);
 		manager->PushUIElement(m_TitleElement);
 		manager->PushUIElement(m_DividerElement);
 		manager->PushUIElement(m_IsOnLabelElement);
 		manager->PushUIElement(m_MLReasonLabelElement);
-		manager->PushUIElement(m_OnOffButtonElement);
 	}
 
 	void UIDevicePreview::Update(float deltaTime)
@@ -151,11 +149,10 @@ namespace HomeEnergy
 		if (!m_IsHidden)
 		{
 			m_BGElement->Render();
-			m_TitleElement->Render();
 			m_DividerElement->Render();
+			m_TitleElement->Render();
 			m_IsOnLabelElement->Render();
 			m_MLReasonLabelElement->Render();
-			m_OnOffButtonElement->Render();
 		}
 	}
 
@@ -167,7 +164,6 @@ namespace HomeEnergy
 		m_DividerElement->SetIsHidden(hidden);
 		m_IsOnLabelElement->SetIsHidden(hidden);
 		m_MLReasonLabelElement->SetIsHidden(hidden);
-		m_OnOffButtonElement->SetIsHidden(hidden);
 	}
 
 	void UIDevicePreview::SetDisableEvents(bool disableEvents)
@@ -178,14 +174,12 @@ namespace HomeEnergy
 		m_DividerElement->SetDisableEvents(disableEvents);
 		m_IsOnLabelElement->SetDisableEvents(disableEvents);
 		m_MLReasonLabelElement->SetDisableEvents(disableEvents);
-		m_OnOffButtonElement->SetDisableEvents(disableEvents);
 	}
 
 	void UIDevicePreview::SetDevice(UIDevice* device)
 	{
 		m_Device = device;
 		UpdatePreview();
-
 	}
 
 	void UIDevicePreview::SetTitle(std::string title)
@@ -213,15 +207,7 @@ namespace HomeEnergy
 
 	void UIDevicePreview::UpdatePreview()
 	{
-		for (auto& childElement : m_Device->GetChildren())
-		{
-			if (childElement->GetType() == ElementType::Text)
-			{
-				UILabel* label = dynamic_cast<UILabel*>(childElement.get());
-				SetTitle(label->GetText());
-			}
-		}
-
+		SetTitle(m_Device->GetDeviceProperties().Name);
 		SetIsOn(m_Device->GetDeviceProperties().IsOn);
 	}
 }

@@ -46,6 +46,5 @@ namespace HomeEnergy
 		// Data
 		Ref<UILabel> m_IsOnLabelElement;
 		Ref<UILabel> m_MLReasonLabelElement;
-		Ref<UIButton> m_OnOffButtonElement;
 	};
 }
