@@ -58,6 +58,17 @@ namespace HomeEnergy
 		m_UIManager = CreateRef<UIManager>();
 
 		m_Client = CreateRef<HttpClient>();
+
+		// Some Preset Colors
+		m_PieChartColors.push_back(glm::vec3(1.0f, 0.0f, 0.0f));
+		m_PieChartColors.push_back(glm::vec3(0.0f, 1.0f, 0.0f));
+		m_PieChartColors.push_back(glm::vec3(0.0f, 0.0f, 1.0f));
+		m_PieChartColors.push_back(glm::vec3(1.0f, 1.0f, 0.0f));
+		m_PieChartColors.push_back(glm::vec3(1.0f, 0.0f, 1.0f));
+		m_PieChartColors.push_back(glm::vec3(0.0f, 1.0f, 1.0f));
+		m_PieChartColors.push_back(glm::vec3(0.5f, 1.0f, 1.0f));
+		m_PieChartColors.push_back(glm::vec3(0.5f, 0.5f, 1.0f));
+		m_PieChartColors.push_back(glm::vec3(0.5f, 0.5f, 0.0f));
 	}
 
 	void RuntimeLayer::OnAttach()
@@ -357,12 +368,63 @@ namespace HomeEnergy
 		m_UsageTitle->SetIsBold(true);
 		m_UIManager->PushUIElement(m_UsageTitle);
 
-		m_GraphImage = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.4f), Application::Get().GetWindow()->GetHeight() / 3.25), glm::vec2(8000.0f, 2000.0f));
-		m_GraphImage->SetElementIndex(m_ElementCount);
+		{
+			m_LargeBarGraph = CreateRef<UIGraph>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(250.0f, 250.0f));
+			GraphData data;
+			data.Type = GraphType::Bar;
+			data.Range.MaxY = 10000;
+
+			data.BarData.Data.push_back(9000);
+			data.BarData.Data.push_back(5000);
+			data.BarData.Data.push_back(4500);
+
+			data.BarData.YAxis.push_back("0");
+			data.BarData.YAxis.push_back("2000");
+			data.BarData.YAxis.push_back("4000");
+			data.BarData.YAxis.push_back("6000");
+			data.BarData.YAxis.push_back("8000");
+			data.BarData.YAxis.push_back("10000");
+
+			data.BarData.XAxis.push_back("August");
+			data.BarData.XAxis.push_back("September");
+			data.BarData.XAxis.push_back("October");
+
+			data.Title = "Month By Month Graph";
+			data.XAxisLabel = "Month";
+			data.YAxisLabel = "Power Usage";
+
+			m_LargeBarGraph->InitializeGraph(m_UIManager, m_ElementCount, data);
+			m_LargeBarGraph->SetZIndex(2.5f);
+			m_LargeBarGraph->SetDisableEvents(true);
+			m_LargeBarGraph->SetIsHidden(true);
+			m_UIManager->PushUIElement(m_LargeBarGraph);
+		}
+
+		m_MiniBarGraph = CreateRef<UIImageButton>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.75f), Application::Get().GetWindow()->GetHeight() / 3.50f), glm::vec2(1000.0f));
+		m_MiniBarGraph->InitializeImageButton(m_UIManager, m_ElementCount);
 		m_ElementCount++;
-		m_GraphImage->SetZIndex(0.5f);
-		m_GraphImage->SetDisableEvents(true);
-		m_UIManager->PushUIElement(m_GraphImage);
+		m_MiniBarGraph->SetZIndex(0.5f);
+		m_MiniBarGraph->SetButtonImage("Resources/Textures/BarGraphIcon.png");
+		m_MiniBarGraph->AssignImageFunction([&]()
+		{
+			m_ShowBarGraph = true;
+			m_ElementPreviewOpened = false;
+			m_ShowPieChart = false;
+		});
+		m_UIManager->PushUIElement(m_MiniBarGraph);
+
+		m_MiniPieChart = CreateRef<UIImageButton>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.55f), Application::Get().GetWindow()->GetHeight() / 3.50f), glm::vec2(1000.0f));
+		m_MiniPieChart->InitializeImageButton(m_UIManager, m_ElementCount);
+		m_ElementCount++;
+		m_MiniPieChart->SetZIndex(0.5f);
+		m_MiniPieChart->SetButtonImage("Resources/Textures/PieChartIcon.png");
+		m_MiniPieChart->AssignImageFunction([&]()
+		{
+			m_ShowBarGraph = false;
+			m_ElementPreviewOpened = false;
+			m_ShowPieChart = true;
+		});
+		m_UIManager->PushUIElement(m_MiniPieChart);
 
 		m_UsageGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.7f), Application::Get().GetWindow()->GetHeight() / 6.0f), glm::vec2(0.5f));
 		m_UsageGrid->SetColumns(4);
@@ -426,6 +488,30 @@ namespace HomeEnergy
 			m_BuildingData->Devices.push_back(DeviceJSONData(reader.GetData()->Devices[i].Name));
 		}
 
+		{
+			m_LargePieChart = CreateRef<UIGraph>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(250.0f, 250.0f));
+			GraphData data;
+			data.Type = GraphType::Pie;
+
+			int index = 0;
+			for (auto& device : m_BuildingData->Devices)
+			{
+				PieSection section;
+				section.Label = device.Name;
+				section.Data = 25;
+				section.Color = m_PieChartColors[index];
+				data.PieData.Sections.push_back(section);
+				index++;
+			}
+
+			data.Title = "Device Power Usage";
+
+			m_LargePieChart->InitializeGraph(m_UIManager, m_ElementCount, data);
+			m_LargePieChart->SetZIndex(2.0f);
+			m_LargePieChart->SetIsHidden(true);
+			m_UIManager->PushUIElement(m_LargePieChart);
+		}
+
 		UpdateData();
 
 
@@ -462,98 +548,6 @@ namespace HomeEnergy
 		//	m_TestLineGraph->InitializeGraph(m_UIManager, m_ElementCount, data);
 		//	m_TestLineGraph->SetZIndex(1.0f);
 		//	m_UIManager->PushUIElement(m_TestLineGraph);
-		//}
-
-		// Bar Test
-		//{
-		//	m_TestBarGraph = CreateRef<UIGraph>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(250.0f, 250.0f));
-		//	GraphData data;
-		//	data.Type = GraphType::Bar;
-		//	data.Range.MaxY = 10000;
-		//
-		//	data.BarData.Data.push_back(9000);
-		//	data.BarData.Data.push_back(5000);
-		//	data.BarData.Data.push_back(4500);
-		//
-		//	data.BarData.YAxis.push_back("0");
-		//	data.BarData.YAxis.push_back("2000");
-		//	data.BarData.YAxis.push_back("4000");
-		//	data.BarData.YAxis.push_back("6000");
-		//	data.BarData.YAxis.push_back("8000");
-		//	data.BarData.YAxis.push_back("10000");
-		//
-		//	data.BarData.XAxis.push_back("August");
-		//	data.BarData.XAxis.push_back("September");
-		//	data.BarData.XAxis.push_back("October");
-		//
-		//	data.Title = "Test Bar Graph";
-		//	data.XAxisLabel = "Month";
-		//	data.YAxisLabel = "Power Usage";
-		//
-		//	m_TestBarGraph->InitializeGraph(m_UIManager, m_ElementCount, data);
-		//	m_TestBarGraph->SetZIndex(1.5f);
-		//	m_UIManager->PushUIElement(m_TestBarGraph);
-		//}
-
-		// Pie Test
-		//{
-		//	m_TestPieGraph = CreateRef<UIGraph>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(250.0f, 250.0f));
-		//	GraphData data;
-		//	data.Type = GraphType::Pie;
-		//
-		//	{
-		//		PieSection section;
-		//		section.Label = "Halo CE";
-		//		section.Data = 24;
-		//		section.Color = glm::vec3(0.0f, 1.0f, 0.0f);
-		//		data.PieData.Sections.push_back(section);
-		//	}
-		//
-		//	{
-		//		PieSection section;
-		//		section.Label = "Halo 2";
-		//		section.Data = 27;
-		//		section.Color = glm::vec3(0.0f, 0.0f, 1.0f);
-		//		data.PieData.Sections.push_back(section);
-		//	}
-		//
-		//	{
-		//		PieSection section;
-		//		section.Label = "Halo 3";
-		//		section.Data = 35;
-		//		section.Color = glm::vec3(0.0f, 1.0f, 1.0f);
-		//		data.PieData.Sections.push_back(section);
-		//	}
-		//
-		//	{
-		//		PieSection section;
-		//		section.Label = "Halo 4";
-		//		section.Data = 7;
-		//		section.Color = glm::vec3(1.0f, 0.0f, 1.0f);
-		//		data.PieData.Sections.push_back(section);
-		//	}
-		//
-		//	{
-		//		PieSection section;
-		//		section.Label = "Halo 5";
-		//		section.Data = 2;
-		//		section.Color = glm::vec3(1.0f, 0.5f, 1.0f);
-		//		data.PieData.Sections.push_back(section);
-		//	}
-		//
-		//	{
-		//		PieSection section;
-		//		section.Label = "Halo Infinite";
-		//		section.Data = 5;
-		//		section.Color = glm::vec3(1.0f, 1.0f, 0.5f);
-		//		data.PieData.Sections.push_back(section);
-		//	}
-		//
-		//	data.Title = "Favourite Halo Games";
-		//
-		//	m_TestPieGraph->InitializeGraph(m_UIManager, m_ElementCount, data);
-		//	m_TestPieGraph->SetZIndex(1.0f);
-		//	m_UIManager->PushUIElement(m_TestPieGraph);
 		//}
 	}
 
@@ -824,6 +818,8 @@ namespace HomeEnergy
 		}
 
 		m_ElementPreview->SetIsHidden(!m_ElementPreviewOpened);
+		m_LargeBarGraph->SetIsHidden(!m_ShowBarGraph);
+		m_LargePieChart->SetIsHidden(!m_ShowPieChart);
 
 		Application::Get().GetFramebuffer()->Unbind();
 	}
@@ -965,6 +961,8 @@ namespace HomeEnergy
 					case ElementType::Device:
 					{
 						m_ElementPreviewOpened = true;
+						m_ShowBarGraph = false;
+						m_ShowPieChart = false;
 						m_SelectSource->Play(glm::vec3(0.0f));
 
 						UIDevice* device = dynamic_cast<UIDevice*>(m_SelectedElement.get());
@@ -994,6 +992,7 @@ namespace HomeEnergy
 					}
 					default:
 						m_ElementPreviewOpened = false;
+						m_ShowBarGraph = false;
 						break;
 				}
 				m_SelectedElement->SetIsPressed(true);
@@ -1001,6 +1000,7 @@ namespace HomeEnergy
 			else
 			{
 				m_ElementPreviewOpened = false;
+				m_ShowBarGraph = false;
 				m_SelectedElement = nullptr;
 			}
 		}

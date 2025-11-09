@@ -76,6 +76,8 @@ namespace HomeEnergy
 
 		int m_ElementCount = 0;
 
+		std::vector<glm::vec3> m_PieChartColors;
+
 		// Global Building
 		TimeOfYear m_TimeOfYear;
 		float m_Temperature = 22.4f;
@@ -114,12 +116,18 @@ namespace HomeEnergy
 		// Power Usage
 		Ref<UIImage> m_UsageBG;
 		Ref<UILabel> m_UsageTitle;
-		Ref<UIImage> m_GraphImage;
 		Ref<UIGridContainer> m_UsageGrid;
 		Ref<UIBlock> m_CurrentBlock;
 		Ref<UIBlock> m_AverageBlock;
 		Ref<UIBlock> m_PeakBlock;
 		Ref<UIBlock> m_TodayBlock;
+		Ref<UIImageButton> m_MiniBarGraph;
+		Ref<UIImageButton> m_MiniPieChart;
+
+		bool m_ShowBarGraph = false;
+		bool m_ShowPieChart = false;
+		Ref<UIGraph> m_LargeBarGraph;
+		Ref<UIGraph> m_LargePieChart;
 
 		BuildingJSONData* m_BuildingData;
 
@@ -137,8 +145,6 @@ namespace HomeEnergy
 
 		// Temp
 		Ref<UIGraph> m_TestLineGraph;
-		Ref<UIGraph> m_TestBarGraph;
-		Ref<UIGraph> m_TestPieGraph;
 	};
 }
 

@@ -221,12 +221,12 @@ namespace HomeEnergy
 		{
 			case GraphType::Line:
 			{
-				m_GraphBG = CreateRef<UIImage>(glm::vec2(100.0f, 125.0f), glm::vec2(m_WorldSize.x * 25.0f, m_WorldSize.y * 25.0f));
+				m_GraphBG = CreateRef<UIImage>(glm::vec2(100.0f, 125.0f), glm::vec2(m_WorldSize.x * 40.0f, m_WorldSize.y * 25.0f));
 				break;
 			}
 			case GraphType::Bar:
 			{
-				m_GraphBG = CreateRef<UIImage>(glm::vec2(100.0f, 125.0f), glm::vec2(m_WorldSize.x * 25.0f, m_WorldSize.y * 25.0f));
+				m_GraphBG = CreateRef<UIImage>(glm::vec2(100.0f, 125.0f), glm::vec2(m_WorldSize.x * 40.0f, m_WorldSize.y * 25.0f));
 				break;
 			}
 			case GraphType::Pie:
@@ -383,7 +383,7 @@ namespace HomeEnergy
 			}
 			case GraphType::Pie:
 			{
-				m_LegendLabel = CreateRef<UILabel>(glm::vec2(450.0f, 250.0f), m_WorldSize * 2.0f);
+				m_LegendLabel = CreateRef<UILabel>(glm::vec2(400.0f, 250.0f), m_WorldSize * 2.0f);
 				m_LegendLabel->SetText("Legend");
 				m_LegendLabel->SetElementIndex(elementCount);
 				m_LegendLabel->SetZIndex(0.5f);
@@ -393,7 +393,7 @@ namespace HomeEnergy
 
 				for (int i = 0; i < data.PieData.Sections.size(); i++)
 				{
-					Ref<UILabel> sectionLabel = CreateRef<UILabel>(glm::vec2(400.0f, ((i + 1) * -25.0f) + 245.0f), m_WorldSize / 1.2f);
+					Ref<UILabel> sectionLabel = CreateRef<UILabel>(glm::vec2(350.0f, ((i + 1) * -25.0f) + 245.0f), m_WorldSize / 1.2f);
 					
 					std::ostringstream dataStream;
 					dataStream << std::fixed << std::setprecision(2) << data.PieData.Sections[i].Data;
@@ -407,7 +407,7 @@ namespace HomeEnergy
 					elementCount++;
 					m_LegendData.push_back(sectionLabel);
 
-					Ref<UIImage> colorIcon = CreateRef<UIImage>(glm::vec2(375.0f, ((i + 1) * -25.0f) + 250.0f), m_WorldSize / 1.2f);
+					Ref<UIImage> colorIcon = CreateRef<UIImage>(glm::vec2(325.0f, ((i + 1) * -25.0f) + 250.0f), m_WorldSize / 1.2f);
 					colorIcon->SetImage("Resources/Textures/White.png");
 					colorIcon->SetElementIndex(elementCount);
 					colorIcon->SetColor(glm::vec4(data.PieData.Sections[i].Color.x, data.PieData.Sections[i].Color.y, data.PieData.Sections[i].Color.z, 1.0f));
