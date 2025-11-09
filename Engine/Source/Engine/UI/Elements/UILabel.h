@@ -4,6 +4,13 @@
 
 namespace HomeEnergy
 {
+	enum class TextAlignment
+	{
+		Left = 0,
+		Center,
+		Right
+	};
+
 	class Font;
 	class UILabel : public UIElement
 	{
@@ -22,11 +29,16 @@ namespace HomeEnergy
 		glm::vec3 GetColor() { return m_Color; }
 		void SetColor(glm::vec3 color) { m_Color = color; }
 
-		Ref<Font> GetFont() { return m_Font; }
+		float GetRotation() { return m_Rotation; }
+		void SetRotation(float rotation) { m_Rotation = rotation; }
+
+		TextAlignment& GetTextAlignment() { return m_Alignment; }
+		void SetTextAlignment(TextAlignment alignment) { m_Alignment = alignment; }
 
 	private:
 		std::string m_Text;
-		Ref<Font> m_Font;
+		TextAlignment m_Alignment = TextAlignment::Left;
+		float m_Rotation = 0.0f;
 		glm::vec3 m_Color = glm::vec3(1.0f);
 	};
 }

@@ -11,7 +11,6 @@ namespace HomeEnergy
 {
 	UILabel::UILabel(glm::vec2 position, glm::vec2 size)
 	{
-		m_Font = CreateRef<Font>("Resources/Fonts/Arial/arial.ttf");
         m_Type = ElementType::Text;
         m_Text = "Test";
         m_LocalPosition = position;
@@ -23,7 +22,6 @@ namespace HomeEnergy
 
     UILabel::UILabel(glm::vec2 position, glm::vec2 size, UUID elementID)
     {
-        m_Font = CreateRef<Font>("Resources/Fonts/Arial/arial.ttf");
         m_Type = ElementType::Text;
         m_Text = "Test";
         m_LocalPosition = position;
@@ -36,7 +34,6 @@ namespace HomeEnergy
 	UILabel::UILabel(glm::vec2 position, glm::vec2 size, std::string text)
 	{
 		m_Text = text;
-		m_Font = CreateRef<Font>("Resources/Fonts/Arial/arial.ttf");
         m_Type = ElementType::Text;
         m_LocalPosition = position;
         m_WorldPosition = position;
@@ -47,7 +44,6 @@ namespace HomeEnergy
 
     UILabel::~UILabel()
     {
-        m_Font.reset();
         m_Text = "";
     }
 

@@ -19,6 +19,7 @@ namespace HomeEnergy
 		Block,
 		Recommendation,
 		ImageButton,
+		Graph,
 	};
 
 	class Mesh;

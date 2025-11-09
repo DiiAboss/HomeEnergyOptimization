@@ -110,14 +110,14 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;ENERGY_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;Engine\Libraries\pytorch\include;Engine\Libraries\pytorch\include\torch\csrc\api\include;Engine\Libraries\fmod\include;Engine\Libraries\json\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;Engine\Libraries\pytorch\include;Engine\Libraries\pytorch\include\torch\csrc\api\include;Engine\Libraries\fmod\include;Engine\Libraries\json\include;Engine\Libraries\msdf\msdfgen;Engine\Libraries\msdf\msdf-atlas-gen</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\freetype\libs;Engine\Libraries\yaml\libs\Debug;Engine\Libraries\libcurl\libs;Engine\Libraries\pytorch\libs\Debug;Engine\Libraries\fmod\libs\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;freetype.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;c10.lib;c10_cuda.lib;torch.lib;torch_cpu.lib;torch_cuda.lib;fmod_vc.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\msdf\msdfgen\bin\Debug\freetype;Engine\Libraries\yaml\libs\Debug;Engine\Libraries\libcurl\libs;Engine\Libraries\pytorch\libs\Debug;Engine\Libraries\fmod\libs\Debug;Engine\Libraries\msdf\msdfgen\bin\Debug\msdfgen;Engine\Libraries\msdf\bin\Debug\msdf-atlas-gen;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;c10.lib;c10_cuda.lib;torch.lib;torch_cpu.lib;torch_cuda.lib;fmod_vc.lib;msdf-atlas-gen.lib;msdfgen.lib;freetype.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -128,14 +128,14 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;ENERGY_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;Engine\Libraries\pytorch\include;Engine\Libraries\pytorch\include\torch\csrc\api\include;Engine\Libraries\fmod\include;Engine\Libraries\json\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;Engine\Libraries\pytorch\include;Engine\Libraries\pytorch\include\torch\csrc\api\include;Engine\Libraries\fmod\include;Engine\Libraries\json\include;Engine\Libraries\msdf\msdfgen;Engine\Libraries\msdf\msdf-atlas-gen</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\freetype\libs;Engine\Libraries\yaml\libs\Release;Engine\Libraries\libcurl\libs;Engine\Libraries\pytorch\libs\Release;Engine\Libraries\fmod\libs\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;freetype.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;c10.lib;c10_cuda.lib;torch.lib;torch_cpu.lib;torch_cuda.lib;fmod_vc.lib;opengl32.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\msdf\msdfgen\bin\Release\freetype;Engine\Libraries\yaml\libs\Release;Engine\Libraries\libcurl\libs;Engine\Libraries\pytorch\libs\Release;Engine\Libraries\fmod\libs\Release;Engine\Libraries\msdf\msdfgen\bin\Debug\msdfgen;Engine\Libraries\msdf\bin\Release\msdf-atlas-gen;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;c10.lib;c10_cuda.lib;torch.lib;torch_cpu.lib;torch_cuda.lib;fmod_vc.lib;msdf-atlas-gen.lib;msdfgen.lib;freetype.lib;opengl32.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -185,6 +185,7 @@
     <ClCompile Include="Engine\Source\Engine\UI\UICanvas.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIBlock.cpp" />
     <ClCompile Include="Engine\Source\Engine\UI\Elements\UIImageButton.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIGraph.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Editor\Source\Editor\EditorLayer.h" />
@@ -232,6 +233,7 @@
     <ClInclude Include="Engine\Source\Engine\UI\UICanvas.h" />
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIBlock.h" />
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIImageButton.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIGraph.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

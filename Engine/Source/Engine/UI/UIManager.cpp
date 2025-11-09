@@ -48,7 +48,7 @@ namespace HomeEnergy
 	{
 		for (auto element : m_Elements)
 		{
-			if (element->GetParentIndex() == -1)
+			if (element->GetParentIndex() == -1 && element->GetType() == ElementType::Graph)
 			{
 				element->Render();
 			}

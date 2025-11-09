@@ -4,6 +4,29 @@
 
 namespace HomeEnergy
 {
+	namespace Utils
+	{
+		static GLenum HomeEnergyImageFormatToGLDataFormat(ImageFormat format)
+		{
+			switch (format)
+			{
+				case ImageFormat::RGB8:  return GL_RGB;
+				case ImageFormat::RGBA8: return GL_RGBA;
+			}
+			return 0;
+		}
+
+		static GLenum HomeEnergyImageFormatToGLInternalFormat(ImageFormat format)
+		{
+			switch (format)
+			{
+				case ImageFormat::RGB8:  return GL_RGB8;
+				case ImageFormat::RGBA8: return GL_RGBA8;
+			}
+			return 0;
+		}
+	}
+
 	Texture::Texture(std::filesystem::path path)
 	{
 		stbi_set_flip_vertically_on_load(true);
@@ -23,10 +46,38 @@ namespace HomeEnergy
 		LoadFromRawData(imageData, (uint32_t)imageData.size());
 	}
 
+	Texture::Texture(const TextureSpecification& specification) : m_Specification(specification), m_Width(m_Specification.Width), m_Height(m_Specification.Height)
+	{
+		m_InternalFormat = Utils::HomeEnergyImageFormatToGLInternalFormat(m_Specification.Format);
+		m_DataFormat = Utils::HomeEnergyImageFormatToGLDataFormat(m_Specification.Format);
+
+		glCreateTextures(GL_TEXTURE_2D, 1, &m_RendererID);
+		glTextureStorage2D(m_RendererID, 1, m_InternalFormat, m_Width, m_Height);
+
+		glTextureParameteri(m_RendererID, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTextureParameteri(m_RendererID, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	}
+
+	uint32_t Texture::GetWidth() const
+	{
+		return m_Width;
+	}
+
+	uint32_t Texture::GetHeight() const
+	{
+		return m_Height;
+	}
+
 	void Texture::Bind(uint32_t slot)
 	{
 		glActiveTexture(GL_TEXTURE0 + slot);
 		glBindTexture(GL_TEXTURE_2D, m_RendererID);
+	}
+
+	void Texture::SetData(void* data, uint32_t size)
+	{
+		uint32_t bpp = m_DataFormat == GL_RGBA ? 4 : 3;
+		glTextureSubImage2D(m_RendererID, 0, 0, 0, m_Width, m_Height, m_DataFormat, GL_UNSIGNED_BYTE, data);
 	}
 
 	void Texture::SetRawData(const std::vector<unsigned char> data, uint32_t size)

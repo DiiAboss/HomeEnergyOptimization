@@ -11,6 +11,7 @@
 #include "Engine/UI/Elements/UIContainer.h"
 #include "Engine/UI/Elements/UIDevicePreview.h"
 #include "Engine/UI/Elements/UIDevice.h"
+#include "Engine/UI/Elements/UIGraph.h"
 #include "Engine/UI/Elements/UIGridContainer.h"
 #include "Engine/UI/Elements/UIRecommendation.h"
 #include <imgui.h>
@@ -77,9 +78,9 @@ namespace HomeEnergy
 		m_RefreshButton->SetZIndex(0.5f);
 		m_RefreshButton->SetButtonImage("Resources/Textures/Refresh.png");
 		m_RefreshButton->AssignImageFunction([&]()
-			{
-				UpdateData();
-			});
+		{
+			UpdateData();
+		});
 		m_UIManager->PushUIElement(m_RefreshButton);
 
 		m_SettingsButton = CreateRef<UIImageButton>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.15f), Application::Get().GetWindow()->GetHeight() / 1.075f), glm::vec2(500.0f));
@@ -88,50 +89,50 @@ namespace HomeEnergy
 		m_SettingsButton->SetZIndex(0.5f);
 		m_SettingsButton->SetButtonImage("Resources/Textures/Settings.png");
 		m_SettingsButton->AssignImageFunction([&]()
+		{
+			// Settings menu open
 			{
-				// Settings menu open
-				{
-					Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
-					RecomendationInformation info;
-					info.DeviceTitle = "refrigerator";
-					info.MLReason = "ML recommends turning on this device.";
-					info.TurnOn = true;
-					rec->Initialize(m_UIManager, m_ElementCount, this, info);
-					m_ElementCount++;
-					rec->SetDisableEvents(true);
-					m_ReccomendationGrid->AddElement(rec);
-					m_UIManager->PushUIElement(rec);
-					m_Recommendations.push_back(rec.get());
-				}
+				Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
+				RecomendationInformation info;
+				info.DeviceTitle = "refrigerator";
+				info.MLReason = "ML recommends turning on this device.";
+				info.TurnOn = true;
+				rec->Initialize(m_UIManager, m_ElementCount, this, info);
+				m_ElementCount++;
+				rec->SetDisableEvents(true);
+				m_ReccomendationGrid->AddElement(rec);
+				m_UIManager->PushUIElement(rec);
+				m_Recommendations.push_back(rec.get());
+			}
 
-				{
-					Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
-					RecomendationInformation info;
-					info.DeviceTitle = "living_room_light";
-					info.MLReason = "ML recommends turning off this device.";
-					info.TurnOn = false;
-					rec->Initialize(m_UIManager, m_ElementCount, this, info);
-					m_ElementCount++;
-					rec->SetDisableEvents(true);
-					m_ReccomendationGrid->AddElement(rec);
-					m_UIManager->PushUIElement(rec);
-					m_Recommendations.push_back(rec.get());
-				}
+			{
+				Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
+				RecomendationInformation info;
+				info.DeviceTitle = "living_room_light";
+				info.MLReason = "ML recommends turning off this device.";
+				info.TurnOn = false;
+				rec->Initialize(m_UIManager, m_ElementCount, this, info);
+				m_ElementCount++;
+				rec->SetDisableEvents(true);
+				m_ReccomendationGrid->AddElement(rec);
+				m_UIManager->PushUIElement(rec);
+				m_Recommendations.push_back(rec.get());
+			}
 
-				{
-					Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
-					RecomendationInformation info;
-					info.DeviceTitle = "bedroom_light";
-					info.MLReason = "ML recommends turning off this device.";
-					info.TurnOn = false;
-					rec->Initialize(m_UIManager, m_ElementCount, this, info);
-					m_ElementCount++;
-					rec->SetDisableEvents(true);
-					m_ReccomendationGrid->AddElement(rec);
-					m_UIManager->PushUIElement(rec);
-					m_Recommendations.push_back(rec.get());
-				}
-			});
+			{
+				Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
+				RecomendationInformation info;
+				info.DeviceTitle = "bedroom_light";
+				info.MLReason = "ML recommends turning off this device.";
+				info.TurnOn = false;
+				rec->Initialize(m_UIManager, m_ElementCount, this, info);
+				m_ElementCount++;
+				rec->SetDisableEvents(true);
+				m_ReccomendationGrid->AddElement(rec);
+				m_UIManager->PushUIElement(rec);
+				m_Recommendations.push_back(rec.get());
+			}
+		});
 		m_UIManager->PushUIElement(m_SettingsButton);
 
 		m_ExitButton = CreateRef<UIImageButton>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.1f), Application::Get().GetWindow()->GetHeight() / 1.075f), glm::vec2(500.0f));
@@ -140,9 +141,9 @@ namespace HomeEnergy
 		m_ExitButton->SetZIndex(0.5f);
 		m_ExitButton->SetButtonImage("Resources/Textures/Exit.png");
 		m_ExitButton->AssignImageFunction([&]()
-			{
-				exit(0);
-			});
+		{
+			exit(0);
+		});
 		m_UIManager->PushUIElement(m_ExitButton);
 
 		m_ProgramTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 1.07f), glm::vec2(1000.0f));
@@ -378,6 +379,134 @@ namespace HomeEnergy
 		}
 
 		UpdateData();
+
+
+		//// Line Test
+		{
+			m_TestLineGraph = CreateRef<UIGraph>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(250.0f, 250.0f));
+			GraphData data;
+			data.Type = GraphType::Line;
+			data.Range.MaxY = 9;
+			data.Range.MaxX = 5;
+			data.LineData.Points.push_back({ 1.0f, 1.0f });
+			data.LineData.Points.push_back({ 2.0f, 3.0f });
+			data.LineData.Points.push_back({ 3.0f, 2.0f });
+			data.LineData.Points.push_back({ 4.0f, 6.0f });
+			data.LineData.Points.push_back({ 5.0f, 9.0f });
+
+			data.LineData.YAxis.push_back("0");
+			data.LineData.YAxis.push_back("2");
+			data.LineData.YAxis.push_back("4");
+			data.LineData.YAxis.push_back("6");
+			data.LineData.YAxis.push_back("8");
+			data.LineData.YAxis.push_back("10");
+
+			data.LineData.XAxis.push_back("1");
+			data.LineData.XAxis.push_back("2");
+			data.LineData.XAxis.push_back("3");
+			data.LineData.XAxis.push_back("4");
+			data.LineData.XAxis.push_back("5");
+
+			data.Title = "Test Line Graph";
+			data.XAxisLabel = "X Data";
+			data.YAxisLabel = "Y Data";
+
+			m_TestLineGraph->InitializeGraph(m_UIManager, m_ElementCount, data);
+			m_TestLineGraph->SetZIndex(1.0f);
+			m_UIManager->PushUIElement(m_TestLineGraph);
+		}
+
+		// Bar Test
+		//{
+		//	m_TestBarGraph = CreateRef<UIGraph>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(250.0f, 250.0f));
+		//	GraphData data;
+		//	data.Type = GraphType::Bar;
+		//	data.Range.MaxY = 10000;
+		//
+		//	data.BarData.Data.push_back(9000);
+		//	data.BarData.Data.push_back(5000);
+		//	data.BarData.Data.push_back(4500);
+		//
+		//	data.BarData.YAxis.push_back("0");
+		//	data.BarData.YAxis.push_back("2000");
+		//	data.BarData.YAxis.push_back("4000");
+		//	data.BarData.YAxis.push_back("6000");
+		//	data.BarData.YAxis.push_back("8000");
+		//	data.BarData.YAxis.push_back("10000");
+		//
+		//	data.BarData.XAxis.push_back("August");
+		//	data.BarData.XAxis.push_back("September");
+		//	data.BarData.XAxis.push_back("October");
+		//
+		//	data.Title = "Test Bar Graph";
+		//	data.XAxisLabel = "Month";
+		//	data.YAxisLabel = "Power Usage";
+		//
+		//	m_TestBarGraph->InitializeGraph(m_UIManager, m_ElementCount, data);
+		//	m_TestBarGraph->SetZIndex(1.5f);
+		//	m_UIManager->PushUIElement(m_TestBarGraph);
+		//}
+
+		// Pie Test
+		//{
+		//	m_TestPieGraph = CreateRef<UIGraph>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(250.0f, 250.0f));
+		//	GraphData data;
+		//	data.Type = GraphType::Pie;
+		//
+		//	{
+		//		PieSection section;
+		//		section.Label = "Halo CE";
+		//		section.Data = 24;
+		//		section.Color = glm::vec3(0.0f, 1.0f, 0.0f);
+		//		data.PieData.Sections.push_back(section);
+		//	}
+		//
+		//	{
+		//		PieSection section;
+		//		section.Label = "Halo 2";
+		//		section.Data = 27;
+		//		section.Color = glm::vec3(0.0f, 0.0f, 1.0f);
+		//		data.PieData.Sections.push_back(section);
+		//	}
+		//
+		//	{
+		//		PieSection section;
+		//		section.Label = "Halo 3";
+		//		section.Data = 35;
+		//		section.Color = glm::vec3(0.0f, 1.0f, 1.0f);
+		//		data.PieData.Sections.push_back(section);
+		//	}
+		//
+		//	{
+		//		PieSection section;
+		//		section.Label = "Halo 4";
+		//		section.Data = 7;
+		//		section.Color = glm::vec3(1.0f, 0.0f, 1.0f);
+		//		data.PieData.Sections.push_back(section);
+		//	}
+		//
+		//	{
+		//		PieSection section;
+		//		section.Label = "Halo 5";
+		//		section.Data = 2;
+		//		section.Color = glm::vec3(1.0f, 0.5f, 1.0f);
+		//		data.PieData.Sections.push_back(section);
+		//	}
+		//
+		//	{
+		//		PieSection section;
+		//		section.Label = "Halo Infinite";
+		//		section.Data = 5;
+		//		section.Color = glm::vec3(1.0f, 1.0f, 0.5f);
+		//		data.PieData.Sections.push_back(section);
+		//	}
+		//
+		//	data.Title = "Favourite Halo Games";
+		//
+		//	m_TestPieGraph->InitializeGraph(m_UIManager, m_ElementCount, data);
+		//	m_TestPieGraph->SetZIndex(1.0f);
+		//	m_UIManager->PushUIElement(m_TestPieGraph);
+		//}
 	}
 
 	void RuntimeLayer::OnDetach()
@@ -785,39 +914,39 @@ namespace HomeEnergy
 
 				switch (m_SelectedElement->GetType())
 				{
-				case ElementType::Device:
-				{
-					m_ElementPreviewOpened = true;
-					m_SelectSource->Play(glm::vec3(0.0f));
+					case ElementType::Device:
+					{
+						m_ElementPreviewOpened = true;
+						m_SelectSource->Play(glm::vec3(0.0f));
 
-					UIDevice* device = dynamic_cast<UIDevice*>(m_SelectedElement.get());
-					m_ElementPreview->SetDevice(device);
-					break;
-				}
-				case ElementType::Button:
-				{
-					m_SelectSource->Play(glm::vec3(0.0f));
-					UIButton* button = dynamic_cast<UIButton*>(m_SelectedElement.get());
-					button->OnPressed();
-					break;
-				}
-				case ElementType::Toggle:
-				{
-					m_SelectSource->Play(glm::vec3(0.0f));
-					UIToggle* toggle = dynamic_cast<UIToggle*>(m_SelectedElement.get());
-					toggle->OnPressed();
-					break;
-				}
-				case ElementType::ImageButton:
-				{
-					m_SelectSource->Play(glm::vec3(0.0f));
-					UIImageButton* imageButton = dynamic_cast<UIImageButton*>(m_SelectedElement.get());
-					imageButton->OnImagePressed();
-					break;
-				}
-				default:
-					m_ElementPreviewOpened = false;
-					break;
+						UIDevice* device = dynamic_cast<UIDevice*>(m_SelectedElement.get());
+						m_ElementPreview->SetDevice(device);
+						break;
+					}
+					case ElementType::Button:
+					{
+						m_SelectSource->Play(glm::vec3(0.0f));
+						UIButton* button = dynamic_cast<UIButton*>(m_SelectedElement.get());
+						button->OnPressed();
+						break;
+					}
+					case ElementType::Toggle:
+					{
+						m_SelectSource->Play(glm::vec3(0.0f));
+						UIToggle* toggle = dynamic_cast<UIToggle*>(m_SelectedElement.get());
+						toggle->OnPressed();
+						break;
+					}
+					case ElementType::ImageButton:
+					{
+						m_SelectSource->Play(glm::vec3(0.0f));
+						UIImageButton* imageButton = dynamic_cast<UIImageButton*>(m_SelectedElement.get());
+						imageButton->OnImagePressed();
+						break;
+					}
+					default:
+						m_ElementPreviewOpened = false;
+						break;
 				}
 				m_SelectedElement->SetIsPressed(true);
 			}

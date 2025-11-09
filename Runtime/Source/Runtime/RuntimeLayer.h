@@ -29,6 +29,7 @@ namespace HomeEnergy
 	class UIBlock;
 	class UIToggle;
 	class UILabel;
+	class UIGraph;
 	class UIRecommendation;
 	class UIDevice;
 	class SoundSource;
@@ -131,6 +132,11 @@ namespace HomeEnergy
 		Ref<SoundSource> m_HoverSource;
 		Ref<Sound> m_SelectSound;
 		Ref<Sound> m_HoverSound;
+
+		// Temp
+		Ref<UIGraph> m_TestLineGraph;
+		Ref<UIGraph> m_TestBarGraph;
+		Ref<UIGraph> m_TestPieGraph;
 	};
 }
 
