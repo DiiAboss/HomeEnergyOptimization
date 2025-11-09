@@ -66,16 +66,18 @@ namespace HomeEnergy
         SetElementIndex(elementCount);
         elementCount++;
 
-        m_Visual = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(m_WorldSize.x, m_WorldSize.y));
+        m_Visual = CreateRef<UIImage>(glm::vec2(-10.0f, 15.0f), glm::vec2(m_WorldSize.x + 20.0f, m_WorldSize.y + 20.0f));
         m_Visual->SetImage("Resources/Textures/White.png");
         m_Visual->SetElementIndex(elementCount);
         elementCount++;
 
-        m_Label = CreateRef<UILabel>(glm::vec2(0.0f, 25.0f), glm::vec2(250.0f));
+        m_Label = CreateRef<UILabel>(glm::vec2(0.0f, 30.0f), glm::vec2(250.0f));
         m_Label->SetText(label);
         m_Label->SetElementIndex(elementCount);
         m_Label->SetZIndex(0.5f);
         m_Label->SetColor(glm::vec3(0.0f));
+        m_Label->SetIsBold(true);
+        m_Label->SetTextAlignment(TextAlignment::Center);
         elementCount++;
 
         glm::vec2 dataPosition;
@@ -84,11 +86,12 @@ namespace HomeEnergy
         else
             dataPosition = glm::vec2(0.0f, -5.0f);
 
-        m_Data = CreateRef<UILabel>(dataPosition, glm::vec2(750.0f));
+        m_Data = CreateRef<UILabel>(dataPosition, glm::vec2(500.0f));
         m_Data->SetText("");
         m_Data->SetElementIndex(elementCount);
         m_Data->SetZIndex(0.5f);
         m_Data->SetColor(glm::vec3(0.0f));
+        m_Data->SetTextAlignment(TextAlignment::Center);
         elementCount++;
 
         m_Visual->SetParentIndex(this->m_ElementIndex);

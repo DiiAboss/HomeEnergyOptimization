@@ -65,6 +65,7 @@ namespace HomeEnergy
 		m_GraphShader = CreateRef<Shader>("Resources/Shaders/graph.vert", "Resources/Shaders/graph.frag");
 
 		m_Font = CreateRef<Font>("Resources/Fonts/OpenSans/OpenSans-Regular.ttf");
+		m_BoldFont = CreateRef<Font>("Resources/Fonts/OpenSans/OpenSans-Bold.ttf");
 
 		glGenVertexArrays(1, &m_GraphVAO);
 		glGenBuffers(1, &m_GraphVBO);
@@ -133,7 +134,11 @@ namespace HomeEnergy
 				glm::mat4 trans = glm::mat4(1.0f);
 				trans = glm::translate(glm::mat4(1.0f), glm::vec3(uiLabel->GetPosition().x, uiLabel->GetPosition().y, uiLabel->GetZIndex())) * glm::rotate(glm::mat4(1.0f), glm::radians(uiLabel->GetRotation()), glm::vec3(0.0, 0.0, 1.0)) * glm::scale(glm::mat4(1.0f), glm::vec3(uiLabel->GetSize().x, uiLabel->GetSize().y, 1.0f));
 				
-				const auto& fontGeometry = m_Font->GetMSDFData()->FontGeometry;
+				Ref<Font> font = m_Font;
+				if (uiLabel->GetIsBold())
+					font = m_BoldFont;
+
+				const auto& fontGeometry = font->GetMSDFData()->FontGeometry;
 
 				double lineWidth = 0.0;
 				for (size_t i = 0; i < uiLabel->GetText().size(); i++)
@@ -158,7 +163,7 @@ namespace HomeEnergy
 				}
 
 				const auto& metrics = fontGeometry.getMetrics();
-				Ref<Texture> fontAtlas = m_Font->GetAtlasTexture();
+				Ref<Texture> fontAtlas = font->GetAtlasTexture();
 				std::string text = uiLabel->GetText();
 
 				float lineSpacing = 0.0f;

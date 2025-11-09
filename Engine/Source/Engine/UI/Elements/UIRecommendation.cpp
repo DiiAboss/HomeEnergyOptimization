@@ -71,11 +71,13 @@ namespace HomeEnergy
 		m_BG->SetElementIndex(elementCount);
 		elementCount++;
 
-		m_DeviceTitle = CreateRef<UILabel>(glm::vec2(0.0f, 25.0f), glm::vec2(500.0f));
+		m_DeviceTitle = CreateRef<UILabel>(glm::vec2(0.0f, 30.0f), glm::vec2(300.0f));
 		m_DeviceTitle->SetText(info.DeviceTitle);
 		m_DeviceTitle->SetElementIndex(elementCount);
 		m_DeviceTitle->SetColor(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
 		m_DeviceTitle->SetZIndex(0.5f);
+		m_DeviceTitle->SetTextAlignment(TextAlignment::Center);
+		m_DeviceTitle->SetIsBold(true);
 		elementCount++;
 
 		m_PreBlock = CreateRef<UIBlock>(glm::vec2(-50.0f, -10.0f), glm::vec2(600.0f, 400.0f));
@@ -101,10 +103,11 @@ namespace HomeEnergy
 		m_MLReason->SetElementIndex(elementCount);
 		m_MLReason->SetColor(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
 		m_MLReason->SetZIndex(0.5f);
+		m_MLReason->SetTextAlignment(TextAlignment::Center);
 		elementCount++;
 
 		m_ApplyButton = CreateRef<UIButton>(glm::vec2(-50.0f, -70.0f), glm::vec2(250.0f));
-		m_ApplyButton->InitializeButton(manager, elementCount, "Apply", glm::vec2(500.0f, 200.0f));
+		m_ApplyButton->InitializeButton(manager, elementCount, "Apply", glm::vec2(700.0f, 250.0f));
 		m_ApplyButton->SetColor(glm::vec4((2 / 255.0f), (75 / 255.0f), (12 / 255.0f), 1.0f));
 		m_ApplyButton->SetTextColor(glm::vec3(1.0f));
 		m_ApplyButton->SetZIndex(0.5f);
@@ -116,8 +119,8 @@ namespace HomeEnergy
 		elementCount++;
 
 		m_IgnoreButton = CreateRef<UIButton>(glm::vec2(50.0f, -70.0f), glm::vec2(250.0f));
-		m_IgnoreButton->InitializeButton(manager, elementCount, "Ignore", glm::vec2(500.0f, 200.0f));
-		m_IgnoreButton->SetColor(glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		m_IgnoreButton->InitializeButton(manager, elementCount, "Ignore", glm::vec2(700.0f, 250.0f));
+		m_IgnoreButton->SetColor(glm::vec4(0.9f, 0.9f, 0.9f, 1.0f));
 		m_IgnoreButton->SetTextColor(glm::vec3(0.0f));
 		m_IgnoreButton->SetZIndex(0.5f);
 		m_IgnoreButton->AssignFunction([&]()

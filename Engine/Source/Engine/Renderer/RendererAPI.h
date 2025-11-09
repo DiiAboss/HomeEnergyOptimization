@@ -47,6 +47,7 @@ namespace HomeEnergy
 		Ref<Shader> m_GraphShader;
 
 		Ref<Font> m_Font;
+		Ref<Font> m_BoldFont;
 
 		GLuint m_GraphVAO, m_GraphVBO;
 

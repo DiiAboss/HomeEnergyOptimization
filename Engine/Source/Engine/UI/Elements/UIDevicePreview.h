@@ -25,6 +25,7 @@ namespace HomeEnergy
 
 		virtual void SetIsHidden(bool hidden) override;
 		virtual void SetDisableEvents(bool disableEvents) override;
+		virtual void SetZIndex(float zIndex) override;
 
 		void SetDevice(UIDevice* device);
 		void SetTitle(std::string title);

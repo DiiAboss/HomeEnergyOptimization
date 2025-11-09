@@ -56,9 +56,10 @@ namespace HomeEnergy
 		// Create Background Image
 		m_BGElement = CreateRef<UIImage>(glm::vec2(0.0f), m_WorldSize);
 		m_BGElement->SetElementIndex(-1);
-		m_BGElement->SetImage("Resources/Textures/BG.png");
+		m_BGElement->SetImage("Resources/Textures/White.png");
 		m_BGElement->SetParentIndex(this->m_ElementIndex);
 		m_BGElement->SetElementIndex(elementCount);
+		m_BGElement->SetColor(glm::vec4(0.7f, 0.7f, 0.7f, 1.0f));
 		m_BGElement->SetZIndex(1.0f);
 		elementCount++;
 
@@ -66,6 +67,8 @@ namespace HomeEnergy
 		m_TitleElement->SetParentIndex(this->m_ElementIndex);
 		m_TitleElement->SetElementIndex(elementCount);
 		m_TitleElement->SetZIndex(1.9f);
+		m_TitleElement->SetColor(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+		m_TitleElement->SetTextAlignment(TextAlignment::Center);
 		elementCount++;
 
 		m_DividerElement = CreateRef<UIImage>(glm::vec2(0.0f, 275.0f), glm::vec2(3000.0f, 50.0f));
@@ -80,6 +83,7 @@ namespace HomeEnergy
 		m_IsOnLabelElement->SetParentIndex(this->m_ElementIndex);
 		m_IsOnLabelElement->SetElementIndex(elementCount);
 		m_IsOnLabelElement->SetZIndex(1.9f);
+		m_IsOnLabelElement->SetTextAlignment(TextAlignment::Center);
 		elementCount++;
 
 		m_MLReasonLabelElement = CreateRef<UILabel>(glm::vec2(0.0f, 100.0f), glm::vec2(400.0f));
@@ -87,26 +91,6 @@ namespace HomeEnergy
 		m_MLReasonLabelElement->SetElementIndex(elementCount);
 		m_MLReasonLabelElement->SetZIndex(1.9f);
 		elementCount++;
-
-		//m_OnOffButtonElement = CreateRef<UIButton>(glm::vec2(0.0f, -250.0f), glm::vec2(1000, 1000));
-		//m_OnOffButtonElement->InitializeButton(manager, elementCount, "Power");
-		//m_OnOffButtonElement->SetParentIndex(this->m_ElementIndex);
-		//m_OnOffButtonElement->SetZIndex(1.5f);
-		//m_OnOffButtonElement->AssignFunction([&]()
-		//{
-		//	m_Device->GetDeviceProperties().IsOn = !m_Device->GetDeviceProperties().IsOn;
-		//	m_Device->GetDeviceProperties().MLWarn = false;
-		//	m_Device->GetDeviceProperties().MLReason = "ML recommends maintaining current state";
-		//
-		//	nlohmann::json j;
-		//	j["device_id"] = m_Device->GetDeviceProperties().Name;
-		//	j["action"] = (int)m_Device->GetDeviceProperties().IsOn;
-		//
-		//	Debug::Log(LogType::Warning, j.dump(4));
-		//
-		//	HttpClient::SendTON8N(j.dump(4));
-		//	UpdatePreview();
-		//});
 
 		AddElement(m_BGElement);
 		AddElement(m_TitleElement);
@@ -119,6 +103,8 @@ namespace HomeEnergy
 		manager->PushUIElement(m_DividerElement);
 		manager->PushUIElement(m_IsOnLabelElement);
 		manager->PushUIElement(m_MLReasonLabelElement);
+
+		SetZIndex(2.0f);
 	}
 
 	void UIDevicePreview::Update(float deltaTime)
@@ -174,6 +160,16 @@ namespace HomeEnergy
 		m_DividerElement->SetDisableEvents(disableEvents);
 		m_IsOnLabelElement->SetDisableEvents(disableEvents);
 		m_MLReasonLabelElement->SetDisableEvents(disableEvents);
+	}
+
+	void UIDevicePreview::SetZIndex(float zIndex)
+	{
+		m_ZIndex = zIndex;
+		m_BGElement->SetZIndex(zIndex);
+		m_TitleElement->SetZIndex(zIndex + 0.5f);
+		m_DividerElement->SetZIndex(zIndex + 0.5f);
+		m_IsOnLabelElement->SetZIndex(zIndex + 0.5f);
+		m_MLReasonLabelElement->SetZIndex(zIndex + 0.5f);
 	}
 
 	void UIDevicePreview::SetDevice(UIDevice* device)

@@ -78,20 +78,21 @@ namespace HomeEnergy
 		m_DeviceBG->SetZIndex(0.2f);
 		elementCount++;
 
-		m_DeviceTitle = CreateRef<UILabel>(glm::vec2(0.0f, 25.0f), glm::vec2(750.0f));
+		m_DeviceTitle = CreateRef<UILabel>(glm::vec2(-100.0f, 15.0f), glm::vec2(300.0f));
 		m_DeviceTitle->SetText(m_DeviceProperties.Name);
 		m_DeviceTitle->SetElementIndex(elementCount);
 		m_DeviceTitle->SetColor(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
 		m_DeviceTitle->SetZIndex(0.5f);
+		m_DeviceTitle->SetIsBold(true);
 		elementCount++;
 
-		m_DeviceStatus = CreateRef<UILabel>(glm::vec2(0.0f, -10.0f), glm::vec2(250.0f));
+		m_DeviceStatus = CreateRef<UILabel>(glm::vec2(-100.0f, -10.0f), glm::vec2(250.0f));
 		m_DeviceStatus->SetElementIndex(elementCount);
 		m_DeviceStatus->SetColor(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
 		m_DeviceStatus->SetZIndex(0.5f);
 		elementCount++;
 
-		m_DevicePower = CreateRef<UILabel>(glm::vec2(0.0f, -25.0f), glm::vec2(250.0f));
+		m_DevicePower = CreateRef<UILabel>(glm::vec2(-100.0f, -30.0f), glm::vec2(250.0f));
 		m_DevicePower->SetText("Power: " + std::to_string(m_DeviceProperties.Power));
 		m_DevicePower->SetElementIndex(elementCount);
 		m_DevicePower->SetColor(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));

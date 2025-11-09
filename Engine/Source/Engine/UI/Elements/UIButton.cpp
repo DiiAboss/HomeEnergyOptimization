@@ -71,7 +71,7 @@ namespace HomeEnergy
 		SetElementIndex(elementCount);
 		elementCount++;
 
-		m_Visual = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(buttonSize.x, buttonSize.y));
+		m_Visual = CreateRef<UIImage>(glm::vec2(-10.0f, 5.0f), glm::vec2(buttonSize.x, buttonSize.y));
 		m_Visual->SetImage("Resources/Textures/White.png");
 		m_Visual->SetElementIndex(elementCount);
 		elementCount++;
@@ -81,6 +81,8 @@ namespace HomeEnergy
 		m_Label->SetElementIndex(elementCount);
 		m_Label->SetZIndex(0.5f);
 		m_Label->SetColor(glm::vec3(0.0f));
+		m_Label->SetIsBold(true);
+		m_Label->SetTextAlignment(TextAlignment::Center);
 		elementCount++;
 
 		m_Visual->SetParentIndex(this->m_ElementIndex);

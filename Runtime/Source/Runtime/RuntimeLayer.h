@@ -61,7 +61,7 @@ namespace HomeEnergy
 		bool OnKeyPressed(KeyPressedEvent& e);
 		bool OnMouseButtonPressed(MouseButtonPressedEvent& e);
 
-		void RemoveRecommendation(UIRecommendation* recommendation);
+		void RemoveRecommendation(Ref<UIRecommendation> recommendation);
 
 		Ref<UIManager> m_UIManager;
 		Ref<UIElement> m_HoveredElement;
@@ -101,7 +101,9 @@ namespace HomeEnergy
 		Ref<UILabel> m_RecommendationTitle;
 		Ref<UIGridContainer> m_ReccomendationGrid;
 		Ref<UILabel> m_NoReccomendationLabel;
-		std::vector<UIRecommendation*> m_Recommendations;
+		std::vector< Ref<UIRecommendation>> m_Recommendations;
+		Ref<UIButton> m_ApplyAllButton;
+		Ref<UIButton> m_IgnoreAllButton;
 
 		// Devices
 		Ref<UIImage> m_DeviceBG;

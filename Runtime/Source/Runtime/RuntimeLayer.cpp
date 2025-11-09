@@ -102,7 +102,7 @@ namespace HomeEnergy
 				rec->SetDisableEvents(true);
 				m_ReccomendationGrid->AddElement(rec);
 				m_UIManager->PushUIElement(rec);
-				m_Recommendations.push_back(rec.get());
+				m_Recommendations.push_back(rec);
 			}
 
 			{
@@ -116,7 +116,7 @@ namespace HomeEnergy
 				rec->SetDisableEvents(true);
 				m_ReccomendationGrid->AddElement(rec);
 				m_UIManager->PushUIElement(rec);
-				m_Recommendations.push_back(rec.get());
+				m_Recommendations.push_back(rec);
 			}
 
 			{
@@ -130,7 +130,7 @@ namespace HomeEnergy
 				rec->SetDisableEvents(true);
 				m_ReccomendationGrid->AddElement(rec);
 				m_UIManager->PushUIElement(rec);
-				m_Recommendations.push_back(rec.get());
+				m_Recommendations.push_back(rec);
 			}
 		});
 		m_UIManager->PushUIElement(m_SettingsButton);
@@ -146,13 +146,14 @@ namespace HomeEnergy
 		});
 		m_UIManager->PushUIElement(m_ExitButton);
 
-		m_ProgramTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 1.07f), glm::vec2(1000.0f));
+		m_ProgramTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 1.07f), glm::vec2(800.0f));
 		m_ProgramTitle->SetText("Smart Home Energy Optimizer");
 		m_ProgramTitle->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
 		m_ProgramTitle->SetDisableEvents(true);
 		m_ProgramTitle->SetZIndex(0.5f);
 		m_ProgramTitle->SetColor(glm::vec3(0.0f));
+		m_ProgramTitle->SetIsBold(true);
 		m_UIManager->PushUIElement(m_ProgramTitle);
 
 		m_ConditionBG = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2), Application::Get().GetWindow()->GetHeight() / 1.24f), glm::vec2(Application::Get().GetWindow()->GetWidth() * 8.5f, Application::Get().GetWindow()->GetHeight() * 1.4f));
@@ -163,13 +164,14 @@ namespace HomeEnergy
 		m_ConditionBG->SetColor(glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
 		m_UIManager->PushUIElement(m_ConditionBG);
 
-		m_ConditionTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 7.0f), Application::Get().GetWindow()->GetHeight() / 1.18f), glm::vec2(500.0f));
+		m_ConditionTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 9.0f), Application::Get().GetWindow()->GetHeight() / 1.18f), glm::vec2(500.0f));
 		m_ConditionTitle->SetText("Current Conditions");
 		m_ConditionTitle->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
 		m_ConditionTitle->SetZIndex(0.5f);
 		m_ConditionTitle->SetDisableEvents(true);
 		m_ConditionTitle->SetColor(glm::vec3(0.0f));
+		m_ConditionTitle->SetIsBold(true);
 		m_UIManager->PushUIElement(m_ConditionTitle);
 
 		m_ConditionGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 5.0f), Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(0.5f));
@@ -185,6 +187,7 @@ namespace HomeEnergy
 		m_TemperatureBlock->SetElementIndex(m_ElementCount);
 		m_TemperatureBlock->SetDisableEvents(true);
 		m_TemperatureBlock->SetBlockText("0.0C");
+		m_TemperatureBlock->SetZIndex(1.0f);
 		m_ElementCount++;
 		m_UIManager->PushUIElement(m_TemperatureBlock);
 		m_ConditionGrid->AddElement(m_TemperatureBlock);
@@ -194,6 +197,7 @@ namespace HomeEnergy
 		m_HumidityBlock->SetElementIndex(m_ElementCount);
 		m_HumidityBlock->SetDisableEvents(true);
 		m_HumidityBlock->SetBlockText("0%");
+		m_HumidityBlock->SetZIndex(1.0f);
 		m_ElementCount++;
 		m_UIManager->PushUIElement(m_HumidityBlock);
 		m_ConditionGrid->AddElement(m_HumidityBlock);
@@ -203,6 +207,7 @@ namespace HomeEnergy
 		m_PowerBlock->SetElementIndex(m_ElementCount);
 		m_PowerBlock->SetDisableEvents(true);
 		m_PowerBlock->SetBlockText("2,450W");
+		m_PowerBlock->SetZIndex(1.0f);
 		m_ElementCount++;
 		m_UIManager->PushUIElement(m_PowerBlock);
 		m_ConditionGrid->AddElement(m_PowerBlock);
@@ -212,6 +217,7 @@ namespace HomeEnergy
 		m_OccupancyBlock->SetElementIndex(m_ElementCount);
 		m_OccupancyBlock->SetDisableEvents(true);
 		m_OccupancyBlock->SetBlockText("0");
+		m_OccupancyBlock->SetZIndex(1.0f);
 		m_ElementCount++;
 		m_UIManager->PushUIElement(m_OccupancyBlock);
 		m_ConditionGrid->AddElement(m_OccupancyBlock);
@@ -225,18 +231,19 @@ namespace HomeEnergy
 		m_RecommendationBG->SetColor(glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
 		m_UIManager->PushUIElement(m_RecommendationBG);
 
-		m_RecommendationTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 6.5f), Application::Get().GetWindow()->GetHeight() / 1.55f), glm::vec2(500.0f));
+		m_RecommendationTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 9.0f), Application::Get().GetWindow()->GetHeight() / 1.55f), glm::vec2(500.0f));
 		m_RecommendationTitle->SetText("ML Recommendations");
 		m_RecommendationTitle->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
 		m_RecommendationTitle->SetZIndex(0.5f);
 		m_RecommendationTitle->SetColor(glm::vec3(0.0f));
 		m_RecommendationTitle->SetDisableEvents(true);
+		m_RecommendationTitle->SetIsBold(true);
 		m_UIManager->PushUIElement(m_RecommendationTitle);
 
-		m_ReccomendationGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(0.5f));
+		m_ReccomendationGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 1.75f), glm::vec2(0.5f));
 		m_ReccomendationGrid->SetColumns(8);
-		m_ReccomendationGrid->SetMaxStep(200);
+		m_ReccomendationGrid->SetMaxStep(400);
 		m_ReccomendationGrid->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
 		m_ReccomendationGrid->SetDisableEvents(true);
@@ -249,7 +256,42 @@ namespace HomeEnergy
 		m_NoReccomendationLabel->SetZIndex(0.5f);
 		m_NoReccomendationLabel->SetColor(glm::vec3(0.0f));
 		m_NoReccomendationLabel->SetDisableEvents(true);
+		m_NoReccomendationLabel->SetTextAlignment(TextAlignment::Center);
 		m_UIManager->PushUIElement(m_NoReccomendationLabel);
+
+		m_ApplyAllButton = CreateRef<UIButton>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 1.225f, Application::Get().GetWindow()->GetHeight() / 1.55f), glm::vec2(250.0f));
+		m_ApplyAllButton->InitializeButton(m_UIManager, m_ElementCount, "Apply All", glm::vec2(750.0f, 250.0f));
+		m_ApplyAllButton->SetColor(glm::vec4(0.9f, 0.9f, 0.9f, 1.0f));
+		m_ApplyAllButton->SetTextColor(glm::vec3(0.0f));
+		m_ApplyAllButton->SetZIndex(1.5f);
+		m_ApplyAllButton->AssignFunction([&]()
+		{
+			auto recommendationsCopy = m_Recommendations;
+			for (auto& recommendation : recommendationsCopy)
+			{
+				ApplyRecommendation(recommendation.get());
+			}
+
+		});
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_ApplyAllButton);
+
+		m_IgnoreAllButton = CreateRef<UIButton>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 1.15f, Application::Get().GetWindow()->GetHeight() / 1.55f), glm::vec2(250.0f));
+		m_IgnoreAllButton->InitializeButton(m_UIManager, m_ElementCount, "Ignore All", glm::vec2(750.0f, 250.0f));
+		m_IgnoreAllButton->SetColor(glm::vec4(0.9f, 0.9f, 0.9f, 1.0f));
+		m_IgnoreAllButton->SetTextColor(glm::vec3(0.0f));
+		m_IgnoreAllButton->SetZIndex(1.5f);
+		m_IgnoreAllButton->AssignFunction([&]()
+		{
+			auto recommendationsCopy = m_Recommendations;
+			for (auto& recommendation : recommendationsCopy)
+			{
+				IgnoreRecommendation(recommendation.get());
+			}
+
+		});
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_IgnoreAllButton);
 
 		// Devices
 		m_DeviceBG = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 3.65f), Application::Get().GetWindow()->GetHeight() / 4.0f), glm::vec2(Application::Get().GetWindow()->GetWidth() * 4.0f, Application::Get().GetWindow()->GetHeight() * 4.5f));
@@ -267,6 +309,7 @@ namespace HomeEnergy
 		m_DeviceTitle->SetZIndex(0.5f);
 		m_DeviceTitle->SetColor(glm::vec3(0.0f));
 		m_DeviceTitle->SetDisableEvents(true);
+		m_DeviceTitle->SetIsBold(true);
 		m_UIManager->PushUIElement(m_DeviceTitle);
 
 		m_DeviceGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 2.75), glm::vec2(0.5f));
@@ -311,6 +354,7 @@ namespace HomeEnergy
 		m_UsageTitle->SetZIndex(0.5f);
 		m_UsageTitle->SetColor(glm::vec3(0.0f));
 		m_UsageTitle->SetDisableEvents(true);
+		m_UsageTitle->SetIsBold(true);
 		m_UIManager->PushUIElement(m_UsageTitle);
 
 		m_GraphImage = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.4f), Application::Get().GetWindow()->GetHeight() / 3.25), glm::vec2(8000.0f, 2000.0f));
@@ -320,7 +364,7 @@ namespace HomeEnergy
 		m_GraphImage->SetDisableEvents(true);
 		m_UIManager->PushUIElement(m_GraphImage);
 
-		m_UsageGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.8f), Application::Get().GetWindow()->GetHeight() / 6.0f), glm::vec2(0.5f));
+		m_UsageGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.7f), Application::Get().GetWindow()->GetHeight() / 6.0f), glm::vec2(0.5f));
 		m_UsageGrid->SetColumns(4);
 		m_UsageGrid->SetMaxStep(200);
 		m_UsageGrid->SetElementIndex(m_ElementCount);
@@ -333,6 +377,7 @@ namespace HomeEnergy
 		m_CurrentBlock->SetElementIndex(m_ElementCount);
 		m_CurrentBlock->SetDisableEvents(true);
 		m_CurrentBlock->SetBlockText("2400W");
+		m_CurrentBlock->SetZIndex(1.0f);
 		m_ElementCount++;
 		m_UIManager->PushUIElement(m_CurrentBlock);
 		m_UsageGrid->AddElement(m_CurrentBlock);
@@ -342,6 +387,7 @@ namespace HomeEnergy
 		m_AverageBlock->SetElementIndex(m_ElementCount);
 		m_AverageBlock->SetDisableEvents(true);
 		m_AverageBlock->SetBlockText("1900W");
+		m_AverageBlock->SetZIndex(1.0f);
 		m_ElementCount++;
 		m_UIManager->PushUIElement(m_AverageBlock);
 		m_UsageGrid->AddElement(m_AverageBlock);
@@ -351,6 +397,7 @@ namespace HomeEnergy
 		m_PeakBlock->SetElementIndex(m_ElementCount);
 		m_PeakBlock->SetDisableEvents(true);
 		m_PeakBlock->SetBlockText("3200W");
+		m_PeakBlock->SetZIndex(1.0f);
 		m_ElementCount++;
 		m_UIManager->PushUIElement(m_PeakBlock);
 		m_UsageGrid->AddElement(m_PeakBlock);
@@ -360,6 +407,7 @@ namespace HomeEnergy
 		m_TodayBlock->SetElementIndex(m_ElementCount);
 		m_TodayBlock->SetDisableEvents(true);
 		m_TodayBlock->SetBlockText("45.2kWh");
+		m_TodayBlock->SetZIndex(1.0f);
 		m_ElementCount++;
 		m_UIManager->PushUIElement(m_TodayBlock);
 		m_UsageGrid->AddElement(m_TodayBlock);
@@ -382,39 +430,39 @@ namespace HomeEnergy
 
 
 		//// Line Test
-		{
-			m_TestLineGraph = CreateRef<UIGraph>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(250.0f, 250.0f));
-			GraphData data;
-			data.Type = GraphType::Line;
-			data.Range.MaxY = 9;
-			data.Range.MaxX = 5;
-			data.LineData.Points.push_back({ 1.0f, 1.0f });
-			data.LineData.Points.push_back({ 2.0f, 3.0f });
-			data.LineData.Points.push_back({ 3.0f, 2.0f });
-			data.LineData.Points.push_back({ 4.0f, 6.0f });
-			data.LineData.Points.push_back({ 5.0f, 9.0f });
-
-			data.LineData.YAxis.push_back("0");
-			data.LineData.YAxis.push_back("2");
-			data.LineData.YAxis.push_back("4");
-			data.LineData.YAxis.push_back("6");
-			data.LineData.YAxis.push_back("8");
-			data.LineData.YAxis.push_back("10");
-
-			data.LineData.XAxis.push_back("1");
-			data.LineData.XAxis.push_back("2");
-			data.LineData.XAxis.push_back("3");
-			data.LineData.XAxis.push_back("4");
-			data.LineData.XAxis.push_back("5");
-
-			data.Title = "Test Line Graph";
-			data.XAxisLabel = "X Data";
-			data.YAxisLabel = "Y Data";
-
-			m_TestLineGraph->InitializeGraph(m_UIManager, m_ElementCount, data);
-			m_TestLineGraph->SetZIndex(1.0f);
-			m_UIManager->PushUIElement(m_TestLineGraph);
-		}
+		//{
+		//	m_TestLineGraph = CreateRef<UIGraph>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(250.0f, 250.0f));
+		//	GraphData data;
+		//	data.Type = GraphType::Line;
+		//	data.Range.MaxY = 9;
+		//	data.Range.MaxX = 5;
+		//	data.LineData.Points.push_back({ 1.0f, 1.0f });
+		//	data.LineData.Points.push_back({ 2.0f, 3.0f });
+		//	data.LineData.Points.push_back({ 3.0f, 2.0f });
+		//	data.LineData.Points.push_back({ 4.0f, 6.0f });
+		//	data.LineData.Points.push_back({ 5.0f, 9.0f });
+		//
+		//	data.LineData.YAxis.push_back("0");
+		//	data.LineData.YAxis.push_back("2");
+		//	data.LineData.YAxis.push_back("4");
+		//	data.LineData.YAxis.push_back("6");
+		//	data.LineData.YAxis.push_back("8");
+		//	data.LineData.YAxis.push_back("10");
+		//
+		//	data.LineData.XAxis.push_back("1");
+		//	data.LineData.XAxis.push_back("2");
+		//	data.LineData.XAxis.push_back("3");
+		//	data.LineData.XAxis.push_back("4");
+		//	data.LineData.XAxis.push_back("5");
+		//
+		//	data.Title = "Test Line Graph";
+		//	data.XAxisLabel = "X Data";
+		//	data.YAxisLabel = "Y Data";
+		//
+		//	m_TestLineGraph->InitializeGraph(m_UIManager, m_ElementCount, data);
+		//	m_TestLineGraph->SetZIndex(1.0f);
+		//	m_UIManager->PushUIElement(m_TestLineGraph);
+		//}
 
 		// Bar Test
 		//{
@@ -542,7 +590,7 @@ namespace HomeEnergy
 					rec->SetDisableEvents(true);
 					m_ReccomendationGrid->AddElement(rec);
 					m_UIManager->PushUIElement(rec);
-					m_Recommendations.push_back(rec.get());
+					m_Recommendations.push_back(rec);
 				}
 			}
 		}
@@ -960,14 +1008,30 @@ namespace HomeEnergy
 		return false;
 	}
 
-	void RuntimeLayer::RemoveRecommendation(UIRecommendation* recommendation)
+	void RuntimeLayer::RemoveRecommendation(Ref<UIRecommendation> recommendation)
 	{
-		m_UIManager->RemoveElement(recommendation);
-		m_Recommendations.erase(std::remove(m_Recommendations.begin(), m_Recommendations.end(), recommendation), m_Recommendations.end());
+		if (recommendation != nullptr)
+		{
+			m_UIManager->RemoveElement(recommendation);
+			m_Recommendations.erase(std::remove(m_Recommendations.begin(), m_Recommendations.end(), recommendation), m_Recommendations.end());
+		}
+
+		bool allNull = true;
+		for (auto& rec : m_Recommendations)
+		{
+			if (rec)
+				allNull = false;
+		}
+
+		if (allNull)
+			m_Recommendations.clear();
 	}
 
 	void RuntimeLayer::ApplyRecommendation(UIRecommendation* recommendation)
 	{
+		if (!recommendation)
+			return;
+
 		for (int i = 0; i < m_Devices.size(); i++)
 		{
 			if (m_Devices[i]->GetDeviceProperties().Name == recommendation->GetRecomendationInformation().DeviceTitle)
@@ -978,13 +1042,29 @@ namespace HomeEnergy
 
 		recommendation->SetIsDisabled(true);
 
-		RemoveRecommendation(recommendation);
+		for (auto& rec : m_Recommendations)
+		{
+			if (rec.get() == recommendation)
+			{
+				RemoveRecommendation(rec);
+			}
+		}
+
 	}
 
 	void RuntimeLayer::IgnoreRecommendation(UIRecommendation* recommendation)
 	{
+		if (!recommendation)
+			return;
+
 		recommendation->SetIsDisabled(true);
 
-		RemoveRecommendation(recommendation);
+		for (auto& rec : m_Recommendations)
+		{
+			if (rec.get() == recommendation)
+			{
+				RemoveRecommendation(rec);
+			}
+		}
 	}
 }

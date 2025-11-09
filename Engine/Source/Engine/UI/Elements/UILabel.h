@@ -35,10 +35,14 @@ namespace HomeEnergy
 		TextAlignment& GetTextAlignment() { return m_Alignment; }
 		void SetTextAlignment(TextAlignment alignment) { m_Alignment = alignment; }
 
+		bool GetIsBold() { return m_IsBold; }
+		void SetIsBold(bool isBold) { m_IsBold = isBold; }
+
 	private:
 		std::string m_Text;
 		TextAlignment m_Alignment = TextAlignment::Left;
 		float m_Rotation = 0.0f;
 		glm::vec3 m_Color = glm::vec3(1.0f);
+		bool m_IsBold = false;
 	};
 }
