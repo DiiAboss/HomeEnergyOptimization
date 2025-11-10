@@ -254,23 +254,19 @@ namespace HomeEnergy
 					std::vector<TextVertex> textVertices;
 					textVertices.resize(4);
 
-					int elementID = uiLabel->GetElementID();
+					int elementID = element->GetElementID();
 
 					textVertices[0].Position = glm::vec4(quadMin, 0.0f, 1.0f);
 					textVertices[0].TexCoord = texCoordMin;
-					textVertices[0].ElementID = elementID;
 
 					textVertices[1].Position = glm::vec4(quadMin.x, quadMax.y, 0.0f, 1.0f);
 					textVertices[1].TexCoord = { texCoordMin.x, texCoordMax.y };
-					textVertices[1].ElementID = elementID;
 
 					textVertices[2].Position = glm::vec4(quadMax, 0.0f, 1.0f);
 					textVertices[2].TexCoord = texCoordMax;
-					textVertices[2].ElementID = elementID;
 
 					textVertices[3].Position = glm::vec4(quadMax.x, quadMin.y, 0.0f, 1.0f);
 					textVertices[3].TexCoord = { texCoordMax.x, texCoordMin.y };
-					textVertices[3].ElementID = elementID;
 
 					std::vector<uint32_t> textIndices = {
 					0, 1, 2, 2, 3, 0,       // Front face
@@ -284,6 +280,7 @@ namespace HomeEnergy
 					m_TextShader->SetUniformVector4("u_Color", glm::vec4(uiLabel->GetColor().x, uiLabel->GetColor().y, uiLabel->GetColor().z, 1.0f));
 					m_TextShader->SetUniformFloat("u_PxRange", 4.0f);
 					m_TextShader->SetUniformFloat("u_FontScale", 1.0f);
+					m_TextShader->SetUniformInt("u_ElementIndex", uiLabel->GetElementIndex());
 
 					//bool isBold = false;
 					//bool isItalic = false;
@@ -319,9 +316,6 @@ namespace HomeEnergy
 
 					glEnableVertexAttribArray(1);
 					glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(TextVertex), (void*)offsetof(TextVertex, TexCoord));
-
-					glEnableVertexAttribArray(2);
-					glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, sizeof(TextVertex), (void*)offsetof(TextVertex, ElementID));
 
 					glBindVertexArray(0);
 

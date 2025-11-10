@@ -18,7 +18,6 @@ namespace HomeEnergy
 	{
 		glm::vec3 Position;
 		glm::vec2 TexCoord;
-		int ElementID = -1;
 	};
 
 	class Mesh;

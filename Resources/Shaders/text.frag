@@ -1,12 +1,12 @@
 #version 410 core
 
 in vec2 v_TexCoord;
-flat in int v_ElementIndex;
 
 uniform sampler2D u_Font;
 uniform vec4 u_Color;     // Text color
 uniform float u_PxRange;  // Pixel range (from MSDF generator)
 uniform float u_FontScale;
+uniform int u_ElementIndex;
 
 out vec4 FragColor;
 out int o_ElementIndex;
@@ -24,5 +24,5 @@ void main() {
     float alpha = clamp(screenPxDistance + 0.5, 0.0, 1.0);
 
     FragColor = vec4(u_Color.rgb, u_Color.a * alpha);
-	o_ElementIndex = v_ElementIndex;
+	o_ElementIndex = u_ElementIndex;
 }
