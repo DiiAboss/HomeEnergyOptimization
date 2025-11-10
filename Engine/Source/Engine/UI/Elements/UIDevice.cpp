@@ -52,6 +52,12 @@ namespace HomeEnergy
 			m_DeviceToggle->SetState(false);
 			m_DeviceStatus->SetText("Status: Off");
 		}
+
+		std::ostringstream powerStr;
+		powerStr << std::fixed << std::setprecision(2) << m_DeviceProperties.Usage << "W";
+
+		std::string powerFinal = "Power: " + powerStr.str();
+		m_DevicePower->SetText(powerFinal);
 	}
 
 	void UIDevice::Render()
@@ -93,7 +99,7 @@ namespace HomeEnergy
 		elementCount++;
 
 		m_DevicePower = CreateRef<UILabel>(glm::vec2(-100.0f, -30.0f), glm::vec2(250.0f));
-		m_DevicePower->SetText("Power: " + std::to_string(m_DeviceProperties.Power));
+		m_DevicePower->SetText("Power: " + std::to_string(m_DeviceProperties.Usage));
 		m_DevicePower->SetElementIndex(elementCount);
 		m_DevicePower->SetColor(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
 		m_DevicePower->SetZIndex(0.5f);

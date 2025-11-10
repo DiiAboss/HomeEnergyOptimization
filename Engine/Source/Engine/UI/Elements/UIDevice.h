@@ -23,7 +23,7 @@ namespace HomeEnergy
 		DeviceType Type = DeviceType::Light;
 
 		// Data
-		float Power = 0.0f;
+		float Usage = 0.0f;
 		bool IsOn = false;
 	};
 
@@ -45,8 +45,6 @@ namespace HomeEnergy
 		void InitialzeDevice(DeviceProperties properties, Ref<UIManager> manager, int& elementCount);
 
 		DeviceProperties& GetDeviceProperties() { return m_DeviceProperties; }
-
-		
 
 	private:
 		DeviceProperties m_DeviceProperties;

@@ -485,7 +485,9 @@ namespace HomeEnergy
 
 		for (size_t i = 0; i < 4; i++)
 		{
-			m_BuildingData->Devices.push_back(DeviceJSONData(reader.GetData()->Devices[i].Name));
+			DeviceJSONData deviceData = DeviceJSONData(reader.GetData()->Devices[i].Name);
+			deviceData.DeviceUsage = reader.GetData()->Devices[i].DeviceUsage;
+			m_BuildingData->Devices.push_back(deviceData);
 		}
 
 		{
@@ -493,12 +495,18 @@ namespace HomeEnergy
 			GraphData data;
 			data.Type = GraphType::Pie;
 
+			m_CurrentPower = 0.0f;
+			for (auto& device : m_BuildingData->Devices)
+			{
+				m_CurrentPower += device.DeviceUsage;
+			}
+
 			int index = 0;
 			for (auto& device : m_BuildingData->Devices)
 			{
 				PieSection section;
 				section.Label = device.Name;
-				section.Data = 25;
+				section.Data = (device.DeviceUsage / m_CurrentPower) * 10.0f;
 				section.Color = m_PieChartColors[index];
 				data.PieData.Sections.push_back(section);
 				index++;
@@ -586,6 +594,75 @@ namespace HomeEnergy
 					m_UIManager->PushUIElement(rec);
 					m_Recommendations.push_back(rec);
 				}
+				
+				// Update device data
+				m_CurrentPower = 0.0f;
+				for (auto& device : m_Devices)
+				{
+					for (auto deviceData : m_BuildingData->Devices)
+					{
+						if (device->GetDeviceProperties().Name == deviceData.Name)
+						{
+							m_CurrentPower += deviceData.DeviceUsage;
+							device->GetDeviceProperties().Usage = deviceData.DeviceUsage;
+						}
+					}
+				}
+
+				if (m_PeakPower < m_CurrentPower)
+					m_PeakPower = m_CurrentPower;
+
+				m_AveragePower = m_CurrentPower / m_Devices.size();
+
+				m_TodayPower += m_CurrentPower;
+			}
+
+			std::ostringstream currentStream;
+			currentStream << std::fixed << std::setprecision(2) << m_CurrentPower << "W";
+			m_CurrentBlock->SetBlockText(currentStream.str());
+			m_PowerBlock->SetBlockText(currentStream.str());
+
+			std::ostringstream averageStream;
+			averageStream << std::fixed << std::setprecision(2) << m_AveragePower << "W";
+			m_AverageBlock->SetBlockText(averageStream.str());
+
+			std::ostringstream peakStream;
+			peakStream << std::fixed << std::setprecision(2) << m_PeakPower << "W";
+			m_PeakBlock->SetBlockText(peakStream.str());
+
+			float todayConverted = m_TodayPower * (24.0f / 100);
+			std::ostringstream todayStream;
+			todayStream << std::fixed << std::setprecision(2) << todayConverted << "KW/h";
+			m_TodayBlock->SetBlockText(todayStream.str());
+
+			m_ThisMonthPower += m_CurrentPower;
+
+			// Update Graphs
+
+			{
+				GraphData data = m_LargeBarGraph->GetGraphData();
+				
+				data.BarData.Data.push_back(m_LastLastMonthPower);
+				data.BarData.Data.push_back(m_LastMonthPower);
+				data.BarData.Data.push_back(m_ThisMonthPower);
+
+				m_LargeBarGraph->UpdateGraphData(data);
+			}
+
+			{
+				GraphData data = m_LargePieChart->GetGraphData();
+				int index = 0;
+				for (auto& device : m_BuildingData->Devices)
+				{
+					PieSection section;
+					section.Label = device.Name;
+					section.Data = (device.DeviceUsage / m_CurrentPower) * 10.0f;
+					section.Color = m_PieChartColors[index];
+					data.PieData.Sections[index] = section;
+					index++;
+				}
+
+				m_LargePieChart->UpdateGraphData(data);
 			}
 		}
 
@@ -613,14 +690,13 @@ namespace HomeEnergy
 
 		std::ostringstream tempStream;
 		tempStream << std::fixed << std::setprecision(2) << m_Temperature << "C"; // TODO(Figure out Deg symbol)
-		//m_TemperatureLabel->SetText(tempStream.str());
 
 		std::ostringstream humStream;
 		humStream << std::fixed << std::setprecision(2) << m_Humidity << "%";
-		//m_HumidityLabel->SetText(humStream.str());
 
 		m_TemperatureBlock->SetBlockText(tempStream.str());
 		m_HumidityBlock->SetBlockText(humStream.str());
+
 		m_UIManager->UpdateElements(deltaTime);
 	}
 
@@ -993,6 +1069,7 @@ namespace HomeEnergy
 					default:
 						m_ElementPreviewOpened = false;
 						m_ShowBarGraph = false;
+						m_ShowPieChart = false;
 						break;
 				}
 				m_SelectedElement->SetIsPressed(true);
@@ -1001,6 +1078,7 @@ namespace HomeEnergy
 			{
 				m_ElementPreviewOpened = false;
 				m_ShowBarGraph = false;
+				m_ShowPieChart = false;
 				m_SelectedElement = nullptr;
 			}
 		}

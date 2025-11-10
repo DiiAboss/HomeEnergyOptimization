@@ -90,6 +90,8 @@ namespace HomeEnergy
 
 		void InitializeGraph(Ref<UIManager> manager, int& elementCount, GraphData data);
 
+		void UpdateGraphData(GraphData data);
+
 		GraphData& GetGraphData() { return m_GraphData; }
 
 		virtual void SetIsHidden(bool hidden) override;

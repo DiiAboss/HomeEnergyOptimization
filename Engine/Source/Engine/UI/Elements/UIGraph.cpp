@@ -206,7 +206,7 @@ namespace HomeEnergy
 				}
 				default:
 					break;
-			}	
+			}
 		}
 	}
 
@@ -217,27 +217,8 @@ namespace HomeEnergy
 		SetElementIndex(elementCount);
 		elementCount++;
 
-		switch (m_GraphData.Type)
-		{
-			case GraphType::Line:
-			{
-				m_GraphBG = CreateRef<UIImage>(glm::vec2(100.0f, 125.0f), glm::vec2(m_WorldSize.x * 40.0f, m_WorldSize.y * 25.0f));
-				break;
-			}
-			case GraphType::Bar:
-			{
-				m_GraphBG = CreateRef<UIImage>(glm::vec2(100.0f, 125.0f), glm::vec2(m_WorldSize.x * 40.0f, m_WorldSize.y * 25.0f));
-				break;
-			}
-			case GraphType::Pie:
-			{
-				m_GraphBG = CreateRef<UIImage>(glm::vec2(75.0f, 125.0f), glm::vec2(m_WorldSize.x * 40.0f, m_WorldSize.y * 25.0f));
-				break;
-			}
-			default:
-				break;
-		}
-		
+		m_GraphBG = CreateRef<UIImage>(glm::vec2(100.0f, 125.0f), glm::vec2(m_WorldSize.x * 40.0f, m_WorldSize.y * 25.0f));
+
 		m_GraphBG->SetImage("Resources/Textures/White.png");
 		m_GraphBG->SetElementIndex(elementCount);
 		elementCount++;
@@ -394,7 +375,7 @@ namespace HomeEnergy
 				for (int i = 0; i < data.PieData.Sections.size(); i++)
 				{
 					Ref<UILabel> sectionLabel = CreateRef<UILabel>(glm::vec2(350.0f, ((i + 1) * -25.0f) + 245.0f), m_WorldSize / 1.2f);
-					
+
 					std::ostringstream dataStream;
 					dataStream << std::fixed << std::setprecision(2) << data.PieData.Sections[i].Data;
 
@@ -421,6 +402,11 @@ namespace HomeEnergy
 				break;
 		}
 
+	}
+
+	void UIGraph::UpdateGraphData(GraphData data)
+	{
+		m_GraphData = data;
 	}
 
 	void UIGraph::SetIsHidden(bool hidden)
@@ -482,7 +468,7 @@ namespace HomeEnergy
 			default:
 				break;
 		}
-		
+
 	}
 
 	void UIGraph::SetDisableEvents(bool disableEvents)
@@ -589,7 +575,7 @@ namespace HomeEnergy
 			case GraphType::Pie:
 			{
 				m_LegendLabel->SetZIndex(zIndex + 0.5f);
-			
+
 				for (auto& label : m_LegendData)
 				{
 					label->SetZIndex(zIndex + 0.5f);

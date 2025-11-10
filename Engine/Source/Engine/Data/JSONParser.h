@@ -12,6 +12,7 @@ namespace HomeEnergy
 		DeviceJSONData(std::string name) { Name = name; }
 		std::string Name = "";
 		bool IsOn = false;
+		float DeviceUsage = 120.0f;
 	};
 
 	struct RecommendationJSONData

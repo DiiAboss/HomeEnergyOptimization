@@ -83,6 +83,15 @@ namespace HomeEnergy
 		float m_Temperature = 22.4f;
 		float m_Humidity = 75.3f;
 
+		float m_CurrentPower = 0.0f;
+		float m_AveragePower = 0.0f;
+		float m_PeakPower = 0.0f;
+		float m_TodayPower = 0.0f;
+
+		float m_ThisMonthPower = 0.0f;
+		float m_LastMonthPower = 0.0f;
+		float m_LastLastMonthPower = 0.0f;
+
 		Ref<UILabel> m_ProgramTitle;
 		Ref<UIImage> m_ProgramBG;
 		Ref<UIImageButton> m_RefreshButton;
