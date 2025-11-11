@@ -1,6 +1,10 @@
 #include "HomeEnergy.h"
 #include "Window.h"
 
+#include <Windows.h>
+#include "../../resource.h"
+#define GLFW_EXPOSE_NATIVE_WIN32
+#include <GLFW/glfw3native.h>
 #include "imgui.h"
 #include "backends/imgui_impl_glfw.h"
 #include "backends/imgui_impl_opengl3.h"
@@ -10,6 +14,7 @@
 
 #include <GL/gl.h>
 #include <Engine/Renderer/Framebuffer.h>
+#include <stb_image.h>
 
 namespace HomeEnergy
 {
@@ -171,6 +176,14 @@ namespace HomeEnergy
 
 		glfwSetWindowUserPointer(m_Window, &m_Props);
 
+		GLFWimage images[1];
+		images[0].pixels = stbi_load("Resources/Textures/ProgramIcon.png", &images[0].width, &images[0].height, 0, 4);
+		if (images[0].pixels)
+		{
+			glfwSetWindowIcon(m_Window, 1, images);
+			stbi_image_free(images[0].pixels);
+		}
+
 		// Set GLFW Callbacks
 		glfwSetFramebufferSizeCallback(m_Window, [](GLFWwindow* window, int width, int height)
 		{
@@ -293,6 +306,14 @@ namespace HomeEnergy
 			}
 
 		});
+
+		HWND hwnd = glfwGetWin32Window(m_Window);
+		HICON hIcon = LoadIcon(GetModuleHandle(nullptr), MAKEINTRESOURCE(IDI_APP_ICON));
+		SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM)hIcon);
+		SendMessage(hwnd, WM_SETICON, ICON_SMALL, (LPARAM)hIcon);
+
+		SetClassLongPtr(hwnd, GCLP_HICON, (LONG_PTR)hIcon);
+		SetClassLongPtr(hwnd, GCLP_HICONSM, (LONG_PTR)hIcon);
 
 	}
 

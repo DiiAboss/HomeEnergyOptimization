@@ -20,4 +20,3 @@
 [Info] Loading font
 [Info] Loading font
 [Error] Program/shader state performance warning: Vertex shader in program 12 is being recompiled based on GL state.
-[Error] Program/shader state performance warning: Vertex shader in program 12 is being recompiled based on GL state, and was not found in the disk cache

@@ -132,9 +132,9 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\msdf\msdfgen\bin\Release\freetype;Engine\Libraries\yaml\libs\Release;Engine\Libraries\libcurl\libs;Engine\Libraries\pytorch\libs\Release;Engine\Libraries\fmod\libs\Release;Engine\Libraries\msdf\msdfgen\bin\Debug\msdfgen;Engine\Libraries\msdf\bin\Release\msdf-atlas-gen;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\msdf\msdfgen\bin\Release\freetype;Engine\Libraries\yaml\libs\Release;Engine\Libraries\libcurl\libs;Engine\Libraries\pytorch\libs\Release;Engine\Libraries\fmod\libs\Release;Engine\Libraries\msdf\msdfgen\bin\Release\msdfgen;Engine\Libraries\msdf\bin\Release\msdf-atlas-gen;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>glfw3.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;c10.lib;c10_cuda.lib;torch.lib;torch_cpu.lib;torch_cuda.lib;fmod_vc.lib;msdf-atlas-gen.lib;msdfgen.lib;freetype.lib;opengl32.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -213,6 +213,7 @@
     <ClInclude Include="Engine\Source\Engine\Math\Random.h" />
     <ClInclude Include="Engine\Source\Engine\Data\JSONParser.h" />
     <ClInclude Include="Engine\Source\Engine\Data\HttpClient.h" />
+    <ClInclude Include="resource.h" />
     <ClInclude Include="Runtime\Source\Runtime\RuntimeLayer.h" />
     <ClInclude Include="Engine\Source\Engine\Renderer\Shader.h" />
     <ClInclude Include="Engine\Source\Engine\UI\UIManager.h" />
@@ -234,6 +235,13 @@
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIBlock.h" />
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIImageButton.h" />
     <ClInclude Include="Engine\Source\Engine\UI\Elements\UIGraph.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="HomeEnergyOptimization.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="favicon.ico" />
+    <Image Include="Resources\Textures\ProgramIcon.png" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
