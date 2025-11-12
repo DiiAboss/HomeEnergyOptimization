@@ -60,12 +60,6 @@ namespace HomeEnergy
 			data->Temperature = j["analysis"]["conditions"]["temperature"];
 			data->Humidity = j["analysis"]["conditions"]["humidity"];
 
-			for (int i = 0; i < data->Devices.size(); i++)
-			{
-				//["appliances"]
-				//data->Devices[i].IsOn = j["appliances"][data->Devices[i].Name].get<int>() != 0;
-			}
-
 			int recommendations = j["recommendations"].size();
 
 			for (auto recommendation : j["recommendations"])
@@ -78,7 +72,7 @@ namespace HomeEnergy
 						rec.Name = recommendation["device_id"];
 						rec.MLReason = recommendation["reason"];
 						rec.MLWarn = recommendation["has_recommendation"].get<bool>();
-
+						rec.MLWarn = recommendation["has_recommendation"].get<bool>();
 						if (rec.MLWarn)
 						{
 							std::string state = recommendation["recommended_state"];
@@ -87,7 +81,17 @@ namespace HomeEnergy
 						}
 					}
 				}
+			}
 
+			for (auto poweredDevice : j["devices_with_power"])
+			{
+				for (int i = 0; i < data->Devices.size(); i++)
+				{
+					if (poweredDevice["id"] == data->Devices[i].Name)
+					{
+						data->Devices[i].DeviceUsage = poweredDevice["power_w"];
+					}
+				}
 			}
 		}
 

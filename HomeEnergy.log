@@ -19,3 +19,22 @@
 [Info] Initializing OpenGL
 [Info] Loading font
 [Info] Loading font
+[Error] Program/shader state performance warning: Vertex shader in program 12 is being recompiled based on GL state.
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
