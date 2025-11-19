@@ -12,6 +12,7 @@ namespace HomeEnergy
 		std::string Input;
 		std::string Output;
 		bool Modified = false;
+		bool Running = false;
 	};
 
 	class HttpClient

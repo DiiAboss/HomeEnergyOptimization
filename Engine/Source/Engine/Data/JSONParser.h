@@ -61,50 +61,38 @@ namespace HomeEnergy
 			try
 			{
 
-				if (j["analsysis"] && j["analysis"]["conditions"])
+				data->Temperature = j["analysis"]["conditions"]["temperature"];
+
+				data->Humidity = j["analysis"]["conditions"]["humidity"];
+
+				for (auto recommendation : j["recommendations"])
 				{
-					if (j["analysis"]["conditions"]["temperature"])
-						data->Temperature = j["analysis"]["conditions"]["temperature"];
-
-					if (j["analysis"]["conditions"]["humidity"])
-						data->Humidity = j["analysis"]["conditions"]["humidity"];
-				}
-
-
-				if (j["recommendations"])
-				{
-					for (auto recommendation : j["recommendations"])
+					for (int i = 0; i < data->Devices.size(); i++)
 					{
-						for (int i = 0; i < data->Devices.size(); i++)
+						if (recommendation["device_id"] == data->Devices[i].Name)
 						{
-							if (recommendation["device_id"] == data->Devices[i].Name)
+							RecommendationJSONData rec;
+							rec.Name = recommendation["device_id"];
+							rec.MLReason = recommendation["reason"];
+							rec.MLWarn = recommendation["has_recommendation"].get<bool>();
+							rec.MLWarn = recommendation["has_recommendation"].get<bool>();
+							if (rec.MLWarn)
 							{
-								RecommendationJSONData rec;
-								rec.Name = recommendation["device_id"];
-								rec.MLReason = recommendation["reason"];
-								rec.MLWarn = recommendation["has_recommendation"].get<bool>();
-								rec.MLWarn = recommendation["has_recommendation"].get<bool>();
-								if (rec.MLWarn)
-								{
-									std::string state = recommendation["recommended_state"];
-									rec.TurnOn = state == "off" ? false : true;
-									data->Recommendations.push_back(rec);
-								}
+								std::string state = recommendation["recommended_state"];
+								rec.TurnOn = state == "off" ? false : true;
+								data->Recommendations.push_back(rec);
 							}
 						}
 					}
 				}
 
-				if (j["devices_with_power"])
+				for (auto poweredDevice : j["devices_with_power"])
 				{
-					for (auto poweredDevice : j["devices_with_power"])
+					for (int i = 0; i < data->Devices.size(); i++)
 					{
-						for (int i = 0; i < data->Devices.size(); i++)
+						if (poweredDevice["id"] == data->Devices[i].Name)
 						{
-							if (poweredDevice["id"] == data->Devices[i].Name)
-							{
-								data->Devices[i].DeviceUsage = poweredDevice["power_w"];
-							}
+							data->Devices[i].DeviceUsage = poweredDevice["power_w"];
 						}
 					}
 				}
