@@ -11,6 +11,8 @@ namespace HomeEnergy
 	class UIManager;
 	class UIButton;
 	class UIDevice;
+	class UIImageButton;
+	class UIGraph;
 	class UIDevicePreview : public UIContainer
 	{
 	public:
@@ -45,7 +47,9 @@ namespace HomeEnergy
 		Ref<UIImage> m_DividerElement;
 
 		// Data
-		Ref<UILabel> m_IsOnLabelElement;
-		Ref<UILabel> m_MLReasonLabelElement;
+		Ref<UIImageButton> m_MiniLineGraph;
+		Ref<UIGraph> m_LargeLineGraph;
+
+		bool m_ShowLineGraph = false;
 	};
 }
