@@ -89,9 +89,9 @@ namespace HomeEnergy
 		m_RefreshButton->SetZIndex(0.5f);
 		m_RefreshButton->SetButtonImage("Resources/Textures/Refresh.png");
 		m_RefreshButton->AssignImageFunction([&]()
-		{
-			UpdateData();
-		});
+			{
+				UpdateData();
+			});
 		m_UIManager->PushUIElement(m_RefreshButton);
 
 		m_SettingsButton = CreateRef<UIImageButton>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.15f), Application::Get().GetWindow()->GetHeight() / 1.075f), glm::vec2(500.0f));
@@ -100,50 +100,52 @@ namespace HomeEnergy
 		m_SettingsButton->SetZIndex(0.5f);
 		m_SettingsButton->SetButtonImage("Resources/Textures/Settings.png");
 		m_SettingsButton->AssignImageFunction([&]()
-		{
-			// Settings menu open
 			{
-				Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
-				RecomendationInformation info;
-				info.DeviceTitle = "refrigerator";
-				info.MLReason = "ML recommends turning on this device.";
-				info.TurnOn = true;
-				rec->Initialize(m_UIManager, m_ElementCount, this, info);
-				m_ElementCount++;
-				rec->SetDisableEvents(true);
-				m_ReccomendationGrid->AddElement(rec);
-				m_UIManager->PushUIElement(rec);
-				m_Recommendations.push_back(rec);
-			}
+				UpdateData();
 
-			{
-				Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
-				RecomendationInformation info;
-				info.DeviceTitle = "living_room_light";
-				info.MLReason = "ML recommends turning off this device.";
-				info.TurnOn = false;
-				rec->Initialize(m_UIManager, m_ElementCount, this, info);
-				m_ElementCount++;
-				rec->SetDisableEvents(true);
-				m_ReccomendationGrid->AddElement(rec);
-				m_UIManager->PushUIElement(rec);
-				m_Recommendations.push_back(rec);
-			}
+				// Settings menu open
+				{
+					Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
+					RecomendationInformation info;
+					info.DeviceTitle = "refrigerator";
+					info.MLReason = "ML recommends turning on this device.";
+					info.TurnOn = true;
+					rec->Initialize(m_UIManager, m_ElementCount, this, info);
+					m_ElementCount++;
+					rec->SetDisableEvents(true);
+					m_ReccomendationGrid->AddElement(rec);
+					m_UIManager->PushUIElement(rec);
+					m_Recommendations.push_back(rec);
+				}
 
-			{
-				Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
-				RecomendationInformation info;
-				info.DeviceTitle = "bedroom_light";
-				info.MLReason = "ML recommends turning off this device.";
-				info.TurnOn = false;
-				rec->Initialize(m_UIManager, m_ElementCount, this, info);
-				m_ElementCount++;
-				rec->SetDisableEvents(true);
-				m_ReccomendationGrid->AddElement(rec);
-				m_UIManager->PushUIElement(rec);
-				m_Recommendations.push_back(rec);
-			}
-		});
+				{
+					Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
+					RecomendationInformation info;
+					info.DeviceTitle = "living_room_light";
+					info.MLReason = "ML recommends turning off this device.";
+					info.TurnOn = false;
+					rec->Initialize(m_UIManager, m_ElementCount, this, info);
+					m_ElementCount++;
+					rec->SetDisableEvents(true);
+					m_ReccomendationGrid->AddElement(rec);
+					m_UIManager->PushUIElement(rec);
+					m_Recommendations.push_back(rec);
+				}
+
+				{
+					Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
+					RecomendationInformation info;
+					info.DeviceTitle = "bedroom_light";
+					info.MLReason = "ML recommends turning off this device.";
+					info.TurnOn = false;
+					rec->Initialize(m_UIManager, m_ElementCount, this, info);
+					m_ElementCount++;
+					rec->SetDisableEvents(true);
+					m_ReccomendationGrid->AddElement(rec);
+					m_UIManager->PushUIElement(rec);
+					m_Recommendations.push_back(rec);
+				}
+			});
 		m_UIManager->PushUIElement(m_SettingsButton);
 
 		m_ExitButton = CreateRef<UIImageButton>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.1f), Application::Get().GetWindow()->GetHeight() / 1.075f), glm::vec2(500.0f));
@@ -152,9 +154,9 @@ namespace HomeEnergy
 		m_ExitButton->SetZIndex(0.5f);
 		m_ExitButton->SetButtonImage("Resources/Textures/Exit.png");
 		m_ExitButton->AssignImageFunction([&]()
-		{
-			exit(0);
-		});
+			{
+				exit(0);
+			});
 		m_UIManager->PushUIElement(m_ExitButton);
 
 		m_ProgramTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 1.07f), glm::vec2(800.0f));
@@ -276,14 +278,14 @@ namespace HomeEnergy
 		m_ApplyAllButton->SetTextColor(glm::vec3(0.0f));
 		m_ApplyAllButton->SetZIndex(1.5f);
 		m_ApplyAllButton->AssignFunction([&]()
-		{
-			auto recommendationsCopy = m_Recommendations;
-			for (auto& recommendation : recommendationsCopy)
 			{
-				ApplyRecommendation(recommendation.get());
-			}
+				auto recommendationsCopy = m_Recommendations;
+				for (auto& recommendation : recommendationsCopy)
+				{
+					ApplyRecommendation(recommendation.get());
+				}
 
-		});
+			});
 		m_ElementCount++;
 		m_UIManager->PushUIElement(m_ApplyAllButton);
 
@@ -293,14 +295,14 @@ namespace HomeEnergy
 		m_IgnoreAllButton->SetTextColor(glm::vec3(0.0f));
 		m_IgnoreAllButton->SetZIndex(1.5f);
 		m_IgnoreAllButton->AssignFunction([&]()
-		{
-			auto recommendationsCopy = m_Recommendations;
-			for (auto& recommendation : recommendationsCopy)
 			{
-				IgnoreRecommendation(recommendation.get());
-			}
+				auto recommendationsCopy = m_Recommendations;
+				for (auto& recommendation : recommendationsCopy)
+				{
+					IgnoreRecommendation(recommendation.get());
+				}
 
-		});
+			});
 		m_ElementCount++;
 		m_UIManager->PushUIElement(m_IgnoreAllButton);
 
@@ -406,11 +408,11 @@ namespace HomeEnergy
 		m_MiniBarGraph->SetZIndex(0.5f);
 		m_MiniBarGraph->SetButtonImage("Resources/Textures/BarGraphIcon.png");
 		m_MiniBarGraph->AssignImageFunction([&]()
-		{
-			m_ShowBarGraph = true;
-			m_ElementPreviewOpened = false;
-			m_ShowPieChart = false;
-		});
+			{
+				m_ShowBarGraph = true;
+				m_ElementPreviewOpened = false;
+				m_ShowPieChart = false;
+			});
 		m_UIManager->PushUIElement(m_MiniBarGraph);
 
 		m_MiniPieChart = CreateRef<UIImageButton>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.55f), Application::Get().GetWindow()->GetHeight() / 3.50f), glm::vec2(1000.0f));
@@ -419,11 +421,11 @@ namespace HomeEnergy
 		m_MiniPieChart->SetZIndex(0.5f);
 		m_MiniPieChart->SetButtonImage("Resources/Textures/PieChartIcon.png");
 		m_MiniPieChart->AssignImageFunction([&]()
-		{
-			m_ShowBarGraph = false;
-			m_ElementPreviewOpened = false;
-			m_ShowPieChart = true;
-		});
+			{
+				m_ShowBarGraph = false;
+				m_ElementPreviewOpened = false;
+				m_ShowPieChart = true;
+			});
 		m_UIManager->PushUIElement(m_MiniPieChart);
 
 		m_UsageGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.7f), Application::Get().GetWindow()->GetHeight() / 6.0f), glm::vec2(0.5f));
@@ -520,7 +522,7 @@ namespace HomeEnergy
 			m_UIManager->PushUIElement(m_LargePieChart);
 		}
 
-		UpdateData();
+		//UpdateData();
 
 
 		//// Line Test
@@ -566,6 +568,13 @@ namespace HomeEnergy
 
 	void RuntimeLayer::OnUpdate(float deltaTime)
 	{
+		m_RefreshTimer += 1 * deltaTime;
+		if (m_RefreshTimer >= m_RefreshTime)
+		{
+			UpdateData();
+			m_RefreshTimer = 0.0f;
+		}
+
 		// Check for updates
 		if (m_Client->GetData()->Modified)
 		{
@@ -594,7 +603,7 @@ namespace HomeEnergy
 					m_UIManager->PushUIElement(rec);
 					m_Recommendations.push_back(rec);
 				}
-				
+
 				// Update device data
 				m_CurrentPower = 0.0f;
 				for (auto& device : m_Devices)
@@ -641,7 +650,7 @@ namespace HomeEnergy
 
 			{
 				GraphData data = m_LargeBarGraph->GetGraphData();
-				
+
 				data.BarData.Data.push_back(m_LastLastMonthPower);
 				data.BarData.Data.push_back(m_LastMonthPower);
 				data.BarData.Data.push_back(m_ThisMonthPower);
@@ -967,9 +976,9 @@ namespace HomeEnergy
 		}
 
 		std::string jsonData = JSONParser::Write(m_BuildingData);
-		HttpClient::SendTON8N(jsonData);
-
-		m_Client->GetDashboard();
+		JSONParser::Parse(m_BuildingData, jsonData);
+		//HttpClient::SendTON8N(jsonData);
+		//m_Client->GetDashboard();
 	}
 
 	bool RuntimeLayer::OnWindowResize(WindowResizeEvent& e)
@@ -1034,43 +1043,43 @@ namespace HomeEnergy
 
 				switch (m_SelectedElement->GetType())
 				{
-					case ElementType::Device:
-					{
-						m_ElementPreviewOpened = true;
-						m_ShowBarGraph = false;
-						m_ShowPieChart = false;
-						m_SelectSource->Play(glm::vec3(0.0f));
+				case ElementType::Device:
+				{
+					m_ElementPreviewOpened = true;
+					m_ShowBarGraph = false;
+					m_ShowPieChart = false;
+					m_SelectSource->Play(glm::vec3(0.0f));
 
-						UIDevice* device = dynamic_cast<UIDevice*>(m_SelectedElement.get());
-						m_ElementPreview->SetDevice(device);
-						break;
-					}
-					case ElementType::Button:
-					{
-						m_SelectSource->Play(glm::vec3(0.0f));
-						UIButton* button = dynamic_cast<UIButton*>(m_SelectedElement.get());
-						button->OnPressed();
-						break;
-					}
-					case ElementType::Toggle:
-					{
-						m_SelectSource->Play(glm::vec3(0.0f));
-						UIToggle* toggle = dynamic_cast<UIToggle*>(m_SelectedElement.get());
-						toggle->OnPressed();
-						break;
-					}
-					case ElementType::ImageButton:
-					{
-						m_SelectSource->Play(glm::vec3(0.0f));
-						UIImageButton* imageButton = dynamic_cast<UIImageButton*>(m_SelectedElement.get());
-						imageButton->OnImagePressed();
-						break;
-					}
-					default:
-						m_ElementPreviewOpened = false;
-						m_ShowBarGraph = false;
-						m_ShowPieChart = false;
-						break;
+					UIDevice* device = dynamic_cast<UIDevice*>(m_SelectedElement.get());
+					m_ElementPreview->SetDevice(device);
+					break;
+				}
+				case ElementType::Button:
+				{
+					m_SelectSource->Play(glm::vec3(0.0f));
+					UIButton* button = dynamic_cast<UIButton*>(m_SelectedElement.get());
+					button->OnPressed();
+					break;
+				}
+				case ElementType::Toggle:
+				{
+					m_SelectSource->Play(glm::vec3(0.0f));
+					UIToggle* toggle = dynamic_cast<UIToggle*>(m_SelectedElement.get());
+					toggle->OnPressed();
+					break;
+				}
+				case ElementType::ImageButton:
+				{
+					m_SelectSource->Play(glm::vec3(0.0f));
+					UIImageButton* imageButton = dynamic_cast<UIImageButton*>(m_SelectedElement.get());
+					imageButton->OnImagePressed();
+					break;
+				}
+				default:
+					m_ElementPreviewOpened = false;
+					m_ShowBarGraph = false;
+					m_ShowPieChart = false;
+					break;
 				}
 				m_SelectedElement->SetIsPressed(true);
 			}

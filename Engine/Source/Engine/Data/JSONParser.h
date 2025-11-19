@@ -57,41 +57,61 @@ namespace HomeEnergy
 
 			// ["current_status"]
 			//data->TimeStamp = j["analysis"]["conditions"]["timestamp"];
-			data->Temperature = j["analysis"]["conditions"]["temperature"];
-			data->Humidity = j["analysis"]["conditions"]["humidity"];
 
-			int recommendations = j["recommendations"].size();
-
-			for (auto recommendation : j["recommendations"])
+			try
 			{
-				for (int i = 0; i < data->Devices.size(); i++)
+
+				if (j["analsysis"] && j["analysis"]["conditions"])
 				{
-					if (recommendation["device_id"] == data->Devices[i].Name)
+					if (j["analysis"]["conditions"]["temperature"])
+						data->Temperature = j["analysis"]["conditions"]["temperature"];
+
+					if (j["analysis"]["conditions"]["humidity"])
+						data->Humidity = j["analysis"]["conditions"]["humidity"];
+				}
+
+
+				if (j["recommendations"])
+				{
+					for (auto recommendation : j["recommendations"])
 					{
-						RecommendationJSONData rec;
-						rec.Name = recommendation["device_id"];
-						rec.MLReason = recommendation["reason"];
-						rec.MLWarn = recommendation["has_recommendation"].get<bool>();
-						rec.MLWarn = recommendation["has_recommendation"].get<bool>();
-						if (rec.MLWarn)
+						for (int i = 0; i < data->Devices.size(); i++)
 						{
-							std::string state = recommendation["recommended_state"];
-							rec.TurnOn = state == "off" ? false : true;
-							data->Recommendations.push_back(rec);
+							if (recommendation["device_id"] == data->Devices[i].Name)
+							{
+								RecommendationJSONData rec;
+								rec.Name = recommendation["device_id"];
+								rec.MLReason = recommendation["reason"];
+								rec.MLWarn = recommendation["has_recommendation"].get<bool>();
+								rec.MLWarn = recommendation["has_recommendation"].get<bool>();
+								if (rec.MLWarn)
+								{
+									std::string state = recommendation["recommended_state"];
+									rec.TurnOn = state == "off" ? false : true;
+									data->Recommendations.push_back(rec);
+								}
+							}
+						}
+					}
+				}
+
+				if (j["devices_with_power"])
+				{
+					for (auto poweredDevice : j["devices_with_power"])
+					{
+						for (int i = 0; i < data->Devices.size(); i++)
+						{
+							if (poweredDevice["id"] == data->Devices[i].Name)
+							{
+								data->Devices[i].DeviceUsage = poweredDevice["power_w"];
+							}
 						}
 					}
 				}
 			}
-
-			for (auto poweredDevice : j["devices_with_power"])
+			catch (const nlohmann::json::type_error& e)
 			{
-				for (int i = 0; i < data->Devices.size(); i++)
-				{
-					if (poweredDevice["id"] == data->Devices[i].Name)
-					{
-						data->Devices[i].DeviceUsage = poweredDevice["power_w"];
-					}
-				}
+				std::cerr << "Error. " << e.what() << std::endl;
 			}
 		}
 
