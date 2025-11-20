@@ -152,8 +152,9 @@ namespace HomeEnergy
 		Ref<Sound> m_SelectSound;
 		Ref<Sound> m_HoverSound;
 
-		// Temp
-		Ref<UIGraph> m_TestLineGraph;
+		// Timer
+		float m_RefreshTime = 30.0f; // Update every 30 seconds
+		float m_RefreshTimer = 0.0f;
 	};
 }
 
