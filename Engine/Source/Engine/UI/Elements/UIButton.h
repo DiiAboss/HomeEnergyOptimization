@@ -31,6 +31,8 @@ namespace HomeEnergy
 		void SetTextColor(glm::vec3 color);
 
 	private:
+		glm::vec4 m_OriginalColor = glm::vec4(1.0f);
+
 		Ref<UIImage> m_Visual;
 		Ref<UILabel> m_Label;
 		std::function<void()> m_Callback;
