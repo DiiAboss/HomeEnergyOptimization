@@ -78,6 +78,7 @@ namespace HomeEnergy
 		m_DeviceTitle->SetZIndex(0.5f);
 		m_DeviceTitle->SetTextAlignment(TextAlignment::Center);
 		m_DeviceTitle->SetIsBold(true);
+		m_DeviceTitle->SetDisableEvents(true);
 		elementCount++;
 
 		m_PreBlock = CreateRef<UIBlock>(glm::vec2(-50.0f, -10.0f), glm::vec2(600.0f, 400.0f));
