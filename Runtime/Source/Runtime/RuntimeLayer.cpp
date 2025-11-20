@@ -24,9 +24,6 @@
 #include <stdio.h>
 #include <curl/curl.h>
 
-#include <torch/torch.h>
-#include <torch/script.h>
-
 #include <string>
 #include <iostream>
 #include <thread>
@@ -522,43 +519,7 @@ namespace HomeEnergy
 			m_UIManager->PushUIElement(m_LargePieChart);
 		}
 
-		//UpdateData();
-
-
-		//// Line Test
-		//{
-		//	m_TestLineGraph = CreateRef<UIGraph>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(250.0f, 250.0f));
-		//	GraphData data;
-		//	data.Type = GraphType::Line;
-		//	data.Range.MaxY = 9;
-		//	data.Range.MaxX = 5;
-		//	data.LineData.Points.push_back({ 1.0f, 1.0f });
-		//	data.LineData.Points.push_back({ 2.0f, 3.0f });
-		//	data.LineData.Points.push_back({ 3.0f, 2.0f });
-		//	data.LineData.Points.push_back({ 4.0f, 6.0f });
-		//	data.LineData.Points.push_back({ 5.0f, 9.0f });
-		//
-		//	data.LineData.YAxis.push_back("0");
-		//	data.LineData.YAxis.push_back("2");
-		//	data.LineData.YAxis.push_back("4");
-		//	data.LineData.YAxis.push_back("6");
-		//	data.LineData.YAxis.push_back("8");
-		//	data.LineData.YAxis.push_back("10");
-		//
-		//	data.LineData.XAxis.push_back("1");
-		//	data.LineData.XAxis.push_back("2");
-		//	data.LineData.XAxis.push_back("3");
-		//	data.LineData.XAxis.push_back("4");
-		//	data.LineData.XAxis.push_back("5");
-		//
-		//	data.Title = "Test Line Graph";
-		//	data.XAxisLabel = "X Data";
-		//	data.YAxisLabel = "Y Data";
-		//
-		//	m_TestLineGraph->InitializeGraph(m_UIManager, m_ElementCount, data);
-		//	m_TestLineGraph->SetZIndex(1.0f);
-		//	m_UIManager->PushUIElement(m_TestLineGraph);
-		//}
+		UpdateData();
 	}
 
 	void RuntimeLayer::OnDetach()
@@ -976,7 +937,6 @@ namespace HomeEnergy
 		}
 
 		std::string jsonData = JSONParser::Write(m_BuildingData);
-		JSONParser::Parse(m_BuildingData, jsonData);
 		//HttpClient::SendTON8N(jsonData);
 		//m_Client->GetDashboard();
 	}

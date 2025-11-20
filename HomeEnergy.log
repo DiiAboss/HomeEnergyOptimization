@@ -1,6 +1,3 @@
-[Info] Initializing OpenGL
-[Info] Loading font
-[Info] Loading font
 [Warning] [
     {
         "desired_state": "off",
@@ -19,21 +16,6 @@
         "device_id": "kitchen_light"
     }
 ]
-[Error] [
-    {
-        "desired_state": "off",
-        "device_id": "refrigerator"
-    },
-    {
-        "desired_state": "off",
-        "device_id": "living_room_light"
-    },
-    {
-        "desired_state": "off",
-        "device_id": "bedroom_light"
-    },
-    {
-        "desired_state": "off",
-        "device_id": "kitchen_light"
-    }
-]
+[Info] Initializing OpenGL
+[Info] Loading font
+[Info] Loading font
