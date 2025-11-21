@@ -115,25 +115,6 @@ namespace HomeEnergy
 		size_t totalSize = size * nmemb;
 		HttpData* data = static_cast<HttpData*>(userdata);
 
-		//nlohmann::json jsonData = {
-		//	{"timestamp", "2025-10-11 20:00:00"},
-		//	{"temperature", Random::GetRandomFloat(-30.0f, 30.0f)},
-		//	{"humidity", Random::GetRandomFloat(-30.0f, 30.0f)},
-		//	{"devices", {
-		//		{"refrigerator", Random::GetRandomInt(0, 1)},
-		//		{"living_room_light", Random::GetRandomInt(0, 1)},
-		//		{"bedroom_light", Random::GetRandomInt(0, 1)},
-		//		{"kitchen_light", Random::GetRandomInt(0, 1)},
-		//		{"hvac_system", Random::GetRandomInt(0, 1)},
-		//		{"washing_machine", Random::GetRandomInt(0, 1)},
-		//		{"dishwasher", Random::GetRandomInt(0, 1)},
-		//		{"television", Random::GetRandomInt(0, 1)},
-		//		{"coffee_maker", Random::GetRandomInt(0, 1)},
-		//		{"microwave", Random::GetRandomInt(0, 1)},
-		//		{"water_heater", Random::GetRandomInt(0, 1)}
-		//	}}
-		//};
-
 		data->Output.append(ptr, totalSize);
 		data->Modified = true;
 		data->Running = false;

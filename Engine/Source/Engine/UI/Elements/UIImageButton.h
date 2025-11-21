@@ -33,6 +33,8 @@ namespace HomeEnergy
 		void SetButtonImage(Ref<Texture> image);
 
 	private:
+		glm::vec4 m_OriginalColor = glm::vec4(1.0f);
+
 		Ref<UIImage> m_Visual;
 		std::function<void()> m_Callback;
 	};

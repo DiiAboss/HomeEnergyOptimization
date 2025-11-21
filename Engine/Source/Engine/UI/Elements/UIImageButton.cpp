@@ -36,6 +36,19 @@ namespace HomeEnergy
 			elementPos.y = elementPos.y + m_WorldPosition.y;
 			m_Visual->SetPosition(elementPos);
 		}
+
+		if (m_IsHovered && !m_IsPressed)
+		{
+			m_Visual->SetColor(m_OriginalColor * glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		}
+		else if (m_IsPressed)
+		{
+			m_Visual->SetColor(m_OriginalColor * glm::vec4(0.5f, 0.5f, 0.5f, 1.0f));
+		}
+		else
+		{
+			m_Visual->SetColor(m_OriginalColor);
+		}
 	}
 
 	void UIImageButton::Render()
@@ -99,6 +112,7 @@ namespace HomeEnergy
 
 	void UIImageButton::SetImageColor(glm::vec4 color)
 	{
+		m_OriginalColor = color;
 		m_Visual->SetColor(color);
 	}
 

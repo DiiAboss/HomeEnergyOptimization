@@ -6,3 +6,6 @@ build/
 
 # Visual Studio intermediate directory
 obj/
+
+# Home Energy Files
+HomeEnergy.log
