@@ -46,8 +46,8 @@ namespace HomeEnergy
 		m_SelectSource = CreateRef<SoundSource>();
 		m_HoverSource = CreateRef<SoundSource>();
 
-		m_SelectSound = CreateRef<Sound>("Resources/Audio/forward.wav");
-		m_HoverSound = CreateRef<Sound>("Resources/Audio/cursor.wav");
+		m_SelectSound = CreateRef<Sound>("Resources/Audio/snd_menu_select.wav");
+		m_HoverSound = CreateRef<Sound>("Resources/Audio/snd_menu_hover.wav");
 
 		m_SelectSource->SetSound(m_SelectSound->GetSound());
 		m_SelectSource->SetVolume(0.5f);
