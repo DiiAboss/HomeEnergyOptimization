@@ -92,7 +92,7 @@ namespace HomeEnergy
 		}
 	}
 
-	void HttpClient::SendTON8N(std::string jsonData)
+	void HttpClient::SendToN8N(std::string jsonData)
 	{
 		CURL* handle = curl_easy_init();
 

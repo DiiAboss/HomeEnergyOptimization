@@ -148,9 +148,9 @@ namespace HomeEnergy
 		// Sound
 		bool m_HoverSoundPlayed = false;
 		Ref<SoundSource> m_SelectSource;
-		Ref<SoundSource> m_HoverSource;
+		//Ref<SoundSource> m_HoverSource;
 		Ref<Sound> m_SelectSound;
-		Ref<Sound> m_HoverSound;
+		//Ref<Sound> m_HoverSound;
 
 		// Timer
 		float m_RefreshTime = 30.0f; // Update every 30 seconds

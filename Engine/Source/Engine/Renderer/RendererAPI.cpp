@@ -282,19 +282,6 @@ namespace HomeEnergy
 					m_TextShader->SetUniformFloat("u_FontScale", 1.0f);
 					m_TextShader->SetUniformInt("u_ElementIndex", uiLabel->GetElementIndex());
 
-					//bool isBold = false;
-					//bool isItalic = false;
-
-					//if (isBold)
-					//	m_TextShader->SetUniformFloat("u_BoldOffset", 0.2f);
-					//else
-					//	m_TextShader->SetUniformFloat("u_BoldOffset", 0.0f);
-
-					//if (isItalic)
-					//	m_TextShader->SetUniformFloat("u_ShearFactor", 0.2f);
-					//else
-					//	m_TextShader->SetUniformFloat("u_ShearFactor", 0.0f);
-
 					// Create VBO and Render Quad
 
 					// TODO(Jeff): Create this once, perhaps a Text Mesh class

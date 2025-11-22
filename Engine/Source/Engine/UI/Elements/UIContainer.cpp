@@ -114,11 +114,8 @@ namespace HomeEnergy
 
 	void UIContainer::SetIsHovered(bool hovered)
 	{
-		m_IsHovered = hovered;
-		for (auto element : m_Children)
-		{
-			element->SetIsHovered(hovered);
-		}
+		if(!m_DisableEvents)
+			m_IsHovered = hovered;
 	}
 
 	void UIContainer::SetIsPressed(bool pressed)

@@ -55,6 +55,8 @@ namespace HomeEnergy
 		SetElementIndex(elementCount);
 		elementCount++;
 
+		m_DisableEvents = true;
+
 		// Create Background Image
 		m_BGElement = CreateRef<UIImage>(glm::vec2(0.0f), m_WorldSize);
 		m_BGElement->SetElementIndex(-1);
@@ -63,6 +65,7 @@ namespace HomeEnergy
 		m_BGElement->SetElementIndex(elementCount);
 		m_BGElement->SetColor(glm::vec4(0.7f, 0.7f, 0.7f, 1.0f));
 		m_BGElement->SetZIndex(1.0f);
+		m_BGElement->SetDisableEvents(false);
 		elementCount++;
 
 		m_TitleElement = CreateRef<UILabel>(glm::vec2(100.0f, 150.0f), glm::vec2(1000));
@@ -94,20 +97,20 @@ namespace HomeEnergy
 		m_LargeLineGraph = CreateRef<UIGraph>(glm::vec2(0.0f, 0.0f), glm::vec2(250.0f, 250.0f));
 		GraphData data;
 		data.Type = GraphType::Line;
-		data.Range.MaxY = 9;
+		data.Range.MaxY = 10000;
 		data.Range.MaxX = 5;
-		data.LineData.Points.push_back({ 1.0f, 1.0f });
-		data.LineData.Points.push_back({ 2.0f, 3.0f });
-		data.LineData.Points.push_back({ 3.0f, 2.0f });
-		data.LineData.Points.push_back({ 4.0f, 6.0f });
-		data.LineData.Points.push_back({ 5.0f, 9.0f });
+		data.LineData.Points.push_back({ 1.0f, 1000.0f });
+		data.LineData.Points.push_back({ 2.0f, 3000.0f });
+		data.LineData.Points.push_back({ 3.0f, 2000.0f });
+		data.LineData.Points.push_back({ 4.0f, 6000.0f });
+		data.LineData.Points.push_back({ 5.0f, 9000.0f });
 
 		data.LineData.YAxis.push_back("0");
-		data.LineData.YAxis.push_back("2");
-		data.LineData.YAxis.push_back("4");
-		data.LineData.YAxis.push_back("6");
-		data.LineData.YAxis.push_back("8");
-		data.LineData.YAxis.push_back("10");
+		data.LineData.YAxis.push_back("2000");
+		data.LineData.YAxis.push_back("4000");
+		data.LineData.YAxis.push_back("6000");
+		data.LineData.YAxis.push_back("8000");
+		data.LineData.YAxis.push_back("10000");
 
 		data.LineData.XAxis.push_back("1");
 		data.LineData.XAxis.push_back("2");
@@ -115,9 +118,9 @@ namespace HomeEnergy
 		data.LineData.XAxis.push_back("4");
 		data.LineData.XAxis.push_back("5");
 
-		data.Title = "Test Line Graph";
-		data.XAxisLabel = "X Data";
-		data.YAxisLabel = "Y Data";
+		data.Title = "Power-Over-Time Graph";
+		data.XAxisLabel = "Hour";
+		data.YAxisLabel = "Power Usage";
 
 		m_LargeLineGraph->InitializeGraph(manager, elementCount, data);
 		m_LargeLineGraph->SetZIndex(1.0f);

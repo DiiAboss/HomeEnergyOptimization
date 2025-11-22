@@ -60,10 +60,10 @@ namespace HomeEnergy
 		virtual void SetLocalSize(glm::vec2 size) { m_LocalSize = size; }
 
 		virtual bool IsHovered() { return m_IsHovered; }
-		virtual void SetIsHovered(bool hovered) { m_IsHovered = hovered; }
+		virtual void SetIsHovered(bool hovered) { if(!m_DisableEvents) m_IsHovered = hovered; }
 
 		virtual bool IsPressed() { return m_IsPressed; }
-		virtual void SetIsPressed(bool pressed) { m_IsPressed = pressed; }
+		virtual void SetIsPressed(bool pressed) { if (!m_DisableEvents) m_IsPressed = pressed; }
 
 		virtual bool IsHidden() { return m_IsHidden; }
 		virtual void SetIsHidden(bool hidden) { m_IsHidden = hidden; }

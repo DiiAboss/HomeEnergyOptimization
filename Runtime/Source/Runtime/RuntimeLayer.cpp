@@ -41,16 +41,11 @@ namespace HomeEnergy
 	RuntimeLayer::RuntimeLayer(std::string name) : Layer(name)
 	{
 		m_SelectSource = CreateRef<SoundSource>();
-		m_HoverSource = CreateRef<SoundSource>();
 
 		m_SelectSound = CreateRef<Sound>("Resources/Audio/snd_menu_select.wav");
-		m_HoverSound = CreateRef<Sound>("Resources/Audio/snd_menu_hover.wav");
 
 		m_SelectSource->SetSound(m_SelectSound->GetSound());
 		m_SelectSource->SetVolume(0.5f);
-
-		m_HoverSource->SetSound(m_HoverSound->GetSound());
-		m_HoverSource->SetVolume(0.5f);
 
 		m_UIManager = CreateRef<UIManager>();
 
@@ -473,7 +468,7 @@ namespace HomeEnergy
 		m_UIManager->PushUIElement(m_TodayBlock);
 		m_UsageGrid->AddElement(m_TodayBlock);
 
-		m_ElementPreview = CreateRef<UIDevicePreview>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(8000.0f, 5000.0f));
+		m_ElementPreview = CreateRef<UIDevicePreview>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(9000.0f, 5000.0f));
 		m_ElementPreview->InitializePreview(m_UIManager, m_ElementCount);
 		m_UIManager->PushUIElement(m_ElementPreview);
 
@@ -836,11 +831,11 @@ namespace HomeEnergy
 						{
 							m_HoveredElement->SetIsHovered(true);
 
-							if (!m_HoverSoundPlayed && !m_HoveredElement->GetDisableEvents())
-							{
-								m_HoverSoundPlayed = true;
-								m_HoverSource->Play(glm::vec3(0.0f));
-							}
+							//if (!m_HoverSoundPlayed && !m_HoveredElement->GetDisableEvents())
+							//{
+							//	m_HoverSoundPlayed = true;
+							//	m_HoverSource->Play(glm::vec3(0.0f));
+							//}
 						}
 					}
 					else
@@ -848,11 +843,10 @@ namespace HomeEnergy
 						m_HoveredElement = element;
 						m_HoveredElement->SetIsHovered(true);
 
-						if (!m_HoverSoundPlayed && !m_HoveredElement->GetDisableEvents())
-						{
-							m_HoverSoundPlayed = true;
-							m_HoverSource->Play(glm::vec3(0.0f));
-						}
+						//if (!m_HoverSoundPlayed && !m_HoveredElement->GetDisableEvents())
+						//{
+						//	m_HoverSoundPlayed = true;
+						//}
 					}
 				}
 			}
@@ -927,8 +921,6 @@ namespace HomeEnergy
 
 	void RuntimeLayer::UpdateData()
 	{
-		return;
-
 		// Write JSON
 		m_BuildingData->TimeStamp = m_TimeOfYear.GetDate();
 
@@ -939,8 +931,8 @@ namespace HomeEnergy
 		}
 
 		std::string jsonData = JSONParser::Write(m_BuildingData);
-		//HttpClient::SendTON8N(jsonData);
-		//m_Client->GetDashboard();
+		HttpClient::SendToN8N(jsonData);
+		m_Client->GetDashboard();
 	}
 
 	bool RuntimeLayer::OnWindowResize(WindowResizeEvent& e)

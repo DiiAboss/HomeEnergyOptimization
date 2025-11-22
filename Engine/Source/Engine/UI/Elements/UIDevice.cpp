@@ -66,8 +66,6 @@ namespace HomeEnergy
 		m_DeviceTitle->Render();
 		m_DeviceStatus->Render();
 		m_DevicePower->Render();
-		//m_DeviceMode->Render();
-		//m_DeviceSwitchMode->Render();
 		m_DeviceToggle->Render();
 	}
 

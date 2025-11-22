@@ -22,7 +22,7 @@ namespace HomeEnergy
 		~HttpClient();
 
 		void GetDashboard();
-		static void SendTON8N(std::string jsonData);
+		static void SendToN8N(std::string jsonData);
 
 		HttpData* GetData() { return m_Data; }
 
