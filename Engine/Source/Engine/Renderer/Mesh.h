@@ -24,6 +24,7 @@ namespace HomeEnergy
 		void AddVertex(Vertex vertex);
 		void AddLine(Vertex vertexA, Vertex vertexB);
 		void CreateQuad(glm::vec2 size = glm::vec2(1.0f, 1.0f));
+		void CreateRoundedQuad(glm::vec2 size = glm::vec2(1.0f, 1.0f));
 		void End();
 		void Reset();
 

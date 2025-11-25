@@ -56,8 +56,12 @@ namespace HomeEnergy
 		}
 	}
 
-	void UIGridContainer::Render(Ref<Shader> shader)
+	void UIGridContainer::Render()
 	{
-		
+		// Render elements
+		for (auto element : m_Children)
+		{
+			element->Render();
+		}
 	}
 }

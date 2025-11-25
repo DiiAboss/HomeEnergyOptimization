@@ -2,6 +2,7 @@
 #include "HomeEnergy.h"
 #include <glm/glm.hpp>
 #include "Engine/Core/UUID.h"
+#include "Engine/Renderer/RendererAPI.h"
 
 namespace HomeEnergy
 {
@@ -13,7 +14,12 @@ namespace HomeEnergy
 		Grid,
 		Container,
 		Preview,
-		Device
+		Device,
+		Toggle,
+		Block,
+		Recommendation,
+		ImageButton,
+		Graph,
 	};
 
 	class Mesh;
@@ -27,7 +33,7 @@ namespace HomeEnergy
 		UIElement(glm::vec2 position, glm::vec2 size, UUID elementID);
 
 		virtual void Update(float deltaTime);
-		virtual void Render(Ref<Shader> shader);
+		virtual void Render();
 
 		virtual ElementType GetType() { return m_Type; }
 
@@ -46,25 +52,21 @@ namespace HomeEnergy
 
 		virtual void SetPosition(glm::vec2 position) { m_WorldPosition = position; }
 		virtual void SetLocalPosition(glm::vec2 position) { m_LocalPosition = position; }
+
+		virtual float GetZIndex() { return m_ZIndex; }
 		virtual void SetZIndex(float zIndex) { m_ZIndex = zIndex; }
 
 		virtual void SetSize(glm::vec2 size) { m_WorldSize = size; }
 		virtual void SetLocalSize(glm::vec2 size) { m_LocalSize = size; }
 
 		virtual bool IsHovered() { return m_IsHovered; }
-		virtual void SetIsHovered(bool hovered) { m_IsHovered = hovered; }
+		virtual void SetIsHovered(bool hovered) { if(!m_DisableEvents) m_IsHovered = hovered; }
 
 		virtual bool IsPressed() { return m_IsPressed; }
-		virtual void SetIsPressed(bool pressed) { m_IsPressed = pressed; }
+		virtual void SetIsPressed(bool pressed) { if (!m_DisableEvents) m_IsPressed = pressed; }
 
 		virtual bool IsHidden() { return m_IsHidden; }
 		virtual void SetIsHidden(bool hidden) { m_IsHidden = hidden; }
-
-		virtual glm::vec4 GetHoveredColor() { return m_HoveredColor; }
-		virtual void SetHoveredColor(glm::vec4 color) { m_HoveredColor = color; }
-
-		virtual glm::vec4 GetPressedColor() { return m_PressedColor; }
-		virtual void SetPressedColor(glm::vec4 color) { m_PressedColor = color; }
 
 		virtual bool GetDisableEvents() { return m_DisableEvents; }
 		virtual void SetDisableEvents(bool disableEvents) { m_DisableEvents = disableEvents; }
@@ -88,9 +90,6 @@ namespace HomeEnergy
 		float m_SelectAnimTimer = 0.0f;
 
 		bool m_IsHidden = false;
-
-		glm::vec4 m_HoveredColor = glm::vec4(1.0f);
-		glm::vec4 m_PressedColor = glm::vec4(1.0f);
 
 		bool m_DisableEvents = false;
 	};

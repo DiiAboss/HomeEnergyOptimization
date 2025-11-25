@@ -2,6 +2,9 @@
 #include "Engine/UI/UIManager.h"
 #include "Engine/UI/Elements/UILabel.h"
 #include "Engine/UI/Elements/UIImage.h"
+#include "Engine/UI/Elements/UIButton.h"
+#include "Engine/UI/Elements/UIToggle.h"
+#include "Engine/Renderer/Texture.h"
 
 namespace HomeEnergy
 {
@@ -38,10 +41,32 @@ namespace HomeEnergy
 	void UIDevice::Update(float deltaTime)
 	{
 		UIContainer::Update(deltaTime);
+
+		if (m_DeviceProperties.IsOn)
+		{
+			m_DeviceToggle->SetState(true);
+			m_DeviceStatus->SetText("Status: Active");
+		}
+		else
+		{
+			m_DeviceToggle->SetState(false);
+			m_DeviceStatus->SetText("Status: Off");
+		}
+
+		std::ostringstream powerStr;
+		powerStr << std::fixed << std::setprecision(2) << m_DeviceProperties.Usage << "W";
+
+		std::string powerFinal = "Power: " + powerStr.str();
+		m_DevicePower->SetText(powerFinal);
 	}
 
-	void UIDevice::Render(Ref<Shader> shader)
+	void UIDevice::Render()
 	{
+		m_DeviceBG->Render();
+		m_DeviceTitle->Render();
+		m_DeviceStatus->Render();
+		m_DevicePower->Render();
+		m_DeviceToggle->Render();
 	}
 
 	void UIDevice::InitialzeDevice(DeviceProperties properties, Ref<UIManager> manager, int& elementCount)
@@ -51,45 +76,54 @@ namespace HomeEnergy
 		SetElementIndex(elementCount);
 		elementCount++;
 
-		m_DeviceImage = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(950.0f));
-		m_DeviceImage->SetElementIndex(elementCount);
-		m_DeviceImage->SetHoveredColor(glm::vec4(1.0f, 0.0f, 0.0f, 1.0f));
-		m_DeviceImage->SetPressedColor(glm::vec4(0.5f, 0.0f, 0.0f, 1.0f));
+		m_DeviceBG = CreateRef<UIImage>(glm::vec2(100.0f, 0.0f), glm::vec2(4800, 800));
+		m_DeviceBG->SetImage("Resources/Textures/White.png");
+		m_DeviceBG->SetElementIndex(elementCount);
+		m_DeviceBG->SetZIndex(0.2f);
 		elementCount++;
 
-		m_DeviceTitle = CreateRef<UILabel>(glm::vec2(0.0f, -75.0f), glm::vec2(950.0f));
+		m_DeviceTitle = CreateRef<UILabel>(glm::vec2(-100.0f, 15.0f), glm::vec2(300.0f));
 		m_DeviceTitle->SetText(m_DeviceProperties.Name);
 		m_DeviceTitle->SetElementIndex(elementCount);
+		m_DeviceTitle->SetColor(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+		m_DeviceTitle->SetZIndex(0.5f);
+		m_DeviceTitle->SetIsBold(true);
 		elementCount++;
 
-		m_DeviceWarn = CreateRef<UIImage>(glm::vec2(-32.0f, 32.0f), glm::vec2(100.0f, 250.0f));
-		m_DeviceWarn->SetElementIndex(elementCount);
-		m_DeviceWarn->SetHoveredColor(glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
-		m_DeviceWarn->SetPressedColor(glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
-		m_DeviceWarn->SetZIndex(1.0f);
-		m_DeviceWarn->SetImage("Resources/Textures/alert.png");
+		m_DeviceStatus = CreateRef<UILabel>(glm::vec2(-100.0f, -10.0f), glm::vec2(250.0f));
+		m_DeviceStatus->SetElementIndex(elementCount);
+		m_DeviceStatus->SetColor(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+		m_DeviceStatus->SetZIndex(0.5f);
 		elementCount++;
 
-		switch (m_DeviceProperties.Type)
+		m_DevicePower = CreateRef<UILabel>(glm::vec2(-100.0f, -30.0f), glm::vec2(250.0f));
+		m_DevicePower->SetText("Power: " + std::to_string(m_DeviceProperties.Usage));
+		m_DevicePower->SetElementIndex(elementCount);
+		m_DevicePower->SetColor(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+		m_DevicePower->SetZIndex(0.5f);
+		elementCount++;
+
+		m_DeviceToggle = CreateRef<UIToggle>(glm::vec2(250.0f, 0.0f), glm::vec2(500.0f));
+		m_DeviceToggle->Initialize(manager, elementCount);
+		m_DeviceToggle->SetState(m_DeviceProperties.IsOn);
+		m_DeviceToggle->SetZIndex(0.5f);
+		m_DeviceToggle->SetOnToggle([&](bool toggle)
 		{
-			case HomeEnergy::DeviceType::Light:
-			{
-				m_DeviceImage->SetImage("Resources/Textures/LightOnIcon.png");
-				break;
-			}
-			default:
-			{
-				m_DeviceImage->SetImage("Resources/Textures/LightOnIcon.png");
-				break;
-			}
-		}
+			m_DeviceToggle->SetState(toggle);
+			m_DeviceProperties.IsOn = toggle;
+		});
+		elementCount++;
 
-		AddElement(m_DeviceImage);
+		AddElement(m_DeviceBG);
 		AddElement(m_DeviceTitle);
-		AddElement(m_DeviceWarn);
+		AddElement(m_DeviceStatus);
+		AddElement(m_DevicePower);
+		AddElement(m_DeviceToggle);
 
-		manager->PushUIElement(m_DeviceImage);
+		manager->PushUIElement(m_DeviceBG);
 		manager->PushUIElement(m_DeviceTitle);
-		manager->PushUIElement(m_DeviceWarn);
+		manager->PushUIElement(m_DeviceStatus);
+		manager->PushUIElement(m_DevicePower);
+		manager->PushUIElement(m_DeviceToggle);
 	}
 }

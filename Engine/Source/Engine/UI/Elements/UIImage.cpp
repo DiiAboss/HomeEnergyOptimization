@@ -11,7 +11,7 @@ namespace HomeEnergy
 	UIImage::UIImage(glm::vec2 position, glm::vec2 size)
 	{
 		m_ImagePath = "Resources/Textures/container.jpg";
-		m_Texture = CreateRef<Texture>("Resources/Textures/container.jpg"); // Temporary
+		m_Texture = CreateRef<Texture>("Resources/Textures/Panel.png"); // Temporary
 		m_UIMesh = CreateRef<Mesh>();
 		m_UIMesh->CreateQuad(glm::vec2(0.1f));
 		m_Type = ElementType::Image;
@@ -25,7 +25,7 @@ namespace HomeEnergy
 	UIImage::UIImage(glm::vec2 position, glm::vec2 size, UUID elementID)
 	{
 		m_ImagePath = "Resources/Textures/container.jpg";
-		m_Texture = CreateRef<Texture>("Resources/Textures/container.jpg"); // Temporary
+		m_Texture = CreateRef<Texture>("Resources/Textures/Panel.png"); // Temporary
 		m_UIMesh = CreateRef<Mesh>();
 		m_UIMesh->CreateQuad(glm::vec2(0.1f));
 		m_Type = ElementType::Image;
@@ -61,15 +61,9 @@ namespace HomeEnergy
 		UIElement::Update(deltaTime);
 	}
 
-	void UIImage::Render(Ref<Shader> shader)
+	void UIImage::Render()
 	{
-		glm::mat4 trans = glm::mat4(1.0f);
-		trans = glm::translate(glm::mat4(1.0f), glm::vec3(m_WorldPosition.x, m_WorldPosition.y, m_ZIndex)) * glm::scale(glm::mat4(1.0f), glm::vec3(m_WorldSize.x, m_WorldSize.y, 1.0f));
-
-		shader->SetUniformMat4x4("uTransform", trans);
-		m_Texture->Bind(0);
-		shader->SetUniformInt("uTexture", 0);
-		m_UIMesh->Render(m_ElementIndex);
+		Application::Get().GetRendererAPI()->RenderUIElement(this);
 	}
 
 	void UIImage::SetImage(std::filesystem::path path)

@@ -12,7 +12,7 @@ namespace HomeEnergy
 		~UIGridContainer();
 
 		virtual void Update(float deltaTime) override;
-		virtual void Render(Ref<Shader> shader) override;
+		virtual void Render() override;
 
 		// Getters/Setters
 		uint32_t GetColumns() { return m_Columns; }

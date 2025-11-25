@@ -11,9 +11,18 @@ namespace HomeEnergy
 		DeviceJSONData() = default;
 		DeviceJSONData(std::string name) { Name = name; }
 		std::string Name = "";
-		bool MLWarn = false;
 		bool IsOn = false;
+		float DeviceUsage = 120.0f;
+	};
+
+	struct RecommendationJSONData
+	{
+		RecommendationJSONData() = default;
+		RecommendationJSONData(std::string name) { Name = name; }
+		std::string Name = "";
+		bool MLWarn = false;
 		std::string MLReason = "";
+		bool TurnOn = false;
 	};
 
 	struct BuildingJSONData
@@ -23,6 +32,7 @@ namespace HomeEnergy
 		float Humidity = 0.0f;
 
 		std::vector<DeviceJSONData> Devices;
+		std::vector<RecommendationJSONData> Recommendations;
 	};
 
 	namespace JSONParser
@@ -35,36 +45,61 @@ namespace HomeEnergy
 			DataReader reader("Resources/Data/iot_home_data.csv");
 
 			data->Devices.clear();
-			for (int i = 0; i < reader.GetData()->Devices.size(); i++)
+			data->Recommendations.clear();
+			for (int i = 0; i < 4; i++)
 			{
 				data->Devices.push_back(DeviceJSONData(reader.GetData()->Devices[i].Name));
 			}
 
+			Debug::LogError(jsonData);
+
 			nlohmann::json j = nlohmann::json::parse(jsonData);
 
 			// ["current_status"]
-			data->TimeStamp = j["current_status"]["timestamp"];
-			data->Temperature = j["current_status"]["temperature"];
-			data->Humidity = j["current_status"]["humidity"];
+			//data->TimeStamp = j["analysis"]["conditions"]["timestamp"];
 
-			for (int i = 0; i < data->Devices.size(); i++)
+			try
 			{
-				//["appliances"]
-				//data->Devices[i].IsOn = j["appliances"][data->Devices[i].Name].get<int>() != 0;
-			}
 
-			int recommendations = j["ml_recommendations"]["recommendations"].size();
+				data->Temperature = j["analysis"]["conditions"]["temperature"];
 
-			for (auto recommendation : j["ml_recommendations"]["recommendations"])
-			{
-				for (int i = 0; i < data->Devices.size(); i++)
+				data->Humidity = j["analysis"]["conditions"]["humidity"];
+
+				for (auto recommendation : j["recommendations"])
 				{
-					if (recommendation["device_id"] == data->Devices[i].Name)
+					for (int i = 0; i < data->Devices.size(); i++)
 					{
-						data->Devices[i].MLWarn = recommendation["has_recommendation"].get<bool>();
-						data->Devices[i].MLReason = recommendation["reason"];
+						if (recommendation["device_id"] == data->Devices[i].Name)
+						{
+							RecommendationJSONData rec;
+							rec.Name = recommendation["device_id"];
+							rec.MLReason = recommendation["reason"];
+							rec.MLWarn = recommendation["has_recommendation"].get<bool>();
+							rec.MLWarn = recommendation["has_recommendation"].get<bool>();
+							if (rec.MLWarn)
+							{
+								std::string state = recommendation["recommended_state"];
+								rec.TurnOn = state == "off" ? false : true;
+								data->Recommendations.push_back(rec);
+							}
+						}
 					}
 				}
+
+				for (auto poweredDevice : j["devices_with_power"])
+				{
+					for (int i = 0; i < data->Devices.size(); i++)
+					{
+						if (poweredDevice["id"] == data->Devices[i].Name)
+						{
+							data->Devices[i].DeviceUsage = poweredDevice["power_w"];
+						}
+					}
+				}
+			}
+			catch (const nlohmann::json::type_error& e)
+			{
+				std::cerr << "Error. " << e.what() << std::endl;
 			}
 		}
 
@@ -75,17 +110,17 @@ namespace HomeEnergy
 
 			nlohmann::json j;
 
-			j["timestamp"] = data->TimeStamp;
-			j["temperature"] = data->Temperature;
-			j["humidity"] = data->Humidity;
-
-			for (int i = 0; i < data->Devices.size(); i++)
+			for (const auto& device : data->Devices)
 			{
-				j["device_id"].push_back(data->Devices[i].Name);
-				j["action"].push_back(!(int)data->Devices[i].IsOn);
+				j.push_back({
+					{"device_id", device.Name},
+					{"desired_state", device.IsOn ? "on" : "off"}
+					});
 			}
 
 			std::string jsonString = j.dump(4);
+
+			Debug::LogWarning(jsonString);
 
 			return jsonString;
 		}

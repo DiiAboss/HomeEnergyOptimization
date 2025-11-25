@@ -71,11 +71,11 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <OutDir>$(SolutionDir)\bin\Debug\</OutDir>
+    <OutDir>$(SolutionDir)\build\Debug\</OutDir>
     <IntDir>$(SolutionDir)\obj\Debug\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <OutDir>$(SolutionDir)\bin\Release\</OutDir>
+    <OutDir>$(SolutionDir)\build\Release\</OutDir>
     <IntDir>$(SolutionDir)\obj\Release\</IntDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -110,14 +110,14 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;ENERGY_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;Engine\Libraries\pytorch\include;Engine\Libraries\pytorch\include\torch\csrc\api\include;Engine\Libraries\fmod\include;Engine\Libraries\json\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;Engine\Libraries\fmod\include;Engine\Libraries\json\include;Engine\Libraries\msdf\msdfgen;Engine\Libraries\msdf\msdf-atlas-gen</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\freetype\libs;Engine\Libraries\yaml\libs\Debug;Engine\Libraries\libcurl\libs;Engine\Libraries\pytorch\libs\Debug;Engine\Libraries\fmod\libs\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;freetype.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;c10.lib;c10_cuda.lib;torch.lib;torch_cpu.lib;torch_cuda.lib;fmod_vc.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\msdf\msdfgen\bin\Debug\freetype;Engine\Libraries\yaml\libs\Debug;Engine\Libraries\libcurl\libs;Engine\Libraries\fmod\libs\Debug;Engine\Libraries\msdf\msdfgen\bin\Debug\msdfgen;Engine\Libraries\msdf\bin\Debug\msdf-atlas-gen;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;fmod_vc.lib;msdf-atlas-gen.lib;msdfgen.lib;freetype.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -128,14 +128,14 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;ENERGY_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;Engine\Libraries\pytorch\include;Engine\Libraries\pytorch\include\torch\csrc\api\include;Engine\Libraries\fmod\include;Engine\Libraries\json\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Engine\Libraries\GLFW\include;Engine\Libraries\GLAD\include;Engine\Libraries\imgui;Engine\Source\;Engine\Libraries\GLM;Engine\Libraries\stb_image;Engine\Libraries\freetype\include;Engine\Libraries\yaml\include;Engine\Libraries\libcurl\include;Engine\Libraries\fmod\include;Engine\Libraries\json\include;Engine\Libraries\msdf\msdfgen;Engine\Libraries\msdf\msdf-atlas-gen</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\freetype\libs;Engine\Libraries\yaml\libs\Release;Engine\Libraries\libcurl\libs;Engine\Libraries\pytorch\libs\Release;Engine\Libraries\fmod\libs\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;freetype.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;c10.lib;c10_cuda.lib;torch.lib;torch_cpu.lib;torch_cuda.lib;fmod_vc.lib;opengl32.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>Engine\Libraries\GLFW\libs;Engine\Libraries\msdf\msdfgen\bin\Release\freetype;Engine\Libraries\yaml\libs\Release;Engine\Libraries\libcurl\libs;Engine\Libraries\fmod\libs\Release;Engine\Libraries\msdf\msdfgen\bin\Release\msdfgen;Engine\Libraries\msdf\bin\Release\msdf-atlas-gen;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;yaml-cpp.lib;libcurl.lib;zlib.lib;fmod_vc.lib;msdf-atlas-gen.lib;msdfgen.lib;freetype.lib;opengl32.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -157,6 +157,8 @@
     <ClCompile Include="Engine\Source\Engine\Core\Layer.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\UUID.cpp" />
     <ClCompile Include="Engine\Source\Engine\Core\Window.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIRecommendation.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIToggle.cpp" />
     <ClCompile Include="Engine\Source\HomeEnergyOptimization.cpp" />
     <ClCompile Include="Engine\Source\Engine\Renderer\RendererAPI.cpp" />
     <ClCompile Include="Engine\Source\Engine\Renderer\Mesh.cpp" />
@@ -180,9 +182,15 @@
     <ClCompile Include="Engine\Source\Engine\Audio\Sound.cpp" />
     <ClCompile Include="Engine\Source\Engine\Audio\SoundDevice.cpp" />
     <ClCompile Include="Engine\Source\Engine\Audio\SoundSource.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\UICanvas.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIBlock.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIImageButton.cpp" />
+    <ClCompile Include="Engine\Source\Engine\UI\Elements\UIGraph.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Editor\Source\Editor\EditorLayer.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIRecommendation.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIToggle.h" />
     <ClInclude Include="Engine\Source\Libraries\stb_image\stb_image.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Application.h" />
     <ClInclude Include="Engine\Source\Engine\Core\Core.h" />
@@ -205,6 +213,7 @@
     <ClInclude Include="Engine\Source\Engine\Math\Random.h" />
     <ClInclude Include="Engine\Source\Engine\Data\JSONParser.h" />
     <ClInclude Include="Engine\Source\Engine\Data\HttpClient.h" />
+    <ClInclude Include="resource.h" />
     <ClInclude Include="Runtime\Source\Runtime\RuntimeLayer.h" />
     <ClInclude Include="Engine\Source\Engine\Renderer\Shader.h" />
     <ClInclude Include="Engine\Source\Engine\UI\UIManager.h" />
@@ -222,6 +231,17 @@
     <ClInclude Include="Engine\Source\Engine\Audio\Sound.h" />
     <ClInclude Include="Engine\Source\Engine\Audio\SoundDevice.h" />
     <ClInclude Include="Engine\Source\Engine\Audio\SoundSource.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\UICanvas.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIBlock.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIImageButton.h" />
+    <ClInclude Include="Engine\Source\Engine\UI\Elements\UIGraph.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="HomeEnergyOptimization.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="favicon.ico" />
+    <Image Include="Resources\Textures\ProgramIcon.png" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -55,8 +55,13 @@ namespace HomeEnergy
 		//}
 	}
 
-	void UIContainer::Render(Ref<Shader> shader)
+	void UIContainer::Render()
 	{
+		// Render elements
+		for (auto element : m_Children)
+		{
+			element->Render();
+		}
 	}
 
 	void UIContainer::AddElement(Ref<UIElement> element)
@@ -78,6 +83,25 @@ namespace HomeEnergy
 		}
 	}
 
+	bool UIContainer::RemoveElement(UIElement* element)
+	{
+		for (size_t i = 0; i < m_Children.size(); i++)
+		{
+			if (element)
+			{
+				if (element->GetElementID() == m_Children[i]->GetElementID())
+				{
+					element->SetParentIndex(-1);
+					m_Children.erase(m_Children.begin() + i);
+					element = nullptr;
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
 	void UIContainer::ClearElements()
 	{
 		for (auto element : m_Children)
@@ -90,11 +114,8 @@ namespace HomeEnergy
 
 	void UIContainer::SetIsHovered(bool hovered)
 	{
-		m_IsHovered = hovered;
-		for (auto element : m_Children)
-		{
-			element->SetIsHovered(hovered);
-		}
+		if(!m_DisableEvents)
+			m_IsHovered = hovered;
 	}
 
 	void UIContainer::SetIsPressed(bool pressed)

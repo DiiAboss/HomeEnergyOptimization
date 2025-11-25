@@ -2,7 +2,10 @@
 .vs/
 
 # Visual Studio output directory
-bin/
+build/
 
 # Visual Studio intermediate directory
 obj/
+
+# Home Energy Files
+HomeEnergy.log

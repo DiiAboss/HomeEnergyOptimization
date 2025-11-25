@@ -11,6 +11,8 @@ namespace HomeEnergy
 	class UIManager;
 	class UIButton;
 	class UIDevice;
+	class UIImageButton;
+	class UIGraph;
 	class UIDevicePreview : public UIContainer
 	{
 	public:
@@ -21,10 +23,11 @@ namespace HomeEnergy
 		void InitializePreview(Ref<UIManager> manager, int& elementCount);
 
 		virtual void Update(float deltaTime) override;
-		virtual void Render(Ref<Shader> shader) override;
+		virtual void Render() override;
 
 		virtual void SetIsHidden(bool hidden) override;
 		virtual void SetDisableEvents(bool disableEvents) override;
+		virtual void SetZIndex(float zIndex) override;
 
 		void SetDevice(UIDevice* device);
 		void SetTitle(std::string title);
@@ -44,8 +47,9 @@ namespace HomeEnergy
 		Ref<UIImage> m_DividerElement;
 
 		// Data
-		Ref<UILabel> m_IsOnLabelElement;
-		Ref<UILabel> m_MLReasonLabelElement;
-		Ref<UIButton> m_OnOffButtonElement;
+		Ref<UIImageButton> m_MiniLineGraph;
+		Ref<UIGraph> m_LargeLineGraph;
+
+		bool m_ShowLineGraph = false;
 	};
 }

@@ -1,6 +1,391 @@
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
 [Info] Initializing OpenGL
-[Error] Program/shader state performance warning: Vertex shader in program 6 is being recompiled based on GL state.
-[Warning] {
-    "action": 1,
-    "device_id": "refrigerator"
-}
+[Info] Loading font
+[Info] Loading font
+[Info] Data Updating...
+[Info] {"status":"success","has_recommendations":true,"total_power_w":850,"current_power":850,"analysis":{"timestamp":"2025-11-22 02:28:09","conditions":{"temperature":-20,"humidity":60},"summary":{"total_devices":11,"devices_to_change":2,"devices_unchanged":9,"estimated_savings_w":50,"current_power_w":850}},"recommendations":[{"device_id":"bedroom_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"coffee_maker","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"dishwasher","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"hvac_system","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"kitchen_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"living_room_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"microwave","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"refrigerator","current_state":"off","recommended_state":"on","action":"turn_on","reason":"ML suggests turning on based on current conditions","has_recommendation":true},{"device_id":"television","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"washing_machine","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"water_heater","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true}],"model_version":"pytorch_v1","devices_with_power":[{"id":"bedroom_light","status":"off","type":"light","power_w":0},{"id":"coffee_maker","status":"off","type":"appliance","power_w":0},{"id":"dishwasher","status":"off","type":"appliance","power_w":0},{"id":"hvac_system","status":"on","type":"hvac","power_w":500},{"id":"kitchen_light","status":"off","type":"light","power_w":0},{"id":"living_room_light","status":"off","type":"light","power_w":0},{"id":"microwave","status":"off","type":"appliance","power_w":0},{"id":"refrigerator","status":"off","type":"appliance","power_w":0},{"id":"television","status":"off","type":"appliance","power_w":0},{"id":"washing_machine","status":"off","type":"appliance","power_w":0},{"id":"water_heater","status":"on","type":"appliance","power_w":140}]}
+[Error] {"status":"success","has_recommendations":true,"total_power_w":850,"current_power":850,"analysis":{"timestamp":"2025-11-22 02:28:09","conditions":{"temperature":-20,"humidity":60},"summary":{"total_devices":11,"devices_to_change":2,"devices_unchanged":9,"estimated_savings_w":50,"current_power_w":850}},"recommendations":[{"device_id":"bedroom_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"coffee_maker","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"dishwasher","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"hvac_system","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"kitchen_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"living_room_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"microwave","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"refrigerator","current_state":"off","recommended_state":"on","action":"turn_on","reason":"ML suggests turning on based on current conditions","has_recommendation":true},{"device_id":"television","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"washing_machine","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"water_heater","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true}],"model_version":"pytorch_v1","devices_with_power":[{"id":"bedroom_light","status":"off","type":"light","power_w":0},{"id":"coffee_maker","status":"off","type":"appliance","power_w":0},{"id":"dishwasher","status":"off","type":"appliance","power_w":0},{"id":"hvac_system","status":"on","type":"hvac","power_w":500},{"id":"kitchen_light","status":"off","type":"light","power_w":0},{"id":"living_room_light","status":"off","type":"light","power_w":0},{"id":"microwave","status":"off","type":"appliance","power_w":0},{"id":"refrigerator","status":"off","type":"appliance","power_w":0},{"id":"television","status":"off","type":"appliance","power_w":0},{"id":"washing_machine","status":"off","type":"appliance","power_w":0},{"id":"water_heater","status":"on","type":"appliance","power_w":140}]}
+[Error] Program/shader state performance warning: Vertex shader in program 9 is being recompiled based on GL state.
+[Error] Program/shader state performance warning: Vertex shader in program 12 is being recompiled based on GL state.
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Info] Data Updating...
+[Info] Data Updating...
+[Info] {"status":"success","has_recommendations":true,"total_power_w":850,"current_power":850,"analysis":{"timestamp":"2025-11-22 02:28:28","conditions":{"temperature":-20,"humidity":60},"summary":{"total_devices":11,"devices_to_change":2,"devices_unchanged":9,"estimated_savings_w":50,"current_power_w":850}},"recommendations":[{"device_id":"bedroom_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"coffee_maker","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"dishwasher","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"hvac_system","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"kitchen_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"living_room_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"microwave","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"refrigerator","current_state":"off","recommended_state":"on","action":"turn_on","reason":"ML suggests turning on based on current conditions","has_recommendation":true},{"device_id":"television","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"washing_machine","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"water_heater","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true}],"model_version":"pytorch_v1","devices_with_power":[{"id":"bedroom_light","status":"off","type":"light","power_w":0},{"id":"coffee_maker","status":"off","type":"appliance","power_w":0},{"id":"dishwasher","status":"off","type":"appliance","power_w":0},{"id":"hvac_system","status":"on","type":"hvac","power_w":500},{"id":"kitchen_light","status":"off","type":"light","power_w":0},{"id":"living_room_light","status":"off","type":"light","power_w":0},{"id":"microwave","status":"off","type":"appliance","power_w":0},{"id":"refrigerator","status":"off","type":"appliance","power_w":0},{"id":"television","status":"off","type":"appliance","power_w":0},{"id":"washing_machine","status":"off","type":"appliance","power_w":0},{"id":"water_heater","status":"on","type":"appliance","power_w":140}]}
+[Error] {"status":"success","has_recommendations":true,"total_power_w":850,"current_power":850,"analysis":{"timestamp":"2025-11-22 02:28:28","conditions":{"temperature":-20,"humidity":60},"summary":{"total_devices":11,"devices_to_change":2,"devices_unchanged":9,"estimated_savings_w":50,"current_power_w":850}},"recommendations":[{"device_id":"bedroom_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"coffee_maker","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"dishwasher","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"hvac_system","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"kitchen_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"living_room_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"microwave","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"refrigerator","current_state":"off","recommended_state":"on","action":"turn_on","reason":"ML suggests turning on based on current conditions","has_recommendation":true},{"device_id":"television","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"washing_machine","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"water_heater","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true}],"model_version":"pytorch_v1","devices_with_power":[{"id":"bedroom_light","status":"off","type":"light","power_w":0},{"id":"coffee_maker","status":"off","type":"appliance","power_w":0},{"id":"dishwasher","status":"off","type":"appliance","power_w":0},{"id":"hvac_system","status":"on","type":"hvac","power_w":500},{"id":"kitchen_light","status":"off","type":"light","power_w":0},{"id":"living_room_light","status":"off","type":"light","power_w":0},{"id":"microwave","status":"off","type":"appliance","power_w":0},{"id":"refrigerator","status":"off","type":"appliance","power_w":0},{"id":"television","status":"off","type":"appliance","power_w":0},{"id":"washing_machine","status":"off","type":"appliance","power_w":0},{"id":"water_heater","status":"on","type":"appliance","power_w":140}]}
+[Warning] [
+    {
+        "desired_state": "off",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Info] Data Updating...
+[Info] {"status":"success","has_recommendations":true,"total_power_w":850,"current_power":850,"analysis":{"timestamp":"2025-11-22 02:28:33","conditions":{"temperature":-20,"humidity":60},"summary":{"total_devices":11,"devices_to_change":2,"devices_unchanged":9,"estimated_savings_w":50,"current_power_w":850}},"recommendations":[{"device_id":"bedroom_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"coffee_maker","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"dishwasher","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"hvac_system","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"kitchen_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"living_room_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"microwave","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"refrigerator","current_state":"off","recommended_state":"on","action":"turn_on","reason":"ML suggests turning on based on current conditions","has_recommendation":true},{"device_id":"television","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"washing_machine","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"water_heater","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true}],"model_version":"pytorch_v1","devices_with_power":[{"id":"bedroom_light","status":"off","type":"light","power_w":0},{"id":"coffee_maker","status":"off","type":"appliance","power_w":0},{"id":"dishwasher","status":"off","type":"appliance","power_w":0},{"id":"hvac_system","status":"on","type":"hvac","power_w":500},{"id":"kitchen_light","status":"off","type":"light","power_w":0},{"id":"living_room_light","status":"off","type":"light","power_w":0},{"id":"microwave","status":"off","type":"appliance","power_w":0},{"id":"refrigerator","status":"off","type":"appliance","power_w":0},{"id":"television","status":"off","type":"appliance","power_w":0},{"id":"washing_machine","status":"off","type":"appliance","power_w":0},{"id":"water_heater","status":"on","type":"appliance","power_w":140}]}
+[Error] {"status":"success","has_recommendations":true,"total_power_w":850,"current_power":850,"analysis":{"timestamp":"2025-11-22 02:28:33","conditions":{"temperature":-20,"humidity":60},"summary":{"total_devices":11,"devices_to_change":2,"devices_unchanged":9,"estimated_savings_w":50,"current_power_w":850}},"recommendations":[{"device_id":"bedroom_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"coffee_maker","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"dishwasher","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"hvac_system","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"kitchen_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"living_room_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"microwave","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"refrigerator","current_state":"off","recommended_state":"on","action":"turn_on","reason":"ML suggests turning on based on current conditions","has_recommendation":true},{"device_id":"television","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"washing_machine","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"water_heater","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true}],"model_version":"pytorch_v1","devices_with_power":[{"id":"bedroom_light","status":"off","type":"light","power_w":0},{"id":"coffee_maker","status":"off","type":"appliance","power_w":0},{"id":"dishwasher","status":"off","type":"appliance","power_w":0},{"id":"hvac_system","status":"on","type":"hvac","power_w":500},{"id":"kitchen_light","status":"off","type":"light","power_w":0},{"id":"living_room_light","status":"off","type":"light","power_w":0},{"id":"microwave","status":"off","type":"appliance","power_w":0},{"id":"refrigerator","status":"off","type":"appliance","power_w":0},{"id":"television","status":"off","type":"appliance","power_w":0},{"id":"washing_machine","status":"off","type":"appliance","power_w":0},{"id":"water_heater","status":"on","type":"appliance","power_w":140}]}
+[Info] Apply Pressed!
+[Info] Apply Pressed!
+[Info] Apply Pressed!
+[Info] Apply Pressed!
+[Warning] [
+    {
+        "desired_state": "on",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Info] Data Updating...
+[Info] {"status":"success","has_recommendations":true,"total_power_w":850,"current_power":850,"analysis":{"timestamp":"2025-11-22 02:29:06","conditions":{"temperature":-20,"humidity":60},"summary":{"total_devices":11,"devices_to_change":1,"devices_unchanged":10,"estimated_savings_w":50,"current_power_w":850}},"recommendations":[{"device_id":"bedroom_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"coffee_maker","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"dishwasher","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"hvac_system","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"kitchen_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"living_room_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"microwave","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"refrigerator","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"television","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"washing_machine","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"water_heater","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true}],"model_version":"pytorch_v1","devices_with_power":[{"id":"bedroom_light","status":"off","type":"light","power_w":0},{"id":"coffee_maker","status":"off","type":"appliance","power_w":0},{"id":"dishwasher","status":"off","type":"appliance","power_w":0},{"id":"hvac_system","status":"on","type":"hvac","power_w":500},{"id":"kitchen_light","status":"off","type":"light","power_w":0},{"id":"living_room_light","status":"off","type":"light","power_w":0},{"id":"microwave","status":"off","type":"appliance","power_w":0},{"id":"refrigerator","status":"on","type":"appliance","power_w":150},{"id":"television","status":"off","type":"appliance","power_w":0},{"id":"washing_machine","status":"off","type":"appliance","power_w":0},{"id":"water_heater","status":"on","type":"appliance","power_w":140}]}
+[Error] {"status":"success","has_recommendations":true,"total_power_w":850,"current_power":850,"analysis":{"timestamp":"2025-11-22 02:29:06","conditions":{"temperature":-20,"humidity":60},"summary":{"total_devices":11,"devices_to_change":1,"devices_unchanged":10,"estimated_savings_w":50,"current_power_w":850}},"recommendations":[{"device_id":"bedroom_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"coffee_maker","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"dishwasher","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"hvac_system","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"kitchen_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"living_room_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"microwave","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"refrigerator","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"television","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"washing_machine","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"water_heater","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true}],"model_version":"pytorch_v1","devices_with_power":[{"id":"bedroom_light","status":"off","type":"light","power_w":0},{"id":"coffee_maker","status":"off","type":"appliance","power_w":0},{"id":"dishwasher","status":"off","type":"appliance","power_w":0},{"id":"hvac_system","status":"on","type":"hvac","power_w":500},{"id":"kitchen_light","status":"off","type":"light","power_w":0},{"id":"living_room_light","status":"off","type":"light","power_w":0},{"id":"microwave","status":"off","type":"appliance","power_w":0},{"id":"refrigerator","status":"on","type":"appliance","power_w":150},{"id":"television","status":"off","type":"appliance","power_w":0},{"id":"washing_machine","status":"off","type":"appliance","power_w":0},{"id":"water_heater","status":"on","type":"appliance","power_w":140}]}
+[Warning] [
+    {
+        "desired_state": "on",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Info] Data Updating...
+[Info] {"status":"success","has_recommendations":true,"total_power_w":850,"current_power":850,"analysis":{"timestamp":"2025-11-22 02:29:20","conditions":{"temperature":-20,"humidity":60},"summary":{"total_devices":11,"devices_to_change":1,"devices_unchanged":10,"estimated_savings_w":50,"current_power_w":850}},"recommendations":[{"device_id":"bedroom_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"coffee_maker","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"dishwasher","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"hvac_system","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"kitchen_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"living_room_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"microwave","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"refrigerator","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"television","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"washing_machine","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"water_heater","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true}],"model_version":"pytorch_v1","devices_with_power":[{"id":"bedroom_light","status":"off","type":"light","power_w":0},{"id":"coffee_maker","status":"off","type":"appliance","power_w":0},{"id":"dishwasher","status":"off","type":"appliance","power_w":0},{"id":"hvac_system","status":"on","type":"hvac","power_w":500},{"id":"kitchen_light","status":"off","type":"light","power_w":0},{"id":"living_room_light","status":"off","type":"light","power_w":0},{"id":"microwave","status":"off","type":"appliance","power_w":0},{"id":"refrigerator","status":"on","type":"appliance","power_w":150},{"id":"television","status":"off","type":"appliance","power_w":0},{"id":"washing_machine","status":"off","type":"appliance","power_w":0},{"id":"water_heater","status":"on","type":"appliance","power_w":140}]}
+[Error] {"status":"success","has_recommendations":true,"total_power_w":850,"current_power":850,"analysis":{"timestamp":"2025-11-22 02:29:20","conditions":{"temperature":-20,"humidity":60},"summary":{"total_devices":11,"devices_to_change":1,"devices_unchanged":10,"estimated_savings_w":50,"current_power_w":850}},"recommendations":[{"device_id":"bedroom_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"coffee_maker","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"dishwasher","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"hvac_system","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"kitchen_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"living_room_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"microwave","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"refrigerator","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"television","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"washing_machine","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"water_heater","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true}],"model_version":"pytorch_v1","devices_with_power":[{"id":"bedroom_light","status":"off","type":"light","power_w":0},{"id":"coffee_maker","status":"off","type":"appliance","power_w":0},{"id":"dishwasher","status":"off","type":"appliance","power_w":0},{"id":"hvac_system","status":"on","type":"hvac","power_w":500},{"id":"kitchen_light","status":"off","type":"light","power_w":0},{"id":"living_room_light","status":"off","type":"light","power_w":0},{"id":"microwave","status":"off","type":"appliance","power_w":0},{"id":"refrigerator","status":"on","type":"appliance","power_w":150},{"id":"television","status":"off","type":"appliance","power_w":0},{"id":"washing_machine","status":"off","type":"appliance","power_w":0},{"id":"water_heater","status":"on","type":"appliance","power_w":140}]}
+[Warning] [
+    {
+        "desired_state": "on",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "on",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "on",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "on",
+        "device_id": "kitchen_light"
+    }
+]
+[Info] Data Updating...
+[Info] {"status":"success","has_recommendations":true,"total_power_w":850,"current_power":850,"analysis":{"timestamp":"2025-11-22 02:29:33","conditions":{"temperature":-20,"humidity":60},"summary":{"total_devices":11,"devices_to_change":4,"devices_unchanged":7,"estimated_savings_w":200,"current_power_w":850}},"recommendations":[{"device_id":"bedroom_light","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true},{"device_id":"coffee_maker","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"dishwasher","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"hvac_system","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"kitchen_light","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true},{"device_id":"living_room_light","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true},{"device_id":"microwave","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"refrigerator","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"television","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"washing_machine","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"water_heater","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true}],"model_version":"pytorch_v1","devices_with_power":[{"id":"bedroom_light","status":"on","type":"light","power_w":0},{"id":"coffee_maker","status":"off","type":"appliance","power_w":0},{"id":"dishwasher","status":"off","type":"appliance","power_w":0},{"id":"hvac_system","status":"on","type":"hvac","power_w":500},{"id":"kitchen_light","status":"on","type":"light","power_w":0},{"id":"living_room_light","status":"on","type":"light","power_w":60},{"id":"microwave","status":"off","type":"appliance","power_w":0},{"id":"refrigerator","status":"on","type":"appliance","power_w":150},{"id":"television","status":"off","type":"appliance","power_w":0},{"id":"washing_machine","status":"off","type":"appliance","power_w":0},{"id":"water_heater","status":"on","type":"appliance","power_w":140}]}
+[Error] {"status":"success","has_recommendations":true,"total_power_w":850,"current_power":850,"analysis":{"timestamp":"2025-11-22 02:29:33","conditions":{"temperature":-20,"humidity":60},"summary":{"total_devices":11,"devices_to_change":4,"devices_unchanged":7,"estimated_savings_w":200,"current_power_w":850}},"recommendations":[{"device_id":"bedroom_light","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true},{"device_id":"coffee_maker","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"dishwasher","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"hvac_system","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"kitchen_light","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true},{"device_id":"living_room_light","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true},{"device_id":"microwave","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"refrigerator","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"television","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"washing_machine","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"water_heater","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true}],"model_version":"pytorch_v1","devices_with_power":[{"id":"bedroom_light","status":"on","type":"light","power_w":0},{"id":"coffee_maker","status":"off","type":"appliance","power_w":0},{"id":"dishwasher","status":"off","type":"appliance","power_w":0},{"id":"hvac_system","status":"on","type":"hvac","power_w":500},{"id":"kitchen_light","status":"on","type":"light","power_w":0},{"id":"living_room_light","status":"on","type":"light","power_w":60},{"id":"microwave","status":"off","type":"appliance","power_w":0},{"id":"refrigerator","status":"on","type":"appliance","power_w":150},{"id":"television","status":"off","type":"appliance","power_w":0},{"id":"washing_machine","status":"off","type":"appliance","power_w":0},{"id":"water_heater","status":"on","type":"appliance","power_w":140}]}
+[Warning] [
+    {
+        "desired_state": "on",
+        "device_id": "refrigerator"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "living_room_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "bedroom_light"
+    },
+    {
+        "desired_state": "off",
+        "device_id": "kitchen_light"
+    }
+]
+[Info] Data Updating...
+[Info] {"status":"success","has_recommendations":true,"total_power_w":850,"current_power":850,"analysis":{"timestamp":"2025-11-22 02:29:42","conditions":{"temperature":-20,"humidity":60},"summary":{"total_devices":11,"devices_to_change":1,"devices_unchanged":10,"estimated_savings_w":50,"current_power_w":850}},"recommendations":[{"device_id":"bedroom_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"coffee_maker","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"dishwasher","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"hvac_system","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"kitchen_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"living_room_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"microwave","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"refrigerator","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"television","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"washing_machine","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"water_heater","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true}],"model_version":"pytorch_v1","devices_with_power":[{"id":"bedroom_light","status":"off","type":"light","power_w":0},{"id":"coffee_maker","status":"off","type":"appliance","power_w":0},{"id":"dishwasher","status":"off","type":"appliance","power_w":0},{"id":"hvac_system","status":"on","type":"hvac","power_w":500},{"id":"kitchen_light","status":"off","type":"light","power_w":0},{"id":"living_room_light","status":"off","type":"light","power_w":0},{"id":"microwave","status":"off","type":"appliance","power_w":0},{"id":"refrigerator","status":"on","type":"appliance","power_w":150},{"id":"television","status":"off","type":"appliance","power_w":0},{"id":"washing_machine","status":"off","type":"appliance","power_w":0},{"id":"water_heater","status":"on","type":"appliance","power_w":140}]}
+[Error] {"status":"success","has_recommendations":true,"total_power_w":850,"current_power":850,"analysis":{"timestamp":"2025-11-22 02:29:42","conditions":{"temperature":-20,"humidity":60},"summary":{"total_devices":11,"devices_to_change":1,"devices_unchanged":10,"estimated_savings_w":50,"current_power_w":850}},"recommendations":[{"device_id":"bedroom_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"coffee_maker","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"dishwasher","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"hvac_system","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"kitchen_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"living_room_light","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"microwave","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"refrigerator","current_state":"on","recommended_state":"on","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"television","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"washing_machine","current_state":"off","recommended_state":"off","action":"no_change","reason":"Device is already in optimal state","has_recommendation":false},{"device_id":"water_heater","current_state":"on","recommended_state":"off","action":"turn_off","reason":"ML suggests turning off to save energy","has_recommendation":true}],"model_version":"pytorch_v1","devices_with_power":[{"id":"bedroom_light","status":"off","type":"light","power_w":0},{"id":"coffee_maker","status":"off","type":"appliance","power_w":0},{"id":"dishwasher","status":"off","type":"appliance","power_w":0},{"id":"hvac_system","status":"on","type":"hvac","power_w":500},{"id":"kitchen_light","status":"off","type":"light","power_w":0},{"id":"living_room_light","status":"off","type":"light","power_w":0},{"id":"microwave","status":"off","type":"appliance","power_w":0},{"id":"refrigerator","status":"on","type":"appliance","power_w":150},{"id":"television","status":"off","type":"appliance","power_w":0},{"id":"washing_machine","status":"off","type":"appliance","power_w":0},{"id":"water_heater","status":"on","type":"appliance","power_w":140}]}

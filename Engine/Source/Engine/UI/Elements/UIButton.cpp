@@ -43,7 +43,20 @@ namespace HomeEnergy
 			elementPos.y = elementPos.y + m_WorldPosition.y;
 			m_Label->SetPosition(elementPos);
 		}
-		
+
+		if (m_IsHovered && !m_IsPressed)
+		{
+			m_Visual->SetColor(m_OriginalColor * glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		}
+		else if (m_IsPressed)
+		{
+			m_Visual->SetColor(m_OriginalColor * glm::vec4(0.5f, 0.5f, 0.5f, 1.0f));
+		}
+		else
+		{
+			m_Visual->SetColor(m_OriginalColor);
+		}
+
 		//// Scale elements
 		//{
 		//	glm::vec2 elementScale = m_Visual->GetLocalSize();
@@ -60,17 +73,18 @@ namespace HomeEnergy
 		//}
 	}
 
-	void UIButton::Render(Ref<Shader> shader)
+	void UIButton::Render()
 	{
+		m_Visual->Render();
+		m_Label->Render();
 	}
 
-	void UIButton::InitializeButton(Ref<UIManager> manager, int& elementCount, std::string buttonLabel)
+	void UIButton::InitializeButton(Ref<UIManager> manager, int& elementCount, std::string buttonLabel, glm::vec2 buttonSize)
 	{
 		SetElementIndex(elementCount);
 		elementCount++;
-		m_Visual = CreateRef<UIImage>(glm::vec2(0.0f), glm::vec2(m_WorldSize.x + 1600, m_WorldSize.y));
-		m_Visual->SetHoveredColor(glm::vec4(1.0f, 0.0f, 0.0f, 1.0f));
-		m_Visual->SetPressedColor(glm::vec4(0.5f, 0.0f, 0.0f, 1.0f));
+
+		m_Visual = CreateRef<UIImage>(glm::vec2(-10.0f, 5.0f), glm::vec2(buttonSize.x, buttonSize.y));
 		m_Visual->SetImage("Resources/Textures/White.png");
 		m_Visual->SetElementIndex(elementCount);
 		elementCount++;
@@ -79,6 +93,9 @@ namespace HomeEnergy
 		m_Label->SetText(buttonLabel);
 		m_Label->SetElementIndex(elementCount);
 		m_Label->SetZIndex(0.5f);
+		m_Label->SetColor(glm::vec3(0.0f));
+		m_Label->SetIsBold(true);
+		m_Label->SetTextAlignment(TextAlignment::Center);
 		elementCount++;
 
 		m_Visual->SetParentIndex(this->m_ElementIndex);
@@ -130,5 +147,16 @@ namespace HomeEnergy
 	{
 		m_Label->SetZIndex(zIndex + 0.5f);
 		m_Visual->SetZIndex(zIndex);
+	}
+
+	void UIButton::SetColor(glm::vec4 color)
+	{
+		m_OriginalColor = color;
+		m_Visual->SetColor(color);
+	}
+
+	void UIButton::SetTextColor(glm::vec3 color)
+	{
+		m_Label->SetColor(color);
 	}
 }

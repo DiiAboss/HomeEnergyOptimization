@@ -2,13 +2,18 @@
 #include "Engine/Audio/SoundSource.h"
 #include "Engine/Audio/Sound.h"
 #include "Engine/UI/UIElement.h"
+#include "Engine/UI/Elements/UIBlock.h"
 #include "Engine/UI/Elements/UIButton.h"
+#include "Engine/UI/Elements/UIImageButton.h"
+#include "Engine/UI/Elements/UIToggle.h"
 #include "Engine/UI/Elements/UIImage.h"
 #include "Engine/UI/Elements/UILabel.h"
 #include "Engine/UI/Elements/UIContainer.h"
 #include "Engine/UI/Elements/UIDevicePreview.h"
 #include "Engine/UI/Elements/UIDevice.h"
+#include "Engine/UI/Elements/UIGraph.h"
 #include "Engine/UI/Elements/UIGridContainer.h"
+#include "Engine/UI/Elements/UIRecommendation.h"
 #include <imgui.h>
 
 #include "Engine/Renderer/Framebuffer.h"
@@ -18,9 +23,6 @@
 
 #include <stdio.h>
 #include <curl/curl.h>
-
-#include <torch/torch.h>
-#include <torch/script.h>
 
 #include <string>
 #include <iostream>
@@ -39,157 +41,477 @@ namespace HomeEnergy
 	RuntimeLayer::RuntimeLayer(std::string name) : Layer(name)
 	{
 		m_SelectSource = CreateRef<SoundSource>();
-		m_HoverSource = CreateRef<SoundSource>();
 
-		m_SelectSound = CreateRef<Sound>("Resources/Audio/forward.wav");
-		m_HoverSound = CreateRef<Sound>("Resources/Audio/cursor.wav");
+		m_SelectSound = CreateRef<Sound>("Resources/Audio/snd_menu_select.wav");
 
 		m_SelectSource->SetSound(m_SelectSound->GetSound());
 		m_SelectSource->SetVolume(0.5f);
 
-		m_HoverSource->SetSound(m_HoverSound->GetSound());
-		m_HoverSource->SetVolume(0.5f);
-
 		m_UIManager = CreateRef<UIManager>();
 
 		m_Client = CreateRef<HttpClient>();
-		//LoadUI();
 
-		// Pytorch Test
-
-		/*
-		torch::Tensor tensor = torch::eye(3);
-		std::cout << tensor << std::endl;
-
-		try
-		{
-			// Load the TorchScript model
-			torch::jit::script::Module module = torch::jit::load("Resources/Models/test_model.pt");
-			std::cout << "Model loaded successfully!\n";
-
-			// Check if CUDA is available
-			torch::Device device(torch::kCUDA);
-			if (!torch::cuda::is_available())
-			{
-				std::cout << "CUDA not available, falling back to CPU.\n";
-				device = torch::Device(torch::kCPU);
-			}
-
-			module.to(device);
-
-			// Prepare input (batch of 1, 10 features)
-			std::vector<torch::jit::IValue> inputs;
-			inputs.push_back(torch::randn({ 1, 10 }));
-
-			// Forward pass
-			at::IValue output = module.forward(inputs);
-
-			// Convert IValue -> Tensor
-			torch::Tensor tensor_output = output.toTensor();
-
-			std::cout << "Input: " << inputs[0] << "\n";
-			std::cout << "Output: " << output << "\n";
-		}
-		catch (const c10::Error& e)
-		{
-			std::cerr << "Error loading or running the model:\n" << e.what() << "\n";
-		}
-		*/
+		// Some Preset Colors
+		m_PieChartColors.push_back(glm::vec3(1.0f, 0.0f, 0.0f));
+		m_PieChartColors.push_back(glm::vec3(0.0f, 1.0f, 0.0f));
+		m_PieChartColors.push_back(glm::vec3(0.0f, 0.0f, 1.0f));
+		m_PieChartColors.push_back(glm::vec3(1.0f, 1.0f, 0.0f));
+		m_PieChartColors.push_back(glm::vec3(1.0f, 0.0f, 1.0f));
+		m_PieChartColors.push_back(glm::vec3(0.0f, 1.0f, 1.0f));
+		m_PieChartColors.push_back(glm::vec3(0.5f, 1.0f, 1.0f));
+		m_PieChartColors.push_back(glm::vec3(0.5f, 0.5f, 1.0f));
+		m_PieChartColors.push_back(glm::vec3(0.5f, 0.5f, 0.0f));
 	}
 
 	void RuntimeLayer::OnAttach()
 	{
 		Application::Get().GetWindow()->GetWidth();
-		m_Grid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(0.5f));
-		m_Grid->SetMaxStep(168);
-		m_Grid->SetElementIndex(m_ElementCount);
-		m_ElementCount++;
-		m_Grid->SetDisableEvents(true);
-		m_UIManager->PushUIElement(m_Grid);
 
-		m_ProgramTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.1f), glm::vec2(1000.0f));
+		m_ProgramBG = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2), Application::Get().GetWindow()->GetHeight() / 2.5), glm::vec2(Application::Get().GetWindow()->GetWidth() * 10.0f, Application::Get().GetWindow()->GetHeight() * 10.0f));
+		m_ProgramBG->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_ProgramBG->SetZIndex(-0.5f);
+		m_ProgramBG->SetImage("Resources/Textures/White.png");
+		m_ProgramBG->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_ProgramBG);
+
+		m_RefreshButton = CreateRef<UIImageButton>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.2f), Application::Get().GetWindow()->GetHeight() / 1.075f), glm::vec2(500.0f));
+		m_RefreshButton->InitializeImageButton(m_UIManager, m_ElementCount);
+		m_ElementCount++;
+		m_RefreshButton->SetZIndex(0.5f);
+		m_RefreshButton->SetButtonImage("Resources/Textures/Refresh.png");
+		m_RefreshButton->AssignImageFunction([&]()
+			{
+				UpdateData();
+			});
+		m_UIManager->PushUIElement(m_RefreshButton);
+
+		m_SettingsButton = CreateRef<UIImageButton>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.15f), Application::Get().GetWindow()->GetHeight() / 1.075f), glm::vec2(500.0f));
+		m_SettingsButton->InitializeImageButton(m_UIManager, m_ElementCount);
+		m_ElementCount++;
+		m_SettingsButton->SetZIndex(0.5f);
+		m_SettingsButton->SetButtonImage("Resources/Textures/Settings.png");
+		m_SettingsButton->AssignImageFunction([&]()
+			{
+				UpdateData();
+
+				// Settings menu open
+				{
+					Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
+					RecomendationInformation info;
+					info.DeviceTitle = "refrigerator";
+					info.MLReason = "ML recommends turning on this device.";
+					info.TurnOn = true;
+					rec->Initialize(m_UIManager, m_ElementCount, this, info);
+					m_ElementCount++;
+					rec->SetDisableEvents(true);
+					m_ReccomendationGrid->AddElement(rec);
+					m_UIManager->PushUIElement(rec);
+					m_Recommendations.push_back(rec);
+				}
+
+				{
+					Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
+					RecomendationInformation info;
+					info.DeviceTitle = "living_room_light";
+					info.MLReason = "ML recommends turning off this device.";
+					info.TurnOn = false;
+					rec->Initialize(m_UIManager, m_ElementCount, this, info);
+					m_ElementCount++;
+					rec->SetDisableEvents(true);
+					m_ReccomendationGrid->AddElement(rec);
+					m_UIManager->PushUIElement(rec);
+					m_Recommendations.push_back(rec);
+				}
+
+				{
+					Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
+					RecomendationInformation info;
+					info.DeviceTitle = "bedroom_light";
+					info.MLReason = "ML recommends turning off this device.";
+					info.TurnOn = false;
+					rec->Initialize(m_UIManager, m_ElementCount, this, info);
+					m_ElementCount++;
+					rec->SetDisableEvents(true);
+					m_ReccomendationGrid->AddElement(rec);
+					m_UIManager->PushUIElement(rec);
+					m_Recommendations.push_back(rec);
+				}
+			});
+		m_UIManager->PushUIElement(m_SettingsButton);
+
+		m_ExitButton = CreateRef<UIImageButton>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.1f), Application::Get().GetWindow()->GetHeight() / 1.075f), glm::vec2(500.0f));
+		m_ExitButton->InitializeImageButton(m_UIManager, m_ElementCount);
+		m_ElementCount++;
+		m_ExitButton->SetZIndex(0.5f);
+		m_ExitButton->SetButtonImage("Resources/Textures/Exit.png");
+		m_ExitButton->AssignImageFunction([&]()
+			{
+				exit(0);
+			});
+		m_UIManager->PushUIElement(m_ExitButton);
+
+		m_ProgramTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 1.08f), glm::vec2(800.0f));
 		m_ProgramTitle->SetText("Smart Home Energy Optimizer");
 		m_ProgramTitle->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
 		m_ProgramTitle->SetDisableEvents(true);
+		m_ProgramTitle->SetZIndex(0.5f);
+		m_ProgramTitle->SetColor(glm::vec3(0.0f));
+		m_ProgramTitle->SetIsBold(true);
 		m_UIManager->PushUIElement(m_ProgramTitle);
 
-		m_ElementPreview = CreateRef<UIDevicePreview>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(5000, 7500));
-		m_ElementPreview->InitializePreview(m_UIManager, m_ElementCount);
-		m_ElementPreview->SetDisableEvents(true);
-		m_UIManager->PushUIElement(m_ElementPreview);
-
-		//m_AddDeviceButton = CreateRef<UIButton>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 10.0f), glm::vec2(1000, 1000));
-		//m_AddDeviceButton->InitializeButton(m_UIManager, m_ElementCount, "Add Device");
-		//m_AddDeviceButton->AssignFunction([&]()
-		//{
-		//	AddRandomDevice();
-		//	m_SelectSource->Play(glm::vec3(0.0f));
-		//});
-		//m_UIManager->PushUIElement(m_AddDeviceButton);
-
-		// Building Information
-		m_BuildingTitle = CreateRef<UILabel>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 5.0f, (Application::Get().GetWindow()->GetHeight() / 2.0f) + 250.0f), glm::vec2(1000, 1000));
-		m_BuildingTitle->SetElementIndex(m_ElementCount);
+		m_ConditionBG = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2), Application::Get().GetWindow()->GetHeight() / 1.24f), glm::vec2(Application::Get().GetWindow()->GetWidth() * 8.5f, Application::Get().GetWindow()->GetHeight() * 1.4f));
+		m_ConditionBG->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
-		m_BuildingTitle->SetDisableEvents(true);
-		m_BuildingTitle->SetText("Fraiser Information");
-		m_UIManager->PushUIElement(m_BuildingTitle);
+		m_ConditionBG->SetZIndex(0.1f);
+		m_ConditionBG->SetDisableEvents(true);
+		m_ConditionBG->SetColor(glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		m_UIManager->PushUIElement(m_ConditionBG);
 
-		m_Timestamp = CreateRef<UILabel>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 5.0f, (Application::Get().GetWindow()->GetHeight() / 2.0f) + 150.0f), glm::vec2(1000, 1000));
-		m_Timestamp->SetElementIndex(m_ElementCount);
+		m_ConditionTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 9.0f), Application::Get().GetWindow()->GetHeight() / 1.18f), glm::vec2(450.0f));
+		m_ConditionTitle->SetText("Current Conditions");
+		m_ConditionTitle->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
-		m_Timestamp->SetDisableEvents(true);
-		m_Timestamp->SetText("Date (TEMP)");
-		m_UIManager->PushUIElement(m_Timestamp);
+		m_ConditionTitle->SetZIndex(0.5f);
+		m_ConditionTitle->SetDisableEvents(true);
+		m_ConditionTitle->SetColor(glm::vec3(0.0f));
+		m_ConditionTitle->SetIsBold(true);
+		m_UIManager->PushUIElement(m_ConditionTitle);
 
-		m_TemperatureLabel = CreateRef<UILabel>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 5.0f, (Application::Get().GetWindow()->GetHeight() / 2.0f) + 50.0f), glm::vec2(1000, 1000));
-		m_TemperatureLabel->SetElementIndex(m_ElementCount);
+		m_ConditionGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 5.0f), Application::Get().GetWindow()->GetHeight() / 1.28f), glm::vec2(0.5f));
+		m_ConditionGrid->SetColumns(4);
+		m_ConditionGrid->SetMaxStep(400);
+		m_ConditionGrid->SetElementIndex(m_ElementCount);
 		m_ElementCount++;
-		m_TemperatureLabel->SetDisableEvents(true);
-		m_TemperatureLabel->SetText("Temperature:");
-		m_UIManager->PushUIElement(m_TemperatureLabel);
+		m_ConditionGrid->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_ConditionGrid);
 
-		m_HumidityLabel = CreateRef<UILabel>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 5.0f, (Application::Get().GetWindow()->GetHeight() / 2.0f) - 50.0f), glm::vec2(1000, 1000));
-		m_HumidityLabel->SetElementIndex(m_ElementCount);
+		m_TemperatureBlock = CreateRef<UIBlock>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(1600.0f, 750.0f));
+		m_TemperatureBlock->InitialzeBlock(m_UIManager, m_ElementCount, "Temperature");
+		m_TemperatureBlock->SetElementIndex(m_ElementCount);
+		m_TemperatureBlock->SetDisableEvents(true);
+		m_TemperatureBlock->SetBlockText("0.0C");
+		m_TemperatureBlock->SetZIndex(1.0f);
 		m_ElementCount++;
-		m_HumidityLabel->SetDisableEvents(true);
-		m_HumidityLabel->SetText("Humidity:");
-		m_UIManager->PushUIElement(m_HumidityLabel);
+		m_UIManager->PushUIElement(m_TemperatureBlock);
+		m_ConditionGrid->AddElement(m_TemperatureBlock);
+
+		m_HumidityBlock = CreateRef<UIBlock>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(1600.0f, 750.0f));
+		m_HumidityBlock->InitialzeBlock(m_UIManager, m_ElementCount, "Humidity");
+		m_HumidityBlock->SetElementIndex(m_ElementCount);
+		m_HumidityBlock->SetDisableEvents(true);
+		m_HumidityBlock->SetBlockText("0%");
+		m_HumidityBlock->SetZIndex(1.0f);
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_HumidityBlock);
+		m_ConditionGrid->AddElement(m_HumidityBlock);
+
+		m_PowerBlock = CreateRef<UIBlock>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(1600.0f, 750.0f));
+		m_PowerBlock->InitialzeBlock(m_UIManager, m_ElementCount, "Total Power");
+		m_PowerBlock->SetElementIndex(m_ElementCount);
+		m_PowerBlock->SetDisableEvents(true);
+		m_PowerBlock->SetBlockText("2,450W");
+		m_PowerBlock->SetZIndex(1.0f);
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_PowerBlock);
+		m_ConditionGrid->AddElement(m_PowerBlock);
+
+		m_OccupancyBlock = CreateRef<UIBlock>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(1600.0f, 750.0f));
+		m_OccupancyBlock->InitialzeBlock(m_UIManager, m_ElementCount, "Occupancy");
+		m_OccupancyBlock->SetElementIndex(m_ElementCount);
+		m_OccupancyBlock->SetDisableEvents(true);
+		m_OccupancyBlock->SetBlockText("0");
+		m_OccupancyBlock->SetZIndex(1.0f);
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_OccupancyBlock);
+		m_ConditionGrid->AddElement(m_OccupancyBlock);
+
+		// Recomendation
+		m_RecommendationBG = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2), Application::Get().GetWindow()->GetHeight() / 1.7f), glm::vec2(Application::Get().GetWindow()->GetWidth() * 8.5f, Application::Get().GetWindow()->GetHeight() * 1.8f));
+		m_RecommendationBG->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_RecommendationBG->SetZIndex(0.1f);
+		m_RecommendationBG->SetDisableEvents(true);
+		m_RecommendationBG->SetColor(glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		m_UIManager->PushUIElement(m_RecommendationBG);
+
+		m_RecommendationTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 9.0f), Application::Get().GetWindow()->GetHeight() / 1.55f), glm::vec2(450.0f));
+		m_RecommendationTitle->SetText("ML Recommendations");
+		m_RecommendationTitle->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_RecommendationTitle->SetZIndex(0.5f);
+		m_RecommendationTitle->SetColor(glm::vec3(0.0f));
+		m_RecommendationTitle->SetDisableEvents(true);
+		m_RecommendationTitle->SetIsBold(true);
+		m_UIManager->PushUIElement(m_RecommendationTitle);
+
+		m_ReccomendationGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 1.70f), glm::vec2(0.5f));
+		m_ReccomendationGrid->SetColumns(8);
+		m_ReccomendationGrid->SetMaxStep(400);
+		m_ReccomendationGrid->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_ReccomendationGrid->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_ReccomendationGrid);
+
+		m_NoReccomendationLabel = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.7f), glm::vec2(500.0f));
+		m_NoReccomendationLabel->SetText("");
+		m_NoReccomendationLabel->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_NoReccomendationLabel->SetZIndex(0.5f);
+		m_NoReccomendationLabel->SetColor(glm::vec3(0.0f));
+		m_NoReccomendationLabel->SetDisableEvents(true);
+		m_NoReccomendationLabel->SetTextAlignment(TextAlignment::Center);
+		m_UIManager->PushUIElement(m_NoReccomendationLabel);
+
+		m_ApplyAllButton = CreateRef<UIButton>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 1.225f, Application::Get().GetWindow()->GetHeight() / 1.55f), glm::vec2(250.0f));
+		m_ApplyAllButton->InitializeButton(m_UIManager, m_ElementCount, "Apply All", glm::vec2(1000.0f, 250.0f));
+		m_ApplyAllButton->SetColor(glm::vec4(0.9f, 0.9f, 0.9f, 1.0f));
+		m_ApplyAllButton->SetTextColor(glm::vec3(0.0f));
+		m_ApplyAllButton->SetZIndex(1.5f);
+		m_ApplyAllButton->AssignFunction([&]()
+			{
+				auto recommendationsCopy = m_Recommendations;
+				for (auto& recommendation : recommendationsCopy)
+				{
+					ApplyRecommendation(recommendation.get());
+				}
+
+			});
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_ApplyAllButton);
+
+		m_IgnoreAllButton = CreateRef<UIButton>(glm::vec2(Application::Get().GetWindow()->GetWidth() / 1.13f, Application::Get().GetWindow()->GetHeight() / 1.55f), glm::vec2(250.0f));
+		m_IgnoreAllButton->InitializeButton(m_UIManager, m_ElementCount, "Ignore All", glm::vec2(1000.0f, 250.0f));
+		m_IgnoreAllButton->SetColor(glm::vec4(0.9f, 0.9f, 0.9f, 1.0f));
+		m_IgnoreAllButton->SetTextColor(glm::vec3(0.0f));
+		m_IgnoreAllButton->SetZIndex(1.5f);
+		m_IgnoreAllButton->AssignFunction([&]()
+			{
+				auto recommendationsCopy = m_Recommendations;
+				for (auto& recommendation : recommendationsCopy)
+				{
+					IgnoreRecommendation(recommendation.get());
+				}
+
+			});
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_IgnoreAllButton);
+
+		// Devices
+		m_DeviceBG = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 3.65f), Application::Get().GetWindow()->GetHeight() / 4.0f), glm::vec2(Application::Get().GetWindow()->GetWidth() * 4.0f, Application::Get().GetWindow()->GetHeight() * 4.5f));
+		m_DeviceBG->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_DeviceBG->SetZIndex(0.1f);
+		m_DeviceBG->SetDisableEvents(true);
+		m_DeviceBG->SetColor(glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		m_UIManager->PushUIElement(m_DeviceBG);
+
+		m_DeviceTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 9.0f), Application::Get().GetWindow()->GetHeight() / 2.25f), glm::vec2(450.0f));
+		m_DeviceTitle->SetText("Devices");
+		m_DeviceTitle->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_DeviceTitle->SetZIndex(0.5f);
+		m_DeviceTitle->SetColor(glm::vec3(0.0f));
+		m_DeviceTitle->SetDisableEvents(true);
+		m_DeviceTitle->SetIsBold(true);
+		m_UIManager->PushUIElement(m_DeviceTitle);
+
+		m_DeviceGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 4.0f), Application::Get().GetWindow()->GetHeight() / 2.6f), glm::vec2(0.5f));
+		m_DeviceGrid->SetColumns(1);
+		m_DeviceGrid->SetMaxStep(100);
+		m_DeviceGrid->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_DeviceGrid->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_DeviceGrid);
 
 		// Load Dataset (TEST)
 		DataReader reader("Resources/Data/iot_home_data.csv");
 
-		for (size_t i = 0; i < reader.GetData()->Devices.size(); i++)
+		for (size_t i = 0; i < 4; i++)
 		{
 			DeviceProperties properties;
 			properties.Name = reader.GetData()->Devices[i].Name;
 			properties.IsOn = reader.GetData()->Devices[i].IsOn;
 
 			{
-				Ref<UIDevice> container = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
-				container->InitialzeDevice(properties, m_UIManager, m_ElementCount);
-				m_UIManager->PushUIElement(container);
-
-				for (auto element2 : m_UIManager->GetUIElements())
-				{
-					if (element2->GetType() == ElementType::Grid)
-					{
-						UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element2.get());
-						grid->AddElement(container);
-					}
-				}
+				Ref<UIDevice> device = CreateRef<UIDevice>(glm::vec2(0.0f), glm::vec2(0.5f));
+				device->InitialzeDevice(properties, m_UIManager, m_ElementCount);
+				m_UIManager->PushUIElement(device);
+				m_DeviceGrid->AddElement(device);
+				m_Devices.push_back(device);
 			}
 		}
+
+		// Power Usage
+		m_UsageBG = CreateRef<UIImage>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.4f), Application::Get().GetWindow()->GetHeight() / 4.0f), glm::vec2(Application::Get().GetWindow()->GetWidth() * 4.2f, Application::Get().GetWindow()->GetHeight() * 4.5f));
+		m_UsageBG->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_UsageBG->SetZIndex(0.1f);
+		m_UsageBG->SetDisableEvents(true);
+		m_UsageBG->SetColor(glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		m_UIManager->PushUIElement(m_UsageBG);
+
+		m_UsageTitle = CreateRef<UILabel>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.75f), Application::Get().GetWindow()->GetHeight() / 2.25f), glm::vec2(450.0f));
+		m_UsageTitle->SetText("Power Usage");
+		m_UsageTitle->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_UsageTitle->SetZIndex(0.5f);
+		m_UsageTitle->SetColor(glm::vec3(0.0f));
+		m_UsageTitle->SetDisableEvents(true);
+		m_UsageTitle->SetIsBold(true);
+		m_UIManager->PushUIElement(m_UsageTitle);
+
+		{
+			m_LargeBarGraph = CreateRef<UIGraph>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(250.0f, 250.0f));
+			GraphData data;
+			data.Type = GraphType::Bar;
+			data.Range.MaxY = 10000;
+
+			data.BarData.Data.push_back(9000);
+			data.BarData.Data.push_back(5000);
+			data.BarData.Data.push_back(4500);
+
+			data.BarData.YAxis.push_back("0");
+			data.BarData.YAxis.push_back("2000");
+			data.BarData.YAxis.push_back("4000");
+			data.BarData.YAxis.push_back("6000");
+			data.BarData.YAxis.push_back("8000");
+			data.BarData.YAxis.push_back("10000");
+
+			data.BarData.XAxis.push_back("August");
+			data.BarData.XAxis.push_back("September");
+			data.BarData.XAxis.push_back("October");
+
+			data.Title = "Month By Month Graph";
+			data.XAxisLabel = "Month";
+			data.YAxisLabel = "Power Usage";
+
+			m_LargeBarGraph->InitializeGraph(m_UIManager, m_ElementCount, data);
+			m_LargeBarGraph->SetZIndex(2.5f);
+			m_LargeBarGraph->SetDisableEvents(true);
+			m_LargeBarGraph->SetIsHidden(true);
+			m_UIManager->PushUIElement(m_LargeBarGraph);
+		}
+
+		m_MiniBarGraph = CreateRef<UIImageButton>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.65f), Application::Get().GetWindow()->GetHeight() / 3.0f), glm::vec2(1500.0f));
+		m_MiniBarGraph->InitializeImageButton(m_UIManager, m_ElementCount);
+		m_ElementCount++;
+		m_MiniBarGraph->SetZIndex(0.5f);
+		m_MiniBarGraph->SetButtonImage("Resources/Textures/BarGraphIcon.png");
+		m_MiniBarGraph->AssignImageFunction([&]()
+			{
+				m_ShowBarGraph = true;
+				m_ElementPreviewOpened = false;
+				m_ShowPieChart = false;
+			});
+		m_UIManager->PushUIElement(m_MiniBarGraph);
+
+		m_MiniPieChart = CreateRef<UIImageButton>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.25f), Application::Get().GetWindow()->GetHeight() / 3.0f), glm::vec2(1500.0f));
+		m_MiniPieChart->InitializeImageButton(m_UIManager, m_ElementCount);
+		m_ElementCount++;
+		m_MiniPieChart->SetZIndex(0.5f);
+		m_MiniPieChart->SetButtonImage("Resources/Textures/PieChartIcon.png");
+		m_MiniPieChart->AssignImageFunction([&]()
+			{
+				m_ShowBarGraph = false;
+				m_ElementPreviewOpened = false;
+				m_ShowPieChart = true;
+			});
+		m_UIManager->PushUIElement(m_MiniPieChart);
+
+		m_UsageGrid = CreateRef<UIGridContainer>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 1.75f), Application::Get().GetWindow()->GetHeight() / 6.0f), glm::vec2(0.5f));
+		m_UsageGrid->SetColumns(4);
+		m_UsageGrid->SetMaxStep(200);
+		m_UsageGrid->SetElementIndex(m_ElementCount);
+		m_ElementCount++;
+		m_UsageGrid->SetDisableEvents(true);
+		m_UIManager->PushUIElement(m_UsageGrid);
+
+		m_CurrentBlock = CreateRef<UIBlock>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(1500.0f, 750.0f));
+		m_CurrentBlock->InitialzeBlock(m_UIManager, m_ElementCount, "Current");
+		m_CurrentBlock->SetElementIndex(m_ElementCount);
+		m_CurrentBlock->SetDisableEvents(true);
+		m_CurrentBlock->SetBlockText("2400W");
+		m_CurrentBlock->SetZIndex(1.0f);
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_CurrentBlock);
+		m_UsageGrid->AddElement(m_CurrentBlock);
+
+		m_AverageBlock = CreateRef<UIBlock>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(1500.0f, 750.0f));
+		m_AverageBlock->InitialzeBlock(m_UIManager, m_ElementCount, "Average");
+		m_AverageBlock->SetElementIndex(m_ElementCount);
+		m_AverageBlock->SetDisableEvents(true);
+		m_AverageBlock->SetBlockText("1900W");
+		m_AverageBlock->SetZIndex(1.0f);
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_AverageBlock);
+		m_UsageGrid->AddElement(m_AverageBlock);
+
+		m_PeakBlock = CreateRef<UIBlock>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(1500.0f, 750.0f));
+		m_PeakBlock->InitialzeBlock(m_UIManager, m_ElementCount, "Peak");
+		m_PeakBlock->SetElementIndex(m_ElementCount);
+		m_PeakBlock->SetDisableEvents(true);
+		m_PeakBlock->SetBlockText("3200W");
+		m_PeakBlock->SetZIndex(1.0f);
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_PeakBlock);
+		m_UsageGrid->AddElement(m_PeakBlock);
+
+		m_TodayBlock = CreateRef<UIBlock>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f), glm::vec2(1500.0f, 750.0f));
+		m_TodayBlock->InitialzeBlock(m_UIManager, m_ElementCount, "Today");
+		m_TodayBlock->SetElementIndex(m_ElementCount);
+		m_TodayBlock->SetDisableEvents(true);
+		m_TodayBlock->SetBlockText("45.2kWh");
+		m_TodayBlock->SetZIndex(1.0f);
+		m_ElementCount++;
+		m_UIManager->PushUIElement(m_TodayBlock);
+		m_UsageGrid->AddElement(m_TodayBlock);
+
+		m_ElementPreview = CreateRef<UIDevicePreview>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(9000.0f, 5000.0f));
+		m_ElementPreview->InitializePreview(m_UIManager, m_ElementCount);
+		m_UIManager->PushUIElement(m_ElementPreview);
 
 		// Parse Test
 		m_BuildingData = new BuildingJSONData();
 		m_Temperature = m_BuildingData->Temperature;
 		m_Humidity = m_BuildingData->Humidity;
 
-		for (size_t i = 0; i < reader.GetData()->Devices.size(); i++)
+		for (size_t i = 0; i < 4; i++)
 		{
-			m_BuildingData->Devices.push_back(DeviceJSONData(reader.GetData()->Devices[i].Name));
+			DeviceJSONData deviceData = DeviceJSONData(reader.GetData()->Devices[i].Name);
+			deviceData.DeviceUsage = reader.GetData()->Devices[i].DeviceUsage;
+			m_BuildingData->Devices.push_back(deviceData);
+		}
+
+		{
+			m_LargePieChart = CreateRef<UIGraph>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f), glm::vec2(250.0f, 250.0f));
+			GraphData data;
+			data.Type = GraphType::Pie;
+
+			m_CurrentPower = 0.0f;
+			for (auto& device : m_BuildingData->Devices)
+			{
+				m_CurrentPower += device.DeviceUsage;
+			}
+
+			int index = 0;
+			for (auto& device : m_BuildingData->Devices)
+			{
+				PieSection section;
+				section.Label = device.Name;
+				section.Data = (device.DeviceUsage / m_CurrentPower) * 10.0f;
+				section.Color = m_PieChartColors[index];
+				data.PieData.Sections.push_back(section);
+				index++;
+			}
+
+			data.Title = "Device Power Usage";
+
+			m_LargePieChart->InitializeGraph(m_UIManager, m_ElementCount, data);
+			m_LargePieChart->SetZIndex(2.0f);
+			m_LargePieChart->SetIsHidden(true);
+			m_UIManager->PushUIElement(m_LargePieChart);
 		}
 
 		UpdateData();
@@ -202,11 +524,19 @@ namespace HomeEnergy
 
 	void RuntimeLayer::OnUpdate(float deltaTime)
 	{
+		m_RefreshTimer += 1 * deltaTime;
+		if (m_RefreshTimer >= m_RefreshTime)
+		{
+			UpdateData();
+			m_RefreshTimer = 0.0f;
+		}
+
 		// Check for updates
 		if (m_Client->GetData()->Modified)
 		{
 			Debug::LogInfo("Data Updating...");
 			m_Client->GetData()->Modified = false;
+			Debug::LogInfo(m_Client->GetData()->Output);
 			JSONParser::Parse(m_BuildingData, m_Client->GetData()->Output);
 
 			if (m_BuildingData)
@@ -214,39 +544,97 @@ namespace HomeEnergy
 				m_Temperature = m_BuildingData->Temperature;
 				m_Humidity = m_BuildingData->Humidity;
 
-				for (int i = 0; i < m_BuildingData->Devices.size(); i++)
+				// Setup Recs
+				for (int i = 0; i < m_BuildingData->Recommendations.size(); i++)
 				{
-					for (auto element : m_UIManager->GetUIElements())
+					Ref<UIRecommendation> rec = CreateRef<UIRecommendation>(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.65f), glm::vec2(500.0f));
+					RecomendationInformation info;
+					info.DeviceTitle = m_BuildingData->Recommendations[i].Name;
+					info.MLReason = m_BuildingData->Recommendations[i].MLReason;
+					info.TurnOn = m_BuildingData->Recommendations[i].TurnOn;
+					rec->Initialize(m_UIManager, m_ElementCount, this, info);
+					m_ElementCount++;
+					rec->SetDisableEvents(true);
+					m_ReccomendationGrid->AddElement(rec);
+					m_UIManager->PushUIElement(rec);
+					m_Recommendations.push_back(rec);
+				}
+
+				// Update device data
+				m_CurrentPower = 0.0f;
+				for (auto& device : m_Devices)
+				{
+					for (auto deviceData : m_BuildingData->Devices)
 					{
-						if (element->GetType() == ElementType::Device)
+						if (device->GetDeviceProperties().Name == deviceData.Name)
 						{
-							UIDevice* device = dynamic_cast<UIDevice*>(element.get());
-							if (device->GetDeviceProperties().Name == m_BuildingData->Devices[i].Name)
-							{
-								device->GetDeviceProperties().MLWarn = false;
-								device->GetDeviceProperties().MLReason = "";
-							}
+							m_CurrentPower += deviceData.DeviceUsage;
+							device->GetDeviceProperties().Usage = deviceData.DeviceUsage;
 						}
 					}
 				}
 
-				for (int i = 0; i < m_BuildingData->Devices.size(); i++)
+				if (m_PeakPower < m_CurrentPower)
+					m_PeakPower = m_CurrentPower;
+
+				m_AveragePower = m_CurrentPower / m_Devices.size();
+
+				m_TodayPower += m_CurrentPower;
+			}
+
+			std::ostringstream currentStream;
+			currentStream << std::fixed << std::setprecision(2) << m_CurrentPower << "W";
+			m_CurrentBlock->SetBlockText(currentStream.str());
+			m_PowerBlock->SetBlockText(currentStream.str());
+
+			std::ostringstream averageStream;
+			averageStream << std::fixed << std::setprecision(2) << m_AveragePower << "W";
+			m_AverageBlock->SetBlockText(averageStream.str());
+
+			std::ostringstream peakStream;
+			peakStream << std::fixed << std::setprecision(2) << m_PeakPower << "W";
+			m_PeakBlock->SetBlockText(peakStream.str());
+
+			float todayConverted = m_TodayPower * (24.0f / 100);
+			std::ostringstream todayStream;
+			todayStream << std::fixed << std::setprecision(2) << todayConverted << "KW/h";
+			m_TodayBlock->SetBlockText(todayStream.str());
+
+			m_ThisMonthPower += m_CurrentPower;
+
+			// Update Graphs
+
+			{
+				GraphData data = m_LargeBarGraph->GetGraphData();
+
+				data.BarData.Data.push_back(m_LastLastMonthPower);
+				data.BarData.Data.push_back(m_LastMonthPower);
+				data.BarData.Data.push_back(m_ThisMonthPower);
+
+				m_LargeBarGraph->UpdateGraphData(data);
+			}
+
+			{
+				GraphData data = m_LargePieChart->GetGraphData();
+				int index = 0;
+				for (auto& device : m_BuildingData->Devices)
 				{
-					for (auto element : m_UIManager->GetUIElements())
-					{
-						if (element->GetType() == ElementType::Device)
-						{
-							UIDevice* device = dynamic_cast<UIDevice*>(element.get());
-							if (device->GetDeviceProperties().Name == m_BuildingData->Devices[i].Name)
-							{
-								device->GetDeviceProperties().MLWarn = m_BuildingData->Devices[i].MLWarn;
-								device->GetDeviceProperties().MLReason = m_BuildingData->Devices[i].MLReason;
-							}
-						}
-					}
+					PieSection section;
+					section.Label = device.Name;
+					section.Data = (device.DeviceUsage / m_CurrentPower) * 10.0f;
+					section.Color = m_PieChartColors[index];
+					data.PieData.Sections[index] = section;
+					index++;
 				}
+
+				m_LargePieChart->UpdateGraphData(data);
 			}
 		}
+
+		if (m_Recommendations.empty())
+			m_NoReccomendationLabel->SetText("All Systems Optimal");
+		else
+			m_NoReccomendationLabel->SetText("");
 
 		// Setup Data
 		// Get current time as time_t object
@@ -263,15 +651,16 @@ namespace HomeEnergy
 		m_TimeOfYear.Minute = localTime.tm_min;
 		m_TimeOfYear.Second = localTime.tm_sec;
 
-		m_Timestamp->SetText(m_TimeOfYear.GetDate());
+		//m_Timestamp->SetText(m_TimeOfYear.GetDate());
 
 		std::ostringstream tempStream;
 		tempStream << std::fixed << std::setprecision(2) << m_Temperature << "C"; // TODO(Figure out Deg symbol)
-		m_TemperatureLabel->SetText(tempStream.str());
 
 		std::ostringstream humStream;
 		humStream << std::fixed << std::setprecision(2) << m_Humidity << "%";
-		m_HumidityLabel->SetText(humStream.str());
+
+		m_TemperatureBlock->SetBlockText(tempStream.str());
+		m_HumidityBlock->SetBlockText(humStream.str());
 
 		m_UIManager->UpdateElements(deltaTime);
 	}
@@ -387,14 +776,14 @@ namespace HomeEnergy
 
 		ImGui::End();*/
 
-		ImGui::Begin("N8N Controller");
+		//ImGui::Begin("N8N Controller");
 
-		if (ImGui::Button("Test N8N"))
-		{
-			UpdateData();
-		}
+		//if (ImGui::Button("Test N8N"))
+		//{
+		//	UpdateData();
+		//}
 
-		ImGui::End();
+		//ImGui::End();
 	}
 
 	void RuntimeLayer::OnRender()
@@ -407,7 +796,7 @@ namespace HomeEnergy
 		}
 
 		Application::Get().GetFramebuffer()->Bind();
-		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+		glClearColor(0.8f, 0.8f, 0.8f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		Application::Get().GetFramebuffer()->ClearAttachment(1, -1);
 		m_UIManager->RenderElements();
@@ -423,7 +812,6 @@ namespace HomeEnergy
 
 		if (mouseX >= 0 && mouseY >= 0 && mouseX < (int)viewportSize.x && mouseY < (int)viewportSize.y)
 		{
-
 			if (m_HoveredElement)
 				m_HoveredElement->SetIsHovered(false);
 
@@ -439,12 +827,15 @@ namespace HomeEnergy
 					if (element->GetParentIndex() != -1)
 					{
 						m_HoveredElement = m_UIManager->GetElementByIndex(element->GetParentIndex());
-						m_HoveredElement->SetIsHovered(true);
-
-						if (!m_HoverSoundPlayed && !m_HoveredElement->GetDisableEvents())
+						if (m_HoveredElement)
 						{
-							m_HoverSoundPlayed = true;
-							m_HoverSource->Play(glm::vec3(0.0f));
+							m_HoveredElement->SetIsHovered(true);
+
+							//if (!m_HoverSoundPlayed && !m_HoveredElement->GetDisableEvents())
+							//{
+							//	m_HoverSoundPlayed = true;
+							//	m_HoverSource->Play(glm::vec3(0.0f));
+							//}
 						}
 					}
 					else
@@ -452,11 +843,10 @@ namespace HomeEnergy
 						m_HoveredElement = element;
 						m_HoveredElement->SetIsHovered(true);
 
-						if (!m_HoverSoundPlayed && !m_HoveredElement->GetDisableEvents())
-						{
-							m_HoverSoundPlayed = true;
-							m_HoverSource->Play(glm::vec3(0.0f));
-						}
+						//if (!m_HoverSoundPlayed && !m_HoveredElement->GetDisableEvents())
+						//{
+						//	m_HoverSoundPlayed = true;
+						//}
 					}
 				}
 			}
@@ -468,6 +858,8 @@ namespace HomeEnergy
 		}
 
 		m_ElementPreview->SetIsHidden(!m_ElementPreviewOpened);
+		m_LargeBarGraph->SetIsHidden(!m_ShowBarGraph);
+		m_LargePieChart->SetIsHidden(!m_ShowPieChart);
 
 		Application::Get().GetFramebuffer()->Unbind();
 	}
@@ -531,14 +923,23 @@ namespace HomeEnergy
 	{
 		// Write JSON
 		m_BuildingData->TimeStamp = m_TimeOfYear.GetDate();
+
+		for (int i = 0; i < m_Devices.size(); i++)
+		{
+			m_BuildingData->Devices[i].Name = m_Devices[i]->GetDeviceProperties().Name;
+			m_BuildingData->Devices[i].IsOn = m_Devices[i]->GetDeviceProperties().IsOn;
+		}
+
+		std::string jsonData = JSONParser::Write(m_BuildingData);
+		HttpClient::SendToN8N(jsonData);
 		m_Client->GetDashboard();
 	}
 
 	bool RuntimeLayer::OnWindowResize(WindowResizeEvent& e)
 	{
-		m_Grid->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f));
-		m_ProgramTitle->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.1f));
-		m_ElementPreview->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f));
+		//m_ConditionGrid->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f) - 256, Application::Get().GetWindow()->GetHeight() / 1.25f));
+		//m_ProgramTitle->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 1.1f));
+		//m_ElementPreview->SetPosition(glm::vec2((Application::Get().GetWindow()->GetWidth() / 2.0f), Application::Get().GetWindow()->GetHeight() / 2.0f));
 		//m_AddDeviceButton->SetPosition(glm::vec2(Application::Get().GetWindow()->GetWidth() / 4.0f, Application::Get().GetWindow()->GetHeight() / 10.0f));
 
 		GLFWmonitor* monitor = glfwGetPrimaryMonitor();
@@ -554,8 +955,8 @@ namespace HomeEnergy
 		// If you want a single 0–1 "scale" value:
 		float windowScale = (widthRatio + heightRatio) * 0.5f;
 
-		m_ProgramTitle->SetSize(glm::vec2(1000.0f) * windowScale);
-		m_ElementPreview->SetSize(glm::vec2(5000, 7500) * windowScale);
+		//m_ProgramTitle->SetSize(glm::vec2(1000.0f) * windowScale);
+		//m_ElementPreview->SetSize(glm::vec2(5000, 7500) * windowScale);
 		//m_AddDeviceButton->SetSize(glm::vec2(1000.0f) * windowScale);
 
 		// TODO(Jeff): Figure out scaling
@@ -565,10 +966,10 @@ namespace HomeEnergy
 		//		element->SetLocalPosition(element->GetLocalPosition() * windowScale);
 		//}
 
-		for (auto element : m_UIManager->GetUIElements())
-		{
-			element->SetSize(element->GetLocalSize() * windowScale);
-		}
+		//for (auto element : m_UIManager->GetUIElements())
+		//{
+		//	element->SetSize(element->GetLocalSize() * windowScale);
+		//}
 
 		return true;
 	}
@@ -580,6 +981,10 @@ namespace HomeEnergy
 
 		bool control = Input::IsKeyDown(HENG_KEY_LEFT_CONTROL) || Input::IsKeyDown(HENG_KEY_RIGHT_CONTROL);
 		bool shift = Input::IsKeyDown(HENG_KEY_LEFT_SHIFT) || Input::IsKeyDown(HENG_KEY_RIGHT_SHIFT);
+		bool alt = Input::IsKeyDown(HENG_KEY_LEFT_ALT) || Input::IsKeyDown(HENG_KEY_RIGHT_ALT);
+
+		if (Input::IsKeyDown(HENG_KEY_F4) && alt)
+			exit(0);
 	}
 
 	bool RuntimeLayer::OnMouseButtonPressed(MouseButtonPressedEvent& e)
@@ -590,25 +995,53 @@ namespace HomeEnergy
 			{
 				m_SelectedElement = m_HoveredElement;
 
-				if (m_SelectedElement->GetType() == ElementType::Device)
+				switch (m_SelectedElement->GetType())
+				{
+				case ElementType::Device:
 				{
 					m_ElementPreviewOpened = true;
+					m_ShowBarGraph = false;
+					m_ShowPieChart = false;
 					m_SelectSource->Play(glm::vec3(0.0f));
 
 					UIDevice* device = dynamic_cast<UIDevice*>(m_SelectedElement.get());
 					m_ElementPreview->SetDevice(device);
+					break;
 				}
-				else if (m_SelectedElement->GetType() == ElementType::Button)
+				case ElementType::Button:
 				{
+					m_SelectSource->Play(glm::vec3(0.0f));
 					UIButton* button = dynamic_cast<UIButton*>(m_SelectedElement.get());
 					button->OnPressed();
+					break;
 				}
-
+				case ElementType::Toggle:
+				{
+					m_SelectSource->Play(glm::vec3(0.0f));
+					UIToggle* toggle = dynamic_cast<UIToggle*>(m_SelectedElement.get());
+					toggle->OnPressed();
+					break;
+				}
+				case ElementType::ImageButton:
+				{
+					m_SelectSource->Play(glm::vec3(0.0f));
+					UIImageButton* imageButton = dynamic_cast<UIImageButton*>(m_SelectedElement.get());
+					imageButton->OnImagePressed();
+					break;
+				}
+				default:
+					m_ElementPreviewOpened = false;
+					m_ShowBarGraph = false;
+					m_ShowPieChart = false;
+					break;
+				}
 				m_SelectedElement->SetIsPressed(true);
 			}
 			else
 			{
 				m_ElementPreviewOpened = false;
+				m_ShowBarGraph = false;
+				m_ShowPieChart = false;
 				m_SelectedElement = nullptr;
 			}
 		}
@@ -616,176 +1049,63 @@ namespace HomeEnergy
 		return false;
 	}
 
-	void RuntimeLayer::LoadUI()
+	void RuntimeLayer::RemoveRecommendation(Ref<UIRecommendation> recommendation)
 	{
-		YAML::Node data;
-		try
+		if (recommendation != nullptr)
 		{
-			data = YAML::LoadFile("Resources/Saves/Test.ui");
+			m_UIManager->RemoveElement(recommendation);
+			m_Recommendations.erase(std::remove(m_Recommendations.begin(), m_Recommendations.end(), recommendation), m_Recommendations.end());
 		}
-		catch (YAML::ParserException e)
+
+		bool allNull = true;
+		for (auto& rec : m_Recommendations)
 		{
+			if (rec)
+				allNull = false;
+		}
+
+		if (allNull)
+			m_Recommendations.clear();
+	}
+
+	void RuntimeLayer::ApplyRecommendation(UIRecommendation* recommendation)
+	{
+		if (!recommendation)
 			return;
-		}
 
-		auto elements = data["Elements"];
-
-		// Load all non-grid elements
-		uint32_t numberOfElements = SaveSystem::LoadValue<int>(elements, "NumberOfElements");
-
-		for (int i = 0; i < numberOfElements; i++)
+		for (int i = 0; i < m_Devices.size(); i++)
 		{
-			std::string indexValue = std::to_string(i) + "]";
-			ElementType type = (ElementType)SaveSystem::LoadValue<int>(elements, "ElementType[" + indexValue);
-			UUID elementID = SaveSystem::LoadValue<UUID>(elements, "ElementID[" + indexValue);
-			glm::vec2 position = SaveSystem::LoadValue<glm::vec2>(elements, "ElementPosition[" + indexValue);
-			glm::vec2 size = SaveSystem::LoadValue<glm::vec2>(elements, "ElementSize[" + indexValue);
-
-			switch (type)
+			if (m_Devices[i]->GetDeviceProperties().Name == recommendation->GetRecomendationInformation().DeviceTitle)
 			{
-				case HomeEnergy::ElementType::Button:
-				{
-					break;
-				}
-				case HomeEnergy::ElementType::Image:
-				{
-					m_UIManager->PushUIElement(CreateRef<UIImage>(position, size, elementID));
-					break;
-				}
-				case HomeEnergy::ElementType::Text:
-				{
-					m_UIManager->PushUIElement(CreateRef<UILabel>(position, size, elementID));
-					break;
-				}
-				default:
-					break;
+				m_Devices[i]->GetDeviceProperties().IsOn = recommendation->GetRecomendationInformation().TurnOn;
 			}
 		}
 
-		// Load all grid elements
-		uint32_t numberOfGrids = SaveSystem::LoadValue<int>(elements, "NumberOfGrids");
+		recommendation->SetIsDisabled(true);
 
-		for (int i = 0; i < numberOfGrids; i++)
+		for (auto& rec : m_Recommendations)
 		{
-			std::string indexValue = std::to_string(i) + "]";
-			ElementType type = (ElementType)SaveSystem::LoadValue<int>(elements, "GridType[" + indexValue);
-			UUID elementID = SaveSystem::LoadValue<UUID>(elements, "GridID[" + indexValue);
-			glm::vec2 position = SaveSystem::LoadValue<glm::vec2>(elements, "GridPosition[" + indexValue);
-			glm::vec2 size = SaveSystem::LoadValue<glm::vec2>(elements, "GridSize[" + indexValue);
-			int columns = SaveSystem::LoadValue<int>(elements, "GridColumns[" + indexValue);
-			int maxStep = SaveSystem::LoadValue<int>(elements, "GridMaxStep[" + indexValue);
-			int maxSize = SaveSystem::LoadValue<int>(elements, "GridMaxSize[" + indexValue);
-			int numberOfChildren = SaveSystem::LoadValue<int>(elements, "GridNumberOfChildren[" + indexValue);
-
-			Ref<UIGridContainer> grid = CreateRef<UIGridContainer>(position, size, elementID);
-			grid->SetColumns(columns);
-			grid->SetMaxStep(maxStep);
-			grid->SetMaxSize(maxSize);
-
-			// TODO(Jeff): Optimize this
-			for (int i = 0; i < numberOfChildren; i++)
+			if (rec.get() == recommendation)
 			{
-				std::string childIndexValue = std::to_string(i) + "]";
-				UUID childElementID = SaveSystem::LoadValue<UUID>(elements, "ChildID[" + childIndexValue);
-
-				for (auto element : m_UIManager->GetUIElements())
-				{
-					if (element->GetElementID() == childElementID)
-					{
-						grid->AddElement(element);
-						break;
-					}
-				}
+				RemoveRecommendation(rec);
 			}
-
-			grid->SetElementIndex(m_ElementCount);
-			m_ElementCount++;
-			m_UIManager->PushUIElement(grid);
 		}
+
 	}
 
-	void RuntimeLayer::SaveUI()
+	void RuntimeLayer::IgnoreRecommendation(UIRecommendation* recommendation)
 	{
-		// TODO(Jeff): Figure out better way to handle containers 
-		YAML::Emitter out;
-		out << YAML::BeginMap; // Root
-		out << YAML::Key << "Elements" << YAML::Value;
+		if (!recommendation)
+			return;
 
-		out << YAML::BeginMap; // Elements
+		recommendation->SetIsDisabled(true);
 
-		int nonGridCount = 0;
-		for (auto element : m_UIManager->GetUIElements())
+		for (auto& rec : m_Recommendations)
 		{
-			// Save all but Grids
-			if (element->GetType() != ElementType::Grid)
+			if (rec.get() == recommendation)
 			{
-				nonGridCount++;
+				RemoveRecommendation(rec);
 			}
 		}
-
-		SaveSystem::SaveValue(out, "NumberOfElements", nonGridCount);
-
-		int count = 0;
-		for (auto element : m_UIManager->GetUIElements())
-		{
-			// Save all but Grids
-			if (element->GetType() != ElementType::Grid)
-			{
-				std::string indexValue = std::to_string(count) + "]";
-				SaveSystem::SaveValue(out, "ElementType[" + indexValue, (int)element->GetType());
-				SaveSystem::SaveValue(out, "ElementID[" + indexValue, element->GetElementID());
-				SaveSystem::SaveValue(out, "ElementPosition[" + indexValue, element->GetPosition());
-				SaveSystem::SaveValue(out, "ElementSize[" + indexValue, element->GetSize());
-				count++;
-			}
-		}
-
-		int gridCount = 0;
-		for (auto element : m_UIManager->GetUIElements())
-		{
-			// Save all but Grids
-			if (element->GetType() == ElementType::Grid)
-			{
-				gridCount++;
-			}
-		}
-
-		SaveSystem::SaveValue(out, "NumberOfGrids", gridCount);
-
-		count = 0;
-		for (auto element : m_UIManager->GetUIElements())
-		{
-			// Save Grids
-			if (element->GetType() == ElementType::Grid)
-			{
-				UIGridContainer* grid = dynamic_cast<UIGridContainer*>(element.get());
-				std::string indexValue = std::to_string(count) + "]";
-				SaveSystem::SaveValue(out, "GridType[" + indexValue, (int)element->GetType());
-				SaveSystem::SaveValue(out, "GridID[" + indexValue, element->GetElementID());
-				SaveSystem::SaveValue(out, "GridPosition[" + indexValue, element->GetPosition());
-				SaveSystem::SaveValue(out, "GridSize[" + indexValue, element->GetSize());
-				SaveSystem::SaveValue(out, "GridColumns[" + indexValue, grid->GetColumns());
-				SaveSystem::SaveValue(out, "GridMaxStep[" + indexValue, grid->GetMaxStep());
-				SaveSystem::SaveValue(out, "GridMaxSize[" + indexValue, grid->GetMaxSize());
-				SaveSystem::SaveValue(out, "GridNumberOfChildren[" + indexValue, (int)grid->GetChildren().size());
-
-				// Save Children IDs
-				for (int i = 0; i < grid->GetChildren().size(); i++)
-				{
-					std::string childIndexValue = std::to_string(i) + "]";
-					SaveSystem::SaveValue(out, "ChildID[" + childIndexValue, grid->GetChildren()[i]->GetElementID());
-				}
-
-				count++;
-			}
-		}
-
-		out << YAML::EndMap; // Elements
-
-		out << YAML::EndMap; // Root
-
-		std::ofstream fout("Resources/Saves/Test.ui");
-		fout << out.c_str();
 	}
-
 }

@@ -21,6 +21,7 @@ namespace HomeEnergy
 		void RenderElements();
 
 		void RemoveElement(Ref<UIElement> element);
+		void RemoveElement(UIElement* element);
 
 		Ref<UIElement> GetElementByIndex(int elementIndex);
 
@@ -31,9 +32,5 @@ namespace HomeEnergy
 
 		Ref<Shader> m_UIShader;
 		Ref<Shader> m_TextShader;
-
-		// Icons
-		Ref<Texture> m_LightOnIcon;
-		Ref<Texture> m_LightOffIcon;
 	};
 }

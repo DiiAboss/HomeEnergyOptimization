@@ -12,6 +12,7 @@ namespace HomeEnergy
 		std::string Input;
 		std::string Output;
 		bool Modified = false;
+		bool Running = false;
 	};
 
 	class HttpClient
@@ -21,7 +22,7 @@ namespace HomeEnergy
 		~HttpClient();
 
 		void GetDashboard();
-		static void SendTON8N(std::string jsonData);
+		static void SendToN8N(std::string jsonData);
 
 		HttpData* GetData() { return m_Data; }
 

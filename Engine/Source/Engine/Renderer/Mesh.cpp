@@ -71,6 +71,11 @@ namespace HomeEnergy
 		SetupMesh();
 	}
 
+	void Mesh::CreateRoundedQuad(glm::vec2 size)
+	{
+
+	}
+
 	void Mesh::End()
 	{
 		if (m_Vertices.empty())

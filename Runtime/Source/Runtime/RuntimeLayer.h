@@ -23,8 +23,15 @@ namespace HomeEnergy
 
 	class UIGridContainer;
 	class UIDevicePreview;
+	class UIImage;
 	class UIButton;
+	class UIImageButton;
+	class UIBlock;
+	class UIToggle;
 	class UILabel;
+	class UIGraph;
+	class UIRecommendation;
+	class UIDevice;
 	class SoundSource;
 	class Sound;
 	class BuildingJSONData;
@@ -41,8 +48,8 @@ namespace HomeEnergy
 		virtual void OnRender() override;
 		virtual void OnEvent(Event& e) override;
 
-		void LoadUI();
-		void SaveUI();
+		void ApplyRecommendation(UIRecommendation* recommendation);
+		void IgnoreRecommendation(UIRecommendation* recommendation);
 
 	protected:
 
@@ -54,12 +61,11 @@ namespace HomeEnergy
 		bool OnKeyPressed(KeyPressedEvent& e);
 		bool OnMouseButtonPressed(MouseButtonPressedEvent& e);
 
+		void RemoveRecommendation(Ref<UIRecommendation> recommendation);
+
 		Ref<UIManager> m_UIManager;
 		Ref<UIElement> m_HoveredElement;
 		Ref<UIElement> m_SelectedElement;
-		Ref<UIGridContainer> m_Grid;
-		Ref<UILabel> m_ProgramTitle;
-		Ref<UIButton> m_AddDeviceButton;
 
 		bool m_ElementPreviewOpened = false;
 		Ref<UIDevicePreview> m_ElementPreview;
@@ -70,15 +76,67 @@ namespace HomeEnergy
 
 		int m_ElementCount = 0;
 
+		std::vector<glm::vec3> m_PieChartColors;
+
 		// Global Building
 		TimeOfYear m_TimeOfYear;
 		float m_Temperature = 22.4f;
 		float m_Humidity = 75.3f;
 
-		Ref<UILabel> m_BuildingTitle;
-		Ref<UILabel> m_Timestamp;
-		Ref<UILabel> m_TemperatureLabel;
-		Ref<UILabel> m_HumidityLabel;
+		float m_CurrentPower = 0.0f;
+		float m_AveragePower = 0.0f;
+		float m_PeakPower = 0.0f;
+		float m_TodayPower = 0.0f;
+
+		float m_ThisMonthPower = 0.0f;
+		float m_LastMonthPower = 0.0f;
+		float m_LastLastMonthPower = 0.0f;
+
+		Ref<UILabel> m_ProgramTitle;
+		Ref<UIImage> m_ProgramBG;
+		Ref<UIImageButton> m_RefreshButton;
+		Ref<UIImageButton> m_SettingsButton;
+		Ref<UIImageButton> m_ExitButton;
+
+		// Conditions
+		Ref<UIImage> m_ConditionBG;
+		Ref<UILabel> m_ConditionTitle;
+		Ref<UIGridContainer> m_ConditionGrid;
+		Ref<UIBlock> m_TemperatureBlock;
+		Ref<UIBlock> m_HumidityBlock;
+		Ref<UIBlock> m_PowerBlock;
+		Ref<UIBlock> m_OccupancyBlock;
+
+		// Recomendations
+		Ref<UIImage> m_RecommendationBG;
+		Ref<UILabel> m_RecommendationTitle;
+		Ref<UIGridContainer> m_ReccomendationGrid;
+		Ref<UILabel> m_NoReccomendationLabel;
+		std::vector< Ref<UIRecommendation>> m_Recommendations;
+		Ref<UIButton> m_ApplyAllButton;
+		Ref<UIButton> m_IgnoreAllButton;
+
+		// Devices
+		Ref<UIImage> m_DeviceBG;
+		Ref<UILabel> m_DeviceTitle;
+		Ref<UIGridContainer> m_DeviceGrid;
+		std::vector<Ref<UIDevice>> m_Devices;
+
+		// Power Usage
+		Ref<UIImage> m_UsageBG;
+		Ref<UILabel> m_UsageTitle;
+		Ref<UIGridContainer> m_UsageGrid;
+		Ref<UIBlock> m_CurrentBlock;
+		Ref<UIBlock> m_AverageBlock;
+		Ref<UIBlock> m_PeakBlock;
+		Ref<UIBlock> m_TodayBlock;
+		Ref<UIImageButton> m_MiniBarGraph;
+		Ref<UIImageButton> m_MiniPieChart;
+
+		bool m_ShowBarGraph = false;
+		bool m_ShowPieChart = false;
+		Ref<UIGraph> m_LargeBarGraph;
+		Ref<UIGraph> m_LargePieChart;
 
 		BuildingJSONData* m_BuildingData;
 
@@ -90,9 +148,13 @@ namespace HomeEnergy
 		// Sound
 		bool m_HoverSoundPlayed = false;
 		Ref<SoundSource> m_SelectSource;
-		Ref<SoundSource> m_HoverSource;
+		//Ref<SoundSource> m_HoverSource;
 		Ref<Sound> m_SelectSound;
-		Ref<Sound> m_HoverSound;
+		//Ref<Sound> m_HoverSound;
+
+		// Timer
+		float m_RefreshTime = 30.0f; // Update every 30 seconds
+		float m_RefreshTimer = 0.0f;
 	};
 }
 
